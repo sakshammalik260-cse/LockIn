@@ -1,6 +1,7 @@
 """Opt-in tests against actual local PostgreSQL and Valkey, never application data."""
 
 import os
+import tempfile
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -96,7 +97,7 @@ def infrastructure() -> Iterator[Infrastructure]:
     )
     context = Infrastructure(settings, migration, values)
     command.upgrade(context.alembic(), "head")
-    with Path(os.environ["TEMP"], "lockin-task003-integration-databases.txt").open(
+    with Path(tempfile.gettempdir(), "lockin-task003-integration-databases.txt").open(
         "a", encoding="utf-8"
     ) as stream:
         stream.write(database + "\n")

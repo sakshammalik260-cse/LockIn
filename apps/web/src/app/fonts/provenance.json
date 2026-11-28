@@ -1,0 +1,24 @@
+{
+  "upstream_commit": "121c8e30e20960139d24d1e93f350745205dd680",
+  "license": "SIL Open Font License 1.1",
+  "files": [
+    {
+      "file": "Geist.ttf",
+      "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+      "source": "https://raw.githubusercontent.com/google/fonts/121c8e30e20960139d24d1e93f350745205dd680/ofl/geist/Geist%5Bwght%5D.ttf",
+      "git_blob": "f63f0afc6390323715972b6645115485f37cc9f4"
+    },
+    {
+      "file": "GeistMono.ttf",
+      "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+      "source": "https://raw.githubusercontent.com/google/fonts/121c8e30e20960139d24d1e93f350745205dd680/ofl/geistmono/GeistMono%5Bwght%5D.ttf",
+      "git_blob": "173867dce0580ea751e4b9c558740d34f20ce549"
+    },
+    {
+      "file": "OFL.txt",
+      "sha256": "1781d2806a07d91c4edf4740b88449fab7d0eadad53f7c351b94cd4d4eb8c00f",
+      "source": "https://raw.githubusercontent.com/google/fonts/121c8e30e20960139d24d1e93f350745205dd680/ofl/geist/OFL.txt",
+      "git_blob": "61f6f4b7853081236aec6407f2dd3c7170997f84"
+    }
+  ]
+}

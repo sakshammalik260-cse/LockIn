@@ -10,13 +10,14 @@ Domain features and the original product schema are not implemented yet.
 ## Stack and prerequisites
 
 - Node.js **26.13.0** (`.node-version`), pnpm **10.34.9** (`packageManager`).
-- Python **3.12.16** (`.python-version`), uv (verified with **0.13.6**).
+- Python **3.12.16** (`.python-version`), uv **0.13.6** (enforced by `tool.uv.required-version`).
 - Next.js **16.4.6**, React **19.3.0**, TypeScript, Tailwind CSS.
 - FastAPI, SQLAlchemy and Alembic in a uv workspace using the root `.venv`.
 - Optional local infrastructure: Docker with Linux containers and Docker Compose
   (`up --wait` support); verified with Engine **29.8.2** and Compose **5.6.0**.
 - PostgreSQL **17.12** with pgvector **0.8.7**, and Valkey **9.0.8**, using pinned
-  upstream images. The current starter apps can still run without these services.
+  upstream images. The frontend runs independently; API configuration requires the
+  role/cache URLs, and readiness requires both services.
 
 Use the pinned runtimes; plain `python` on your machine may resolve to another
 version. Use `uv run` for backend commands. On Windows, if PowerShell blocks
@@ -27,8 +28,7 @@ version. Use `uv run` for backend commands. On Windows, if PowerShell blocks
 Run from the repository root:
 
 ```text
-pnpm install --frozen-lockfile
-uv sync --locked --package lockin-api
+pnpm run setup:dev
 ```
 
 The root pnpm workspace owns `apps/web` and future `packages/*` packages. The root
@@ -39,13 +39,13 @@ Dependency install scripts follow the root workspace policy; `sharp` and
 In one terminal, start the frontend:
 
 ```text
-pnpm --filter web dev
+pnpm run dev:web
 ```
 
 Open <http://localhost:3000>. In a second terminal, start the API:
 
 ```text
-uv run --locked --package lockin-api lockin-api
+pnpm run dev:api
 ```
 
 API endpoints: <http://localhost:8000/>, <http://localhost:8000/health>, interactive
@@ -125,44 +125,53 @@ If PowerShell cannot find Docker, use Git Bash or the existing executable at
 `$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin\docker.exe`. Do not change
 global PATH. Use `config --quiet`: full rendered configuration includes credentials.
 
-## Verification
+## Verification and CI
 
-Run from the root:
+Four SHA-pinned GitHub Actions workflows cover frontend, backend unit checks,
+isolated infrastructure integration and security. They target pull requests and
+pushes to `main`/`develop`, merge queues and manual dispatch; security also runs
+weekly. No deployment or remote protection setting is configured automatically.
+See [CI/CD and quality gates](docs/engineering/ci-cd.md) for security controls,
+required checks, reports, failure troubleshooting and recommended protections.
+
+Portable commands from the repository root:
 
 ```text
-pnpm --filter web lint
-pnpm --filter web typecheck
-pnpm --filter web build
-pnpm audit
-uv lock --check
-uv sync --check --locked --package lockin-api
-uv run --locked --package lockin-api pytest -c apps/api/pyproject.toml apps/api/tests -m "not integration" -W error
-uv run --locked --package lockin-api ruff check apps/api database/migrations
-uv run --locked --package lockin-api ruff format --check apps/api database/migrations
-uv run --locked --package lockin-api mypy --config-file pyproject.toml apps/api/src apps/api/tests database/migrations
-uv pip check
-git diff --check
+pnpm run check:web
+pnpm run check:api
+pnpm run test:integration
+pnpm run check:workflows
+pnpm run check:secrets
+pnpm run check
 ```
 
-Type checking generates Next.js route types before invoking TypeScript, so it also
-works before the first build. The original four API tests are preserved alongside configuration, resource and
-contract tests. Async fixtures default to function-scoped event loops. Real
-integration tests require `LOCKIN_RUN_INTEGRATION=1`, create a unique test database
-and never reset existing application data; see the backend testing guide. Without
-the flag they explicitly skip. Run the full flagged suite before data-layer handoff.
+`check:api` runs Ruff, mypy, unit/contract/CI-helper tests with warnings as errors,
+locked consistency and the Python advisory audit. `test:integration` creates fresh
+UUID-named PostgreSQL/Valkey containers with generated credentials and tmpfs storage,
+checks migrations and readiness, runs all real tests and cleans up only its own
+resources. It does not require or modify developer `.env`, databases or volumes.
+Zero tests or skipped integration fixtures fail the gate. The original 56 backend
+checks remain intact; CI-helper regressions add coverage for the new safeguards.
 
-Network access is needed for initial installs, advisory audits and potentially
-Google font downloads during builds. If uv's default cache is inaccessible, use
-`uv --cache-dir <writable-temporary-directory> ...`; this does not change global
-configuration. If an existing pytest cache has inaccessible permissions, run pytest
-with `-p no:cacheprovider` and report the limitation rather than changing its ACL.
+Reports are written to ignored `reports/`. Security tools are checksum-verified and
+kept in ignored `.ci-tools/`. Network is needed for initial dependencies, advisory
+queries and checker downloads. Production builds use versioned local Geist fonts,
+with license/provenance under `apps/web/src/app/fonts`; Google font downloads are
+no longer required. `.gitattributes` keeps repository text LF and binary assets intact.
+
+Use `pnpm.cmd run ...` when PowerShell blocks `pnpm.ps1`; do not change execution
+policy. If uv's default cache is inaccessible, use a writable `UV_CACHE_DIR` or
+`uv --cache-dir <directory> ...` for that command. The Python gates use fresh pytest
+temporary directories and do not change filesystem permissions.
 
 ## Repository structure
 
 ```text
 LockIn/
   AGENTS.md                 Engineering and coding-agent rules
+  .gitattributes            Portable line endings and binary preservation
   compose.yaml              Local PostgreSQL/pgvector and Valkey
+  compose.ci.yaml           Isolated test tmpfs storage override
   apps/
     api/
       src/lockin_api/        core, db, cache, api/v1 and application lifespan
@@ -173,7 +182,8 @@ LockIn/
       public/               Starter assets
       AGENTS.md             Next.js-specific agent instructions
   packages/                 Reserved: api-client, design-tokens, shared-types, ui
-  .github/                  Reserved: ISSUE_TEMPLATE, workflows
+  .github/workflows/        Frontend, backend, integration and security CI
+  .github/ci-tools.json      Verified checker versions/checksums
   assets/branding/          Reserved brand assets
   content/                  Reserved learning and career content directories
   contracts/                Reserved cross-module contracts
@@ -185,8 +195,9 @@ LockIn/
   infrastructure/docker/    PostgreSQL initialization SQL
   infrastructure/           Also reserved: environments, monitoring, terraform
   intelligence/             Reserved intelligence components
-  scripts/                  Reserved development scripts
-  tests/                    Reserved: e2e, integration, performance, security
+  scripts/                  Portable quality, advisory, tooling and CI lifecycle commands
+  tests/engineering/        CI gate and safe-cleanup regressions
+  tests/                    Also reserved: e2e, integration, performance, security
   workers/                  Reserved background workers
   pnpm-workspace.yaml       JavaScript workspace and dependency build policy
   pnpm-lock.yaml            Authoritative JavaScript dependency resolutions
@@ -221,9 +232,9 @@ retaining their exact originals under `docs/foundation/original-web-pnpm/` with
   versions were preserved.
 - Node 26 is the existing pin, while `@types/node` targets 20. Review runtime support
   and type-version alignment before deployment rather than silently changing them.
-- There is no CI workflow yet. Next steps are automated checks, dependency review,
-  the original detailed schema review and an agreed domain/security design before
-  implementing domain persistence.
+- CI workflows are implemented; actual GitHub-hosted execution and manual branch
+  protections must be confirmed after commit/push and PR creation. Next product work
+  still requires the original detailed schema and domain/security review.
 
 Verification on 2026-11-28 found no npm audit advisories and no OSV matches for the
 80 Python registry packages in `uv.lock`. Advisory coverage is not a security
