@@ -1,0 +1,7 @@
+{
+  "name": "lockin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered Student Operating System",
+  "packageManager": "pnpm@10.34.9"
+}

@@ -1,0 +1,72 @@
+name: lockin-local
+
+services:
+  postgres:
+    # Upstream pgvector 0.8.7, PostgreSQL 17.12; pin the multi-platform manifest.
+    image: pgvector/pgvector:0.8.7-pg17-trixie@sha256:89947206f52eac3a9df9b663df7e76987cbdc623be6576b3a524953d568700d7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-lockin}
+      POSTGRES_USER: ${POSTGRES_USER:-lockin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the ignored root .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - type: bind
+        source: ./infrastructure/docker/postgres/init/001-enable-vector.sql
+        target: /docker-entrypoint-initdb.d/001-enable-vector.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - application
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+
+  valkey:
+    image: valkey/valkey:9.0.8-alpine3.24@sha256:139d21c97b1a956e42e29b1e4ede4752a6ff52d1a0db9ef0ff4954a570f23976
+    # Trusted local development only: no authentication; host binding is loopback.
+    command:
+      - valkey-server
+      - --bind
+      - 0.0.0.0
+      - --protected-mode
+      - "no"
+      - --dir
+      - /data
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --save
+      - "60 1"
+    ports:
+      - "127.0.0.1:${VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey_data:/data
+    networks:
+      - application
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 20s
+
+volumes:
+  postgres_data:
+  valkey_data:
+
+networks:
+  application:
+    driver: bridge
