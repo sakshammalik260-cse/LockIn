@@ -69,3 +69,8 @@ Thumbs.db
 
 # IDE
 .idea/
+
+# Engineering reports, downloaded checkers and isolated CI credentials
+/reports/
+/.ci-tools/
+/.ci-state/

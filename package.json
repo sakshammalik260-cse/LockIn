@@ -3,5 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "description": "AI-powered Student Operating System",
-  "packageManager": "pnpm@10.34.9"
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "setup:dev": "pnpm install --frozen-lockfile && uv sync --locked --package lockin-api",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "uv run --locked --package lockin-api lockin-api",
+    "infra:up": "docker compose up -d --wait --wait-timeout 120",
+    "infra:stop": "docker compose stop",
+    "check:web": "pnpm --filter web lint && pnpm --filter web typecheck && pnpm --filter web build && pnpm audit",
+    "check:api": "uv run --locked --package lockin-api python -m scripts.quality backend",
+    "test:integration": "uv run --locked --package lockin-api python -m scripts.integration isolated",
+    "check:workflows": "uv run --no-project --python 3.12.16 python -m scripts.ci_tools workflows",
+    "check:secrets": "uv run --no-project --python 3.12.16 python -m scripts.ci_tools secrets",
+    "check": "pnpm run check:web && pnpm run check:api && pnpm run test:integration && pnpm run check:workflows && pnpm run check:secrets"
+  }
 }

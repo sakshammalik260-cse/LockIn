@@ -1,0 +1,23 @@
+# Only for the isolated runner. No named volumes or developer storage are used.
+services:
+  postgres:
+    restart: "no"
+    volumes: !override
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs:
+          size: 536870912
+      - type: bind
+        source: ./infrastructure/docker/postgres/init/001-enable-vector.sql
+        target: /docker-entrypoint-initdb.d/001-enable-vector.sql
+        read_only: true
+        bind:
+          create_host_path: false
+  valkey:
+    restart: "no"
+    volumes: !override
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          size: 67108864
+volumes: !reset {}

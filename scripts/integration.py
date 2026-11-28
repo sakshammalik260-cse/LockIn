@@ -1,0 +1,404 @@
+"""Run real tests in a fresh, disposable Compose project; never use developer data."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+from scripts.quality import verify_junit
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT / ".ci-state/context.json"
+KEYS = {
+    "POSTGRES_HOST",
+    "POSTGRES_DB",
+    "POSTGRES_USER",
+    "POSTGRES_PASSWORD",
+    "POSTGRES_PORT",
+    "VALKEY_PORT",
+    "APPLICATION_DATABASE_URL",
+    "MIGRATION_DATABASE_URL",
+    "REDIS_URL",
+    "APP_ENV",
+    "APP_DEBUG",
+    "CACHE_KEY_NAMESPACE",
+    "CORS_ORIGINS",
+    "LOG_LEVEL",
+}
+
+
+def docker() -> str:
+    found = shutil.which("docker")
+    if found:
+        return found
+    candidate = (
+        Path(os.environ.get("LOCALAPPDATA", ""))
+        / "Programs/DockerDesktop/resources/bin/docker.exe"
+    )
+    if os.name == "nt" and candidate.is_file():
+        return str(candidate)
+    raise RuntimeError(
+        "Docker is unavailable; no installation or PATH changes were attempted"
+    )
+
+
+def environment(path: Path) -> dict[str, str]:
+    # This generated file has simple URL-safe values, no dotenv interpolation.
+    values = dict(
+        line.split("=", 1)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    )
+    return {
+        **{
+            key: value
+            for key, value in os.environ.items()
+            if key not in KEYS and not key.startswith("PG")
+        },
+        **values,
+    }
+
+
+def redact(value: str, env: dict[str, str]) -> str:
+    for key in (
+        "POSTGRES_PASSWORD",
+        "APPLICATION_DATABASE_URL",
+        "MIGRATION_DATABASE_URL",
+    ):
+        secret = env.get(key)
+        if secret:
+            value = value.replace(secret, "[REDACTED]")
+    # Generated role passwords are stored separately only for redaction.
+    for key in ("LOCKIN_CI_APP_PASSWORD", "LOCKIN_CI_MIGRATION_PASSWORD"):
+        if env.get(key):
+            value = value.replace(env[key], "[REDACTED]")
+    return value
+
+
+def execute(arguments: list[str], env: dict[str, str], *, show: bool = True) -> str:
+    result = subprocess.run(
+        arguments,
+        check=False,
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+    )
+    output = redact(result.stdout + result.stderr, env)
+    if show and output:
+        print(output, end="" if output.endswith("\n") else "\n", flush=True)
+    if result.returncode:
+        raise RuntimeError(
+            f"Integration command failed with exit code {result.returncode}; see sanitized output"
+        )
+    return result.stdout
+
+
+def context() -> tuple[str, Path, dict[str, str]]:
+    state = json.loads(STATE.read_text(encoding="utf-8"))
+    project = state["project"]
+    if not re.fullmatch(r"lockin-ci-[0-9a-f]{32}", project):
+        raise RuntimeError("Refusing an invalid isolated project identity")
+    expected = ROOT / ".ci-state" / (project + ".env")
+    if (
+        ROOT / state["env_file"]
+    ).resolve() != expected.resolve() or expected.is_symlink():
+        raise RuntimeError("Refusing an environment path outside this project's state")
+    return project, expected, environment(expected)
+
+
+def compose(project: str, path: Path) -> list[str]:
+    return [
+        docker(),
+        "compose",
+        "--project-name",
+        project,
+        "--env-file",
+        str(path),
+        "-f",
+        "compose.yaml",
+        "-f",
+        "compose.ci.yaml",
+    ]
+
+
+def cleanup() -> None:
+    if not STATE.exists():
+        print("No owned isolated infrastructure requires cleanup.", flush=True)
+        return
+    project, path, env = context()
+    # No volume deletion flags: CI mounts are tmpfs, and developer volumes are untouched.
+    authorized = (
+        json.loads(STATE.read_text(encoding="utf-8")).get("authorized_cleanup") is True
+    )
+    if authorized:
+        execute([*compose(project, path), "down", "--timeout", "30"], env)
+        remaining = execute(
+            [
+                docker(),
+                "ps",
+                "-aq",
+                "--filter",
+                f"label=com.docker.compose.project={project}",
+            ],
+            env,
+            show=False,
+        ).strip()
+        if remaining:
+            raise RuntimeError(
+                "Isolated containers remain; state retained for cleanup retry"
+            )
+    # Only the exact two files created by this runner may be removed.
+    if path.resolve().parent != (ROOT / ".ci-state").resolve():
+        raise RuntimeError("Unsafe state cleanup path")
+    path.unlink()
+    STATE.unlink()
+    print(
+        "Owned CI containers/network cleaned; developer databases and named volumes untouched.",
+        flush=True,
+    )
+
+
+def run_tests(env: dict[str, str]) -> None:
+    report = ROOT / "reports/integration.xml"
+    report.parent.mkdir(exist_ok=True)
+    try:
+        execute(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-c",
+                "apps/api/pyproject.toml",
+                "apps/api/tests",
+                "-m",
+                "integration",
+                "-W",
+                "error",
+                "-p",
+                "no:cacheprovider",
+                "--tb=short",
+                "--basetemp",
+                str(
+                    Path(tempfile.gettempdir())
+                    / ("lockin-integration-" + uuid.uuid4().hex)
+                ),
+                "--junitxml=reports/integration.xml",
+            ],
+            env,
+        )
+        verify_junit(report, minimum=5)
+    finally:
+        if report.exists():
+            content = report.read_text(encoding="utf-8")
+            sanitized = redact(content, env)
+            if sanitized != content:
+                report.write_text(sanitized, encoding="utf-8")
+                raise RuntimeError(
+                    "Sensitive generated credentials were redacted from the test report; gate failed"
+                )
+
+
+def smoke() -> None:
+    # App imports occur only in the configured subprocess, never during cleanup.
+    from fastapi.testclient import TestClient
+    from lockin_api.cache.client import create_cache_client
+    from lockin_api.core.config import load_settings
+    from lockin_api.db.engine import create_database_engine
+    from lockin_api.main import create_app
+    from sqlalchemy import text
+
+    settings = load_settings()
+    engine = create_database_engine(settings)
+    cache = create_cache_client(settings)
+    try:
+        with engine.connect() as connection:
+            assert (
+                connection.execute(text("SELECT current_user")).scalar_one()
+                == "lockin_app"
+            )
+            version = connection.execute(text("SHOW server_version")).scalar_one()
+            assert version.startswith("17.12")
+            assert (
+                connection.execute(
+                    text("SELECT extversion FROM pg_extension WHERE extname='vector'")
+                ).scalar_one()
+                == "0.8.7"
+            )
+        assert cache.ping()
+        with TestClient(create_app(settings)) as client:
+            assert client.get("/health/ready").status_code == 200
+        print(
+            "PostgreSQL 17.12, vector 0.8.7, Valkey PING and application readiness verified."
+        )
+    finally:
+        try:
+            cache.close()
+        finally:
+            engine.dispose()
+
+
+def isolated() -> None:
+    if STATE.exists():
+        raise RuntimeError(
+            "An isolated run already has state; run explicit cleanup before retrying"
+        )
+    identity = uuid.uuid4().hex
+    project = "lockin-ci-" + identity
+    database = "lockin_test_ci_" + identity
+    path = ROOT / ".ci-state" / (project + ".env")
+    path.parent.mkdir(exist_ok=True)
+    values = {
+        "POSTGRES_HOST": "127.0.0.1",
+        "POSTGRES_DB": database,
+        "POSTGRES_USER": "lockin_ci_admin",
+        "POSTGRES_PASSWORD": secrets.token_urlsafe(32),
+        "POSTGRES_PORT": "0",
+        "VALKEY_PORT": "0",
+        "APP_ENV": "testing",
+        "APP_DEBUG": "false",
+        "CORS_ORIGINS": "[]",
+        "LOG_LEVEL": "INFO",
+        "CACHE_KEY_NAMESPACE": "lockin:test:ci:" + identity,
+        "LOCKIN_RUN_INTEGRATION": "1",
+        "LOCKIN_CI_APP_PASSWORD": secrets.token_urlsafe(32),
+        "LOCKIN_CI_MIGRATION_PASSWORD": secrets.token_urlsafe(32),
+    }
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
+        stream.write(
+            "\n".join(f"{key}={value}" for key, value in values.items()) + "\n"
+        )
+    with STATE.open("x", encoding="utf-8") as stream:
+        json.dump(
+            {
+                "project": project,
+                "env_file": str(path.relative_to(ROOT)),
+                "authorized_cleanup": False,
+            },
+            stream,
+        )
+    try:
+        env = environment(path)
+        arguments = compose(project, path)
+        if (
+            execute(
+                [docker(), "info", "--format", "{{.OSType}}"], env, show=False
+            ).strip()
+            != "linux"
+        ):
+            raise RuntimeError("Linux containers are required")
+        if execute(
+            [
+                docker(),
+                "ps",
+                "-aq",
+                "--filter",
+                f"label=com.docker.compose.project={project}",
+            ],
+            env,
+            show=False,
+        ).strip():
+            raise RuntimeError("Refusing to reuse existing project containers")
+        config = json.loads(
+            execute([*arguments, "config", "--format", "json"], env, show=False)
+        )
+        if config.get("volumes") or any(
+            mount["type"] == "volume"
+            for service in config["services"].values()
+            for mount in service.get("volumes", [])
+        ):
+            raise RuntimeError("Isolated integration must not attach named volumes")
+        for service in config["services"].values():
+            if "@sha256:" not in service["image"] or any(
+                port.get("host_ip") != "127.0.0.1" for port in service["ports"]
+            ):
+                raise RuntimeError("Image pin or loopback binding missing")
+        execute([*arguments, "pull", "--quiet"], env)
+        STATE.write_text(
+            json.dumps(
+                {
+                    "project": project,
+                    "env_file": str(path.relative_to(ROOT)),
+                    "authorized_cleanup": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        execute([*arguments, "up", "-d", "--wait", "--wait-timeout", "120"], env)
+        for service, port, key in [
+            ("postgres", "5432", "POSTGRES_PORT"),
+            ("valkey", "6379", "VALKEY_PORT"),
+        ]:
+            binding = execute(
+                [*arguments, "port", service, port], env, show=False
+            ).strip()
+            if not binding.startswith("127.0.0.1:"):
+                raise RuntimeError("Unexpected published address")
+            values[key] = binding.rsplit(":", 1)[1]
+        values["APPLICATION_DATABASE_URL"] = (
+            f"postgresql+psycopg://lockin_app:{values['LOCKIN_CI_APP_PASSWORD']}@127.0.0.1:{values['POSTGRES_PORT']}/{database}"
+        )
+        values["MIGRATION_DATABASE_URL"] = (
+            f"postgresql+psycopg://lockin_migrator:{values['LOCKIN_CI_MIGRATION_PASSWORD']}@127.0.0.1:{values['POSTGRES_PORT']}/{database}"
+        )
+        values["REDIS_URL"] = f"redis://127.0.0.1:{values['VALKEY_PORT']}/0"
+        with path.open("w", encoding="utf-8", newline="\n") as stream:
+            stream.write(
+                "\n".join(f"{key}={value}" for key, value in values.items()) + "\n"
+            )
+        env = environment(path)
+        execute([sys.executable, "-m", "lockin_api.db.provision"], env)
+        for operation in (["upgrade", "head"], ["check"]):
+            execute(
+                [
+                    sys.executable,
+                    "-m",
+                    "alembic",
+                    "-c",
+                    "database/alembic.ini",
+                    *operation,
+                ],
+                env,
+            )
+        execute([sys.executable, "-m", "scripts.integration", "smoke"], env)
+        run_tests(env)
+    finally:
+        cleanup()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["isolated", "cleanup", "smoke"])
+    args = parser.parse_args()
+    try:
+        {"isolated": isolated, "cleanup": cleanup, "smoke": smoke}[args.command]()
+    except (
+        OSError,
+        RuntimeError,
+        ValueError,
+        KeyError,
+        subprocess.SubprocessError,
+    ) as error:
+        # Errors from command execution have already been sanitized; no environment dumps.
+        print(
+            f"Isolated integration failed ({type(error).__name__}). Check sanitized command output and owned state.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    main()

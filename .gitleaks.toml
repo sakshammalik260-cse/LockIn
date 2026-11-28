@@ -1,0 +1,14 @@
+title = "LockIn secret scanning"
+
+[extend]
+useDefault = true
+
+# Gitleaks generic-api-key interprets the public Valkey image tag as a key.
+# Keep the exception scoped to that exact published tag in the existing guide.
+[[allowlists]]
+description = "Published upstream Valkey image tag, not a credential"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['^docs/engineering/local-infrastructure\.md$']
+regexTarget = "match"
+regexes = ['^valkey:9\.0\.8-alpine3\.24`$']
