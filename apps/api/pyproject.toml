@@ -1,0 +1,47 @@
+[project]
+name = "lockin-api"
+version = "0.1.0"
+description = "LockIn modular monolith API"
+readme = "README.md"
+authors = [
+    { name = "Saksham", email = "saksham.dev18@gmail.com" }
+]
+requires-python = ">=3.12.16"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2.1.9",
+    "structlog>=26.1.0",
+    "tenacity>=9.2.1",
+    "valkey>=6.2.0,<7",
+]
+
+[project.scripts]
+lockin-api = "lockin_api.main:run"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: opt-in real local PostgreSQL and Valkey tests"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["lockin_api"]
+

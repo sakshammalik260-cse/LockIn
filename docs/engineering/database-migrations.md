@@ -1,0 +1,82 @@
+# Database migrations
+
+## Layout and configuration
+
+Alembic configuration is `database/alembic.ini`; scripts are under
+`database/migrations`, with revisions in `versions/`. The ini uses `%(here)s` for
+working-directory-independent script paths and contains no connection URL/password.
+Run commands from the repository root, or supply an absolute `-c` configuration path.
+The uv-installed editable package supplies application imports.
+
+`env.py` loads validated `MigrationSettings`, uses `MIGRATION_DATABASE_URL` exclusively
+and connects as `lockin_migrator` with a short-lived NullPool engine. It uses bounded
+connection/SQL timeouts, PostgreSQL transactional DDL and a transaction per revision.
+The default migration statement timeout is 30 seconds; an explicit shared
+`DATABASE_STATEMENT_TIMEOUT` overrides it. Long operations need a reviewed budget.
+
+Autogeneration uses the shared `Base.metadata`, compares types and limits schema
+inspection to `lockin`. Alembic's version table lives in `lockin`, with runtime DML
+revoked. Public extension objects are outside the autogeneration scope. Future model
+modules must be imported into the metadata registry before generating revisions.
+Never use `create_all`, startup migrations or a different role's default privileges.
+
+## Infrastructure baseline
+
+Revision `0001_vector_prerequisite.py` records the administrator-provisioned vector
+prerequisite and protects migration metadata. It fails if vector is absent. It adds
+no student, course, assessment, roadmap or other domain tables. Its downgrade does
+not remove vector, the provisioned schema or roles. This baseline allows the real
+upgrade/downgrade/idempotency path to be verified before domain design is imported.
+
+The original detailed product schema must be imported and reviewed **before** domain
+models or revisions are authored. No substitute schema has been invented.
+
+## Commands and revision conventions
+
+First provision roles and the schema as documented in database-access.md. Then:
+
+```text
+uv run --locked --package lockin-api alembic -c database/alembic.ini heads
+uv run --locked --package lockin-api alembic -c database/alembic.ini upgrade head
+uv run --locked --package lockin-api alembic -c database/alembic.ini current
+uv run --locked --package lockin-api alembic -c database/alembic.ini check
+```
+
+`upgrade head` is repeatable. Keep one linear head and use explicit sequential,
+zero-padded revision IDs (`0001`, `0002`, ...), descriptive snake-case messages and
+explicit `down_revision`. The dependency chain controls deterministic execution;
+filenames are for review, not chronological inference. Never edit an applied revision.
+
+After schema/model approval, a future revision can be generated with an explicit ID:
+
+```text
+uv run --locked --package lockin-api alembic -c database/alembic.ini revision --autogenerate --rev-id 0002 -m approved_change
+```
+
+This is a documented future command, not an instruction to create domain tables now.
+Review every generated operation, naming convention, default, lock impact and data
+migration. Autogeneration does not understand application intent. Changes that remove
+or transform data require explicit approval and a backup/restore plan.
+
+Downgrades are tested only in a newly created test database. A future operator can
+use `alembic ... downgrade <revision>` after reviewing that revision and obtaining
+any necessary approval. Never run downgrade/reset against existing application data
+as a routine troubleshooting step. The shared vector extension must survive downgrade.
+Offline SQL generation is supported through Alembic's standard `--sql` mode; inspect
+it before execution and keep secrets out of generated artifacts/logs.
+
+## Real tests and local security
+
+The opt-in integration suite creates a new `lockin_test_<uuid>` database as the local
+administrator, enables vector there, provisions roles and runs upgrade ? downgrade
+? upgrade ? repeated upgrade. It asserts revision state, extension preservation,
+autogeneration consistency and denied runtime migration-history writes. It does not
+delete or reset existing databases. Test databases are retained per the task boundary;
+see backend-configuration.md for their temporary-directory inventory and test commands.
+
+PowerShell and Git Bash use the same uv commands. If Docker is missing from the
+PowerShell PATH, use its existing explicit path from local-infrastructure.md. Do not
+change global PATH, execution policy, filesystem permissions or PostgreSQL global
+configuration. Production migration jobs need private network access, verified TLS,
+separate migration secrets, a single authorized runner, backups and deployment review.
+The API must never receive administrator credentials or run migrations at startup.

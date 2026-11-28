@@ -1,0 +1,71 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.ssh/
+.npmrc
+.pypirc
+credentials.json
+service-account*.json
+id_rsa*
+id_ed25519*
+*.p12
+*.pfx
+
+# Node.js and Next.js
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+venv/
+env/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+# Machine learning
+*.pt
+*.pth
+*.safetensors
+checkpoints/
+mlruns/
+datasets/raw/
+
+# Database
+*.db
+*.sqlite3
+database/backups/
+
+# Infrastructure
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Logs
+*.log
+logs/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/

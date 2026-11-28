@@ -1,0 +1,109 @@
+# LockIn engineering instructions
+
+## Architecture and scope
+
+- LockIn is an AI-powered Student Operating System. The repository is a monorepo;
+  the backend follows a modular monolith direction, not separate microservices.
+- `apps/web`: Next.js App Router, React, strict TypeScript, Tailwind CSS.
+- `apps/api`: Python 3.12.16, FastAPI, source package `src/lockin_api`, tests in `tests`.
+  `core/`, `db/`, `cache/` and `api/v1/` implement configuration, data resources and
+  operational endpoints. Domain models require the original approved schema review.
+- The root `compose.yaml` provides local PostgreSQL with pgvector and Valkey.
+  Apps run natively; FastAPI connects with least-privilege roles and a pooled Valkey
+  client. AI/ML remains planned.
+  Empty directories do not imply implemented services or product functionality.
+- `packages/*` is reserved for shared frontend packages. Other reserved directories
+  and current limitations are described in the root README.
+
+## Development conventions
+
+- Use Node from `.node-version`, pnpm 10.34.9, Python from `.python-version`, and uv.
+  Run workspace commands from the repository root. On Windows use `pnpm.cmd` if
+  PowerShell blocks `pnpm.ps1`; do not change global execution policy.
+- The root `pnpm-workspace.yaml` and `pnpm-lock.yaml` own JavaScript dependencies.
+  The root uv workspace and `uv.lock` own Python dependencies and the root `.venv`.
+  Do not initialize nested workspaces, lockfiles, virtual environments or Git repos.
+- Keep manifests and lockfiles consistent; use frozen/locked installs. Explain
+  dependency additions, removals and upgrades, and avoid unrelated version churn.
+- Local infrastructure uses the `lockin-local` Compose project, dedicated bridge,
+  localhost-only published ports and named volumes. Pin upstream image tags and
+  manifest digests; explain version changes. Follow `docs/engineering/local-infrastructure.md`.
+- Compose credentials belong in the ignored root `.env`; preserve existing files.
+  Validate with `docker compose config --quiet`. Never print full interpolated
+  Compose configuration or unfiltered container inspection, which can expose secrets.
+- Preserve existing containers and persistent volumes. Never run volume deletion,
+  destructive pruning or database resets without explicit approval. PostgreSQL init
+  scripts run only on empty volumes; keep them idempotent and distinct from migrations.
+- Normal API code uses `APPLICATION_DATABASE_URL` as `lockin_app`; Alembic uses
+  `MIGRATION_DATABASE_URL` as `lockin_migrator`. Never use bootstrap `DATABASE_URL`
+  or POSTGRES administrator credentials in application code. Provision roles only
+  through explicit local administrator tooling; preserve existing environment values.
+- Use synchronous database/cache operations in synchronous routes or worker threads.
+  Sessions are request/unit-of-work scoped, transactions explicit, and cleanup belongs
+  to lifespan. Never run migrations or `metadata.create_all()` at application startup.
+- Migrations live in `database/migrations`, use shared named metadata and a linear
+  revision chain. Review the original detailed product schema before domain revisions.
+  Never drop the shared vector extension on downgrade or grant runtime migration DML.
+- Preserve working behavior and configuration. Prefer small, typed, explicit changes.
+  Keep backend domain boundaries clear as modules are introduced; avoid premature
+  services or abstractions. Use Ruff for Python formatting and import ordering.
+- Read `apps/web/AGENTS.md` and relevant installed Next.js documentation before
+  frontend code changes. Do not edit generated Next.js types or build output.
+
+## Required verification
+
+From the root, run checks appropriate to the change; before handing off foundation
+or dependency changes, run the full set below:
+
+```text
+pnpm install --frozen-lockfile
+pnpm --filter web lint
+pnpm --filter web typecheck
+pnpm --filter web build
+pnpm audit
+uv lock --check
+uv sync --locked --package lockin-api
+uv sync --check --locked --package lockin-api
+uv run --locked --package lockin-api pytest -c apps/api/pyproject.toml apps/api/tests -m "not integration" -W error
+uv run --locked --package lockin-api ruff check apps/api database/migrations
+uv run --locked --package lockin-api ruff format --check apps/api database/migrations
+uv run --locked --package lockin-api mypy --config-file pyproject.toml apps/api/src apps/api/tests database/migrations
+uv pip check
+git diff --check
+```
+
+For infrastructure changes, also run `docker compose config --quiet` and the
+PostgreSQL/vector, Valkey, volume, port and log checks in the local infrastructure
+guide. Verify Docker context and Linux daemon availability first; do not change
+system configuration or claim runtime checks passed when Docker is inaccessible.
+
+For data-layer changes, also run the full suite with `LOCKIN_RUN_INTEGRATION=1`.
+Those tests use a newly created `lockin_test_<uuid>` database and unique cache keys;
+never point them at application data. Retain databases under the current no-deletion
+rule. Follow `docs/engineering/backend-configuration.md`, `database-access.md` and
+`database-migrations.md`. Distinguish mocked unit checks from real infrastructure tests.
+
+Use meaningful regression tests for behavior changes. Do not suppress failing checks,
+skip tests to manufacture a pass, or report unexecuted checks as successful. Record
+warnings, network restrictions and tooling failures. Dependency audits are advisory
+database checks, not a guarantee that dependencies are safe.
+
+## Security and agent boundaries
+
+- Never print, expose or commit credentials, real `.env` files, service account keys,
+  private keys, tokens or personal student data. Use placeholder-only examples.
+- `NEXT_PUBLIC_*` values are public. Keep provider keys and privileged service calls
+  on the backend. Validate configuration and inputs at trust boundaries as features
+  are implemented; protect student data and enforce authorization for user resources.
+- Keep environments, dependency directories, caches, generated output and credentials
+  ignored. Do not change ignore rules to make secrets or generated artifacts trackable.
+- Do not introduce mock behavior as production functionality or claim an unconnected
+  health endpoint checks a database/cache. Explain operational limitations.
+- Do not change the approved stack, implement unrelated features, change global system
+  configuration, provision paid infrastructure, delete user files or perform destructive
+  operations without explicit authorization. Obtain approval for destructive operations.
+- Do not commit, push, merge, change branches, deploy, or message external parties
+  unless explicitly instructed. Stop at the authorized task boundary; local infrastructure
+  work does not authorize domain schema/features, authentication or AI/ML implementation.
+  The data foundation includes only infrastructure migration 0001; domain changes
+  require the original detailed schema and explicit authorization.

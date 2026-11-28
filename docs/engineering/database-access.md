@@ -1,0 +1,106 @@
+# Database access and local provisioning
+
+## Role boundaries
+
+| Identity | Purpose | Permissions |
+| --- | --- | --- |
+| Task 002 `POSTGRES_USER` | Explicit local bootstrap administrator | Existing superuser; initializes vector and provisions roles only |
+| `lockin_migrator` | Alembic/schema owner | Owns `lockin` schema and its objects; no superuser, CREATEDB, CREATEROLE, replication or BYPASSRLS |
+| `lockin_app` | Normal API runtime | CONNECT, schema USAGE, SELECT/INSERT/UPDATE/DELETE on app tables, USAGE/SELECT on sequences |
+
+Runtime cannot own/create schemas, create tables, alter migration-owned tables,
+create temporary tables, create roles/databases, assume the migration role, or modify
+`lockin.alembic_version`. It has no inherited role memberships. The engine validates
+its effective role restrictions on each new physical connection before use.
+
+Roles are PostgreSQL cluster-wide; schema and database grants are database-scoped.
+Provisioning changes only the named local application/test database and the two
+explicitly managed roles. It does not alter access rules on unrelated databases;
+other databases' existing PUBLIC grants remain their owners' responsibility.
+The bootstrap administrator remains available in the ignored environment file and
+is never used by normal API code or Alembic.
+
+## Repeatable local provisioning
+
+Start existing infrastructure, then from the repository root:
+
+```text
+docker compose up -d --wait --wait-timeout 120
+uv run --locked --package lockin-api python -m lockin_api.db.provision
+```
+
+The script accepts administrator credentials through the ignored root `.env` and
+real environment overrides (`POSTGRES_HOST`, default loopback, plus the existing
+POSTGRES variables). It refuses remote hosts and system databases. It uses safely
+quoted identifiers, a transaction/advisory lock, and SCRAM password verifiers rather
+than plaintext DDL password literals. It never prints credentials.
+
+If absent, the script generates distinct local role passwords and **appends**
+`APPLICATION_DATABASE_URL` and `MIGRATION_DATABASE_URL`. It preserves every existing
+value, including Task 002's legacy/bootstrap `DATABASE_URL`. Existing role URLs must
+match the local database, role and port. Do not reuse bootstrap passwords. Run one
+provisioner at a time; coordinate role/password changes with application connections.
+
+Existing roles must carry the provisioner's management comment; unexpected ownership
+or role memberships abort provisioning instead of taking over unrelated resources.
+The connected database's `lockin` schema must be absent or already owned by the
+migration role. No database, volume, table or existing row is deleted.
+
+Provisioning revokes PUBLIC database access/TEMP and public-schema CREATE in the
+**target database**, grants the two roles CONNECT, and creates the `lockin` schema
+owned by `lockin_migrator`. Runtime receives DML and sequence grants on current and
+future migration-owned objects. Default privileges are configured **FOR ROLE
+lockin_migrator**, because PostgreSQL applies the creating role's defaults. Future
+migrations must actually execute as that role. PUBLIC execution of future functions
+is revoked; grant application function execution only deliberately. Migration-history
+access is explicitly revoked after general table grants.
+
+A fresh empty volume runs the existing PostgreSQL initialization SQL to enable
+`vector`. An existing volume skips that entrypoint stage. Role provisioning is a
+separate explicit command that works against both, requires vector to exist, and
+is safe to repeat. It is not a replacement for migrations. Password/environment
+changes alone do not modify existing PostgreSQL roles. Re-running this tool applies
+the preserved role credentials; credential rotation requires coordinated review.
+
+## SQLAlchemy engine and sessions
+
+The engine is synchronous SQLAlchemy 2.1 using Psycopg 3. Pool defaults per process:
+5 persistent connections, 5 overflow connections, 3-second checkout timeout,
+3-second connection timeout, pre-ping enabled and 3-second SQL statement timeout.
+Search path is `lockin,public`; all future mapped tables also use explicit `lockin`
+metadata. Multiply connection limits by API workers before sizing PostgreSQL.
+SQL parameters are hidden in engine exception rendering. This does not make arbitrary
+query logging safe for student data; keep SQL echo and credential logging disabled.
+
+`db/base.py` supplies the declarative base and named PK/FK/unique/index/check
+constraints. Check constraints need explicit descriptive names. No domain models
+exist and no code uses `metadata.create_all()`.
+
+`get_session` is a FastAPI generator dependency. It yields one request-scoped session,
+rolls back uncommitted work and closes it on success or exception. It never commits
+implicitly. Future synchronous routes use `Depends(get_session)` and explicitly
+wrap work in `session.begin()`. Do not share a session across requests or concurrent
+threads/tasks. Finish transactions before streaming responses or scheduling work.
+
+For non-request units of work, `transaction(factory)` owns a session and transaction:
+commit once on success, rollback on exceptions, always close. Keep network/AI calls
+outside database transactions. Do not add helper-level commits that split a business
+operation. Engine disposal belongs to lifespan shutdown, not individual routes.
+
+## Verification and production boundaries
+
+The real integration suite authenticates separately as runtime and migration roles,
+checks role flags and ownership, confirms DDL denial and default privileges, exercises
+commit/rollback and identity sequences, and checks pgvector. Probe tables exist only
+in newly created test databases. See backend-configuration.md for exact commands.
+
+This remains local development: bootstrap credentials are present locally, PostgreSQL
+TCP has SCRAM but no TLS, local Unix sockets retain upstream trust authentication,
+and roles do not yet have domain authorization/RLS policies. No student data belongs
+here. Production requires external secret management, network/TLS controls, backups,
+least-privilege operational access, role/credential rotation, tested recovery and an
+approved data/security design. No cloud infrastructure is provisioned by these tools.
+
+References: [PostgreSQL schema privileges](https://www.postgresql.org/docs/17/ddl-schemas.html),
+[default privileges](https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html),
+[SQLAlchemy Psycopg dialect](https://docs.sqlalchemy.org/en/21/dialects/postgresql.html#module-sqlalchemy.dialects.postgresql.psycopg).
