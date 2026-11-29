@@ -36,23 +36,17 @@ jobs:
           version: "0.13.6"
           python-version: "3.12.16"
           require-checksums: true
-          enable-cache: true
-          save-cache: ${{ github.event_name == 'push' }}
-          cache-dependency-glob: |
-            uv.lock
-            **/pyproject.toml
-            .python-version
+          # Standard-library checks do not populate a dependency cache.
+          enable-cache: false
       - name: Set up pinned pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: "10.34.9"
           run_install: false
-      - name: Set up pinned Node and dependency cache
+      - name: Set up pinned Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
           package-manager-cache: false
       - name: Validate workflow YAML, expressions and shell commands
         run: uv run --no-project --python 3.12.16 python -m scripts.ci_tools workflows
