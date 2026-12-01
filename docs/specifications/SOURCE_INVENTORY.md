@@ -1,0 +1,27 @@
+# Original source inventory
+
+All 17 originals are immutable and remain unchanged. Checksums are raw-byte SHA-256, not normalized text. [Machine manifest](source-manifest.json) records exact bytes; [archive manifest](archive-manifest.json) records all nine extracted entries. Versions not encoded in a source are explicitly unversioned.
+
+| Source | Purpose | Version | Bytes | SHA-256 | Validation |
+|---|---|---|---:|---|---|
+| [6b3f6c16-b8a0-4a74-911b-a44bee5f4459.png](original/6b3f6c16-b8a0-4a74-911b-a44bee5f4459.png) | brand or UI raster reference | unversioned source; import 1 Dec 2026 | 733723 | `76267357736a8b5e456e00c2c37bbbe308d3dafa9a05fe379574cc1dd7db9726` | PNG signature/IHDR and visual review; duplicate comparison |
+| [AI_ML_ARCHITECTURE.md](original/AI_ML_ARCHITECTURE.md) | draft technical specification | v1.0 / 26 Nov 2026 | 11219 | `858edfcc542d7be63c4316064f30614f96b419f32df5b33502810f8ca193e601` | static text/XML reviewed; not executed |
+| [API_GUIDE.md](original/API_GUIDE.md) | draft technical specification | v1.0 / 26 Nov 2026 | 12730 | `6368052ba043cfafa7453be6d65c45f950448c647e5f724ca4ad9e327f000f8e` | static text/XML reviewed; not executed |
+| [DATABASE.md](original/DATABASE.md) | draft technical specification | v1.0 / 26 Nov 2026 | 8776 | `97f5e04d002a862e799cd366a8cd8fa1cd5e54f78e327285c877e8c50ee7aeb5` | static text/XML reviewed; not executed |
+| [erd_extensions.svg](original/erd_extensions.svg) | Graphviz proposed ER projection | unversioned source; import 1 Dec 2026 | 14856 | `68ee852ce55117254f1447690030ce4ca25276344595f27513921e9fae0d825a` | static text/XML reviewed; not executed |
+| [erd_learning.svg](original/erd_learning.svg) | Graphviz proposed ER projection | unversioned source; import 1 Dec 2026 | 18193 | `549804a28986a5e8098d34481175838b9006d713fb864b265f0672de16e347c6` | static text/XML reviewed; not executed |
+| [intelligence_reference.py](original/intelligence_reference.py) | illustrative intelligence functions; never executed | unversioned source; import 1 Dec 2026 | 1507 | `93c8c125d8b00553fcf70170c07fddf2fc55cfc8ff6bb31da48ac000ed46a2b4` | AST syntax parsed only |
+| [LockIn_Competitor_Research_and_USP.docx](original/LockIn_Competitor_Research_and_USP.docx) | v1.0 narrative specification | v1.0 / 26 Nov 2026 | 651143 | `abaef441d330391786bc566ae006f6d2098806146d5d98de6185207c8c46053e` | CRC and OOXML parsed; conversion notes apply |
+| [LockIn_Design_System_v1.0.zip](original/LockIn_Design_System_v1.0.zip) | v1.0 design handoff archive | v1.0 / 26 Nov 2026 | 34803 | `220d4fde6d144da0b02f9bf34e4061a8f7badd692f55d1eec1f4ae269e6c091c` | 9 entries CRC checked; safe extraction; manifest recorded |
+| [LockIn_Logo.png](original/LockIn_Logo.png) | brand or UI raster reference | unversioned source; import 1 Dec 2026 | 733723 | `76267357736a8b5e456e00c2c37bbbe308d3dafa9a05fe379574cc1dd7db9726` | PNG signature/IHDR and visual review; duplicate comparison |
+| [LockIn_PRD_v1.0.docx](original/LockIn_PRD_v1.0.docx) | v1.0 narrative specification | v1.0 / 26 Nov 2026 | 656173 | `034efd7def487e2d805e5f078d8bcbf15c14960694e9235b6fac43f03e54cf3a` | CRC and OOXML parsed; conversion notes apply |
+| [LockIn_SDD_v1.0.docx](original/LockIn_SDD_v1.0.docx) | v1.0 narrative specification | v1.0 / 26 Nov 2026 | 1244174 | `e69b4148b2003e2c668fc0e582fb12ba227b7c5341855360f53062fcdc84619d` | CRC and OOXML parsed; conversion notes apply |
+| [LockIn_UI_Dark_Preview.png](original/LockIn_UI_Dark_Preview.png) | brand or UI raster reference | unversioned source; import 1 Dec 2026 | 154960 | `412882725e0517f87fea034d4d0bc8deb9a490c14ef4dd5ddb90c8f1653a3839` | PNG signature/IHDR and visual review; duplicate comparison |
+| [LockIn_UI_Preview.png](original/LockIn_UI_Preview.png) | brand or UI raster reference | unversioned source; import 1 Dec 2026 | 155447 | `d2b7d0757e5aa8d45d2f3a17a2d3676de29ea9800399ff9777c3a2b5d4e462fa` | PNG signature/IHDR and visual review; duplicate comparison |
+| [LockIn_UI_Prototype.html](original/LockIn_UI_Prototype.html) | approved interactive prototype; static inspection only | unversioned source; import 1 Dec 2026 | 32463 | `a43b556beb850a8549f1349a18ed5698ecbdfcbb79ec303da1d1152400940794` | static text/XML reviewed; not executed |
+| [openapi.yaml](original/openapi.yaml) | OpenAPI 3.1 draft contract | 1.0.0-draft / OpenAPI 3.1 | 262444 | `56cbca1b7ef13478f2f6f26a23c9dad8ebc9f0fa4b730ad7dddba68f19972477` | OpenAPI 3.1 validator passed; FastAPI model and internal references checked |
+| [schema.sql](original/schema.sql) | proposed PostgreSQL schema; never executed | unversioned source; import 1 Dec 2026 | 22382 | `cffe86468d93c208d2a28de5a352851c6d83448811ea7cb6bd315c8e75325580` | static text/XML reviewed; not executed |
+
+The UUID-named PNG and LockIn_Logo.png are byte-identical; both originals retained. Light/dark PNGs are distinct. Their demo completion states also differ (1/4 versus 2/4). No conflicting asset was silently selected. Brand use decision remains in DEC-002.
+
+Archive safety: CRC, total uncompressed bound, relative portable paths, case-insensitive duplicate names, no symlinks/encryption and no existing differing-file overwrite. Entries are data only and remain outside application imports. DOCX is inspected as ZIP/XML, with no macros/external content executed. HTML/SVG/Python/SQL have never been executed. Static external dependencies and privacy findings are in reconciliation. A checksum proves integrity, not trustworthiness.

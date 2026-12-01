@@ -1,0 +1,4 @@
+# Design token authority and validation
+Use the hash-verified archive files directly: [tokens.css](../reference/lockin_design_v1/tokens.css) is semantic source, [tokens.json](../reference/lockin_design_v1/tokens.json) portable inventory, [tailwind.css](../reference/lockin_design_v1/tailwind.css) a proposed v4 mapping. Avoid copied competing token files. These are documentation references, not imported into the application.
+
+JSON parses; two themes have matching key sets, foundation values are retained, required palette values match user approval. Static CSS/JSON equivalence and selected contrast pairs are checked by the Task 004 validator. Opacity/overlay, hover/focus combinations, browser rendering and full accessibility still need implementation-time tests. Historical QA.md is not proof of a current browser audit. No font binaries exist in the archive.

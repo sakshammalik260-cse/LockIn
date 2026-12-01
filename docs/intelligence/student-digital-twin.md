@@ -1,0 +1,6 @@
+# Student Digital Twin
+FR-13 is a versioned evidence/projection model, not a simulated person or trained neural model. Record immutable server-authoritative events with actor, skill, stable item/content version, source ID, time/order, independence and scorer provenance. Separate observed facts, self-report and statistical estimates. Lesson views, timer completion and LLM confidence cannot establish mastery.
+
+Validate user/content ownership, deduplicate source and eligible independent stable items, replay ordered occurred_at/event_seq under user-skill lock, then commit projection/outbox. Late evidence triggers replay; model changes write a new projection, evaluated before activation. No evidence returns null/unknown, never 0% mastery. Display evidence count, distinct item count, recency and model version without fabricated confidence intervals.
+
+Cross-domain consumers read permitted projections: graph planning, revision, weekly reports, readiness and authorized mentor context. Career changes preserve skill evidence. Privacy deletion spans events/projections, object stores, provider artifacts and backup expiry. Evidence/source polymorphism, stable-item nulls and owning module are unresolved in DEC-004. See [knowledge tracing](knowledge-tracing.md) and [database review](../../database/schemas/README.md).

@@ -17,6 +17,17 @@
 
 ## Development conventions
 
+- Before coding, read the relevant domain documents in [the canonical index](docs/README.md),
+  the [requirement matrix](docs/specifications/TRACEABILITY.csv) and open
+  [decisions](docs/decisions/decision-register.md). Cite FR/NFR IDs in changes/tests,
+  update implementation and test evidence in traceability, and report deviations.
+- Follow approved architecture, reviewed database/API contracts and the approved
+  [design system](docs/design/design-system.md). Imported drafts are not approval
+  for domain migrations, providers or dependencies. Preserve original sources;
+  never execute reference SQL/Python/HTML/SVG as application code. Protect student
+  ownership/consent, add meaningful acceptance/security tests, and never present
+  sample functionality, proposed thresholds or fabricated metrics as real results.
+
 - Use Node from `.node-version`, pnpm 10.34.9, Python from `.python-version`, and uv.
   Run workspace commands from the repository root. On Windows use `pnpm.cmd` if
   PowerShell blocks `pnpm.ps1`; do not change global execution policy.

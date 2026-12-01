@@ -7,6 +7,18 @@ through Docker Compose. The backend now has validated settings, least-privilege 
 Valkey connectivity, readiness checks and an Alembic infrastructure baseline.
 Domain features and the original product schema are not implemented yet.
 
+## Specifications
+
+The [canonical documentation index](docs/README.md) links the complete product,
+architecture, data/API, intelligence, design and research specifications. Start with
+the [source inventory](docs/specifications/SOURCE_INVENTORY.md),
+[requirements traceability](docs/specifications/TRACEABILITY.csv),
+[open decisions](docs/decisions/decision-register.md) and
+[Task 004 engineering report](docs/engineering/task-004-report.md).
+Imported proposals preserve the complete vision; they do not establish implemented
+features or approve domain migrations. See the
+[90-day roadmap](docs/engineering/implementation-roadmap.md) for dependency gates.
+
 ## Stack and prerequisites
 
 - Node.js **26.13.0** (`.node-version`), pnpm **10.34.9** (`packageManager`).
