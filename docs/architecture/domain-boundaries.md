@@ -1,0 +1,17 @@
+# Domain boundaries
+
+SDD block 23 defines proposed logical ownership. No product modules exist yet. One modular monolith; workers and sandbox are process/trust boundaries, not a mandate for microservices. Ownership of the evidence log differs between SQL learning labels and SDD intelligence ownership; DEC-004 must settle the owning service before migrations.
+
+| Module | Ownership and interfaces |
+| --- | --- |
+| Identity & consent | Auth mapping, profile, permissions, export and deletion; all other modules depend on actor context. |
+| Catalog & curriculum | Stable skill IDs, DAG, career role versions, lessons/videos, quizzes, papers, content reviews, curriculum mapping. |
+| Learning & judge | Lesson progress, independent assessment, isolated code runs, sanitized results; emit evidence. |
+| Intelligence | Evidence log, model registry, BKT projections, revisions, weekly reports, readiness. Read role/graph metadata. |
+| Planning | Availability, commitments, schedule constraints, plan preview/confirm, task state. Consume mastery updates. |
+| Mentor & research | Private messages, chunk ingestion, retrieval, citations, voice sessions. Read-only authorized learner context. |
+| Career & projects | Role discovery/switching, project studio, GitHub, interviews, opportunities, resume, portfolio. |
+| Community & campus | Peer consent/matching/block/report, institution membership, aggregate reporting. |
+| Operations | Jobs/outbox, audit, notifications, entitlements, quotas, billing, monitoring. |
+
+Tables and FK dependencies: [entity registry](../../database/schemas/README.md). Use server-derived actor context across boundaries, avoid exposing ORM entities as browser DTOs, and use atomic transactions/outbox for state changes. External integration clients belong behind scoped backend adapters. Frontend shells share reviewed primitives; hidden tests/provider credentials stay outside the browser bundle.

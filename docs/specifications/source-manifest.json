@@ -1,0 +1,87 @@
+[
+  {
+    "filename": "6b3f6c16-b8a0-4a74-911b-a44bee5f4459.png",
+    "bytes": 733723,
+    "sha256": "76267357736a8b5e456e00c2c37bbbe308d3dafa9a05fe379574cc1dd7db9726"
+  },
+  {
+    "filename": "AI_ML_ARCHITECTURE.md",
+    "bytes": 11219,
+    "sha256": "858edfcc542d7be63c4316064f30614f96b419f32df5b33502810f8ca193e601"
+  },
+  {
+    "filename": "API_GUIDE.md",
+    "bytes": 12730,
+    "sha256": "6368052ba043cfafa7453be6d65c45f950448c647e5f724ca4ad9e327f000f8e"
+  },
+  {
+    "filename": "DATABASE.md",
+    "bytes": 8776,
+    "sha256": "97f5e04d002a862e799cd366a8cd8fa1cd5e54f78e327285c877e8c50ee7aeb5"
+  },
+  {
+    "filename": "erd_extensions.svg",
+    "bytes": 14856,
+    "sha256": "68ee852ce55117254f1447690030ce4ca25276344595f27513921e9fae0d825a"
+  },
+  {
+    "filename": "erd_learning.svg",
+    "bytes": 18193,
+    "sha256": "549804a28986a5e8098d34481175838b9006d713fb864b265f0672de16e347c6"
+  },
+  {
+    "filename": "intelligence_reference.py",
+    "bytes": 1507,
+    "sha256": "93c8c125d8b00553fcf70170c07fddf2fc55cfc8ff6bb31da48ac000ed46a2b4"
+  },
+  {
+    "filename": "LockIn_Competitor_Research_and_USP.docx",
+    "bytes": 651143,
+    "sha256": "abaef441d330391786bc566ae006f6d2098806146d5d98de6185207c8c46053e"
+  },
+  {
+    "filename": "LockIn_Design_System_v1.0.zip",
+    "bytes": 34803,
+    "sha256": "220d4fde6d144da0b02f9bf34e4061a8f7badd692f55d1eec1f4ae269e6c091c"
+  },
+  {
+    "filename": "LockIn_Logo.png",
+    "bytes": 733723,
+    "sha256": "76267357736a8b5e456e00c2c37bbbe308d3dafa9a05fe379574cc1dd7db9726"
+  },
+  {
+    "filename": "LockIn_PRD_v1.0.docx",
+    "bytes": 656173,
+    "sha256": "034efd7def487e2d805e5f078d8bcbf15c14960694e9235b6fac43f03e54cf3a"
+  },
+  {
+    "filename": "LockIn_SDD_v1.0.docx",
+    "bytes": 1244174,
+    "sha256": "e69b4148b2003e2c668fc0e582fb12ba227b7c5341855360f53062fcdc84619d"
+  },
+  {
+    "filename": "LockIn_UI_Dark_Preview.png",
+    "bytes": 154960,
+    "sha256": "412882725e0517f87fea034d4d0bc8deb9a490c14ef4dd5ddb90c8f1653a3839"
+  },
+  {
+    "filename": "LockIn_UI_Preview.png",
+    "bytes": 155447,
+    "sha256": "d2b7d0757e5aa8d45d2f3a17a2d3676de29ea9800399ff9777c3a2b5d4e462fa"
+  },
+  {
+    "filename": "LockIn_UI_Prototype.html",
+    "bytes": 32463,
+    "sha256": "a43b556beb850a8549f1349a18ed5698ecbdfcbb79ec303da1d1152400940794"
+  },
+  {
+    "filename": "openapi.yaml",
+    "bytes": 262444,
+    "sha256": "56cbca1b7ef13478f2f6f26a23c9dad8ebc9f0fa4b730ad7dddba68f19972477"
+  },
+  {
+    "filename": "schema.sql",
+    "bytes": 22382,
+    "sha256": "cffe86468d93c208d2a28de5a352851c6d83448811ea7cb6bd315c8e75325580"
+  }
+]

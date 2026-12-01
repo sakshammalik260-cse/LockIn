@@ -1,0 +1,47 @@
+[
+  {
+    "path": "lockin_design_v1/README.md",
+    "bytes": 842,
+    "sha256": "82bc09e48224394970f2a981fb3970c84ba900fcc2dc091b3d53fbb819ff043e"
+  },
+  {
+    "path": "lockin_design_v1/QA.md",
+    "bytes": 2309,
+    "sha256": "8535790b3439c3101e4e7969196b69cd578ea4248fa1688ab46c8f327cdd60fb"
+  },
+  {
+    "path": "lockin_design_v1/Component_Gallery.html",
+    "bytes": 19841,
+    "sha256": "846e0fe3ecbe0fd436f6449f820f962319f174be18d264778c6a81c13f0f967d"
+  },
+  {
+    "path": "lockin_design_v1/DESIGN_SYSTEM.md",
+    "bytes": 9242,
+    "sha256": "601c4f51ad3a33def79e5c21ac0470e92d2e8a5931a721adcb120827213d26d6"
+  },
+  {
+    "path": "lockin_design_v1/Reference_Prototype.html",
+    "bytes": 32463,
+    "sha256": "a43b556beb850a8549f1349a18ed5698ecbdfcbb79ec303da1d1152400940794"
+  },
+  {
+    "path": "lockin_design_v1/PAGE_SPECIFICATIONS.md",
+    "bytes": 16252,
+    "sha256": "0bf8b459544d39693d43533ae95750b3d287ded792a3fd5e0b04b6663106c16a"
+  },
+  {
+    "path": "lockin_design_v1/tokens.css",
+    "bytes": 2403,
+    "sha256": "652f90a8a4630c704868495acf15d1f63a130e253a06cdc5c54d5cee24c724c6"
+  },
+  {
+    "path": "lockin_design_v1/tokens.json",
+    "bytes": 2457,
+    "sha256": "1d5483343fc145827fca5cbfe9262088a37df70ac9c8d006834de2a88053751e"
+  },
+  {
+    "path": "lockin_design_v1/tailwind.css",
+    "bytes": 1481,
+    "sha256": "4a0aa499d6c3e5391aa882871fda569f08571bfe0d1e9fcfeb101ff5076665fd"
+  }
+]

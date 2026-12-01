@@ -1,0 +1,37 @@
+/* LockIn Digital Campus × Midnight Studio — proposed implementation tokens v1.0 */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --li-bg:#F5F3ED; --li-surface:#FFFEFA; --li-text:#20211E; --li-muted:#686B62;
+  --li-border:#DCDED4; --li-control-border:#83877B; --li-soft:#EAE8E1;
+  --li-lime:#D4F542; --li-on-lime:#20271A; --li-lavender:#E0D9FF; --li-accent:#6A50B3;
+  --li-primary:#24281E; --li-on-primary:#FFFFFF; --li-primary-hover:#404735;
+  --li-focus:#6A50B3; --li-success:#21613E; --li-success-bg:#E2F1E5;
+  --li-warning:#79500A; --li-warning-bg:#FFF0CA; --li-danger:#A52A35; --li-danger-bg:#FCE6E8;
+  --li-info:#3D4E9C; --li-info-bg:#E9EDFF; --li-overlay:rgb(0 0 0 / .52);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --li-bg:#131513; --li-surface:#1C1F1B; --li-text:#F2F2E9; --li-muted:#A4A89B;
+  --li-border:#363A32; --li-control-border:#858A7C; --li-soft:#282C25;
+  --li-lime:#D4F542; --li-on-lime:#20271A; --li-lavender:#353047; --li-accent:#C4B4FF;
+  --li-primary:#D4F542; --li-on-primary:#20271A; --li-primary-hover:#E5FF77;
+  --li-focus:#C4B4FF; --li-success:#A9E7B5; --li-success-bg:#203C2B;
+  --li-warning:#FFDA8B; --li-warning-bg:#41351C; --li-danger:#FFB2B8; --li-danger-bg:#46252A;
+  --li-info:#C4D0FF; --li-info-bg:#2D3450; --li-overlay:rgb(0 0 0 / .72);
+}
+:root {
+  --li-font-body:Geist,"Segoe UI",Arial,sans-serif;
+  --li-font-heading:"Space Grotesk",Geist,"Segoe UI",Arial,sans-serif;
+  --li-font-editorial:"Instrument Serif",Georgia,serif;
+  --li-font-code:"JetBrains Mono",Consolas,"Courier New",monospace;
+  --li-size-xs:.75rem; --li-size-sm:.875rem; --li-size-base:1rem; --li-size-lg:1.125rem;
+  --li-size-xl:1.375rem; --li-size-2xl:1.75rem; --li-size-3xl:2.25rem;
+  --li-size-display:clamp(2.125rem,4vw,3.625rem); --li-leading:1.5;
+  --li-space-1:4px; --li-space-2:8px; --li-space-3:12px; --li-space-4:16px; --li-space-5:20px;
+  --li-space-6:24px; --li-space-8:32px; --li-space-10:40px; --li-space-12:48px; --li-space-16:64px;
+  --li-radius-sm:6px; --li-radius-md:9px; --li-radius-lg:12px; --li-radius-pill:999px;
+  --li-shadow-popover:0 8px 28px rgb(0 0 0 / .14); --li-sidebar:226px; --li-topbar:65px;
+  --li-content-max:1500px; --li-reading-max:72ch; --li-target:44px;
+  --li-motion-fast:120ms; --li-motion-normal:200ms; --li-ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion:reduce) { :root { --li-motion-fast:0ms; --li-motion-normal:0ms; } }

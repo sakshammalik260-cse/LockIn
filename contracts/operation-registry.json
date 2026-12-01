@@ -1,0 +1,1032 @@
+[
+  {
+    "method": "GET",
+    "path": "/profile",
+    "operation_id": "get_profile",
+    "domain": "Identity",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read own profile",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/profile",
+    "operation_id": "patch_profile",
+    "domain": "Identity",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Update own profile",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/consents",
+    "operation_id": "post_consents",
+    "domain": "Identity",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Record grant/revoke",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/account/export",
+    "operation_id": "post_account_export",
+    "domain": "Identity",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Request own data export",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/account",
+    "operation_id": "delete_account",
+    "domain": "Identity",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Request deletion and revoke access",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/roles",
+    "operation_id": "get_roles",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List published career tracks",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/career/explorations",
+    "operation_id": "post_career_explorations",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Score exploration with explainable recommendations",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/career/enrollment",
+    "operation_id": "put_career_enrollment",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Select initial role (switch via preview later)",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/roles/{role_version_id}/roadmap",
+    "operation_id": "get_roles_role_version_id_roadmap",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Four-year milestones",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/skills/graph",
+    "operation_id": "get_skills_graph",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read published dependency graph",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/lessons",
+    "operation_id": "get_lessons",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Browse published lessons",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/content/{version_id}",
+    "operation_id": "get_content_version_id",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read public content only",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/lesson-progress",
+    "operation_id": "post_lesson_progress",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Record completion without mastery credit",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/videos",
+    "operation_id": "get_videos",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Reviewed videos with captions",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/visualizers",
+    "operation_id": "get_visualizers",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List interactive visualizer configurations",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/assessments",
+    "operation_id": "get_assessments",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List available question stems only",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/attempts",
+    "operation_id": "post_attempts",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Submit assessment; server scores",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/attempts/{attempt_id}",
+    "operation_id": "get_attempts_attempt_id",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read own scored attempt",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/runs",
+    "operation_id": "post_runs",
+    "domain": "Judge",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Enqueue code run; submit may emit evidence",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/runs/{run_id}",
+    "operation_id": "get_runs_run_id",
+    "domain": "Judge",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Get owned run status and sanitized result",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/runs/{run_id}",
+    "operation_id": "delete_runs_run_id",
+    "domain": "Judge",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Cancel queued or running job",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/mastery",
+    "operation_id": "get_mastery",
+    "domain": "Intelligence",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read mastery estimates and uncertainty",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/reviews",
+    "operation_id": "get_reviews",
+    "domain": "Intelligence",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Get due revision queue",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/reviews/{skill_id}",
+    "operation_id": "patch_reviews_skill_id",
+    "domain": "Intelligence",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Reschedule due review; no mastery change",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/reports",
+    "operation_id": "get_reports",
+    "domain": "Intelligence",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read weekly reports",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/career/readiness/{role_version_id}",
+    "operation_id": "get_career_readiness_role_version_id",
+    "domain": "Intelligence",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Compute role readiness and evidence coverage",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/availability",
+    "operation_id": "get_availability",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read weekly availability",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/availability",
+    "operation_id": "put_availability",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Replace availability with optimistic check",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/commitments",
+    "operation_id": "get_commitments",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read fixed commitments",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/commitments",
+    "operation_id": "post_commitments",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Add class, exam or rest block",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/commitments/{commitment_id}",
+    "operation_id": "delete_commitments_commitment_id",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Remove own commitment",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/plans/current",
+    "operation_id": "get_plans_current",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read active plan",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/plans",
+    "operation_id": "post_plans",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Queue candidate plan generation",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/plans/{plan_id}",
+    "operation_id": "get_plans_plan_id",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read candidate or historical plan",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/plans/{plan_id}/confirm",
+    "operation_id": "post_plans_plan_id_confirm",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Activate plan with compare-and-swap",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/tasks/{task_id}",
+    "operation_id": "patch_tasks_task_id",
+    "domain": "Planning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Record task status without awarding mastery",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/mentor/conversations",
+    "operation_id": "get_mentor_conversations",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List private conversations",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/mentor/conversations",
+    "operation_id": "post_mentor_conversations",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Create conversation",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/mentor/conversations/{conversation_id}/messages",
+    "operation_id": "get_mentor_conversations_conversation_id_messages",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read thread",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/mentor/conversations/{conversation_id}/stream",
+    "operation_id": "post_mentor_conversations_conversation_id_stream",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Stream grounded response",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/mentor/conversations/{conversation_id}",
+    "operation_id": "delete_mentor_conversations_conversation_id",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Delete thread",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/mentor/voice/session",
+    "operation_id": "post_mentor_voice_session",
+    "domain": "Mentor",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Mint short-lived voice session credential",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/papers",
+    "operation_id": "get_papers",
+    "domain": "Research",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Curated licensed paper catalog",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/papers/{version_id}",
+    "operation_id": "get_papers_version_id",
+    "domain": "Research",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read paper metadata and approved excerpts",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/projects/recommended",
+    "operation_id": "get_projects_recommended",
+    "domain": "Projects",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Rank feasible project templates",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/projects",
+    "operation_id": "post_projects",
+    "domain": "Projects",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Enroll in a project",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/projects",
+    "operation_id": "get_projects",
+    "domain": "Projects",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List own projects",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/projects/{project_id}/artifacts",
+    "operation_id": "post_projects_project_id_artifacts",
+    "domain": "Projects",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Submit owned artifact for review",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/uploads",
+    "operation_id": "post_uploads",
+    "domain": "Projects",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Presign restricted upload",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/career/switch/preview",
+    "operation_id": "post_career_switch_preview",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Preview transferable mastery and new gaps",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/career/switch/confirm",
+    "operation_id": "post_career_switch_confirm",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Confirm stored preview and replan",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/integrations/github/connect",
+    "operation_id": "post_integrations_github_connect",
+    "domain": "Integrations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Start OAuth with state and PKCE",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/integrations/github/repos",
+    "operation_id": "get_integrations_github_repos",
+    "domain": "Integrations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "List opted-in accessible repos",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/integrations/github/repos",
+    "operation_id": "put_integrations_github_repos",
+    "domain": "Integrations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Select repositories",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/integrations/github",
+    "operation_id": "delete_integrations_github",
+    "domain": "Integrations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Revoke tokens and unlink",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/interviews",
+    "operation_id": "post_interviews",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Start mock interview",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/interviews/{interview_id}/answers",
+    "operation_id": "post_interviews_interview_id_answers",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Evaluate answer against rubric",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/interviews/{interview_id}",
+    "operation_id": "delete_interviews_interview_id",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Delete transcript",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/opportunities",
+    "operation_id": "get_opportunities",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Browse current opportunities",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/opportunities/{opportunity_id}/saved",
+    "operation_id": "put_opportunities_opportunity_id_saved",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Bookmark opportunity",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/opportunities/{opportunity_id}/saved",
+    "operation_id": "delete_opportunities_opportunity_id_saved",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Remove bookmark",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/portfolio",
+    "operation_id": "get_portfolio",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "List own portfolio",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/portfolio",
+    "operation_id": "post_portfolio",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Create evidence-linked item",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/portfolio/{artifact_id}/share",
+    "operation_id": "post_portfolio_artifact_id_share",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Create revocable expiring share",
+    "status": "planned"
+  },
+  {
+    "method": "DELETE",
+    "path": "/portfolio/shares/{share_id}",
+    "operation_id": "delete_portfolio_shares_share_id",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Revoke share",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/resumes",
+    "operation_id": "post_resumes",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Create editable factual resume",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/resumes/{resume_id}",
+    "operation_id": "patch_resumes_resume_id",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Update selected facts and profile fields",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/resumes/{resume_id}/export",
+    "operation_id": "post_resumes_resume_id_export",
+    "domain": "Career",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Render owned PDF export",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/peers/profile",
+    "operation_id": "put_peers_profile",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Opt in/out and edit matching profile",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/peers/matches",
+    "operation_id": "get_peers_matches",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Find opted-in peers; exclude blocks",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/peers/requests",
+    "operation_id": "post_peers_requests",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Send connection request",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/peers/requests/{request_id}",
+    "operation_id": "patch_peers_requests_request_id",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Accept, decline, or cancel according to actor",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/peers/{user_id}/block",
+    "operation_id": "put_peers_user_id_block",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Block peer",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/peers/{user_id}/report",
+    "operation_id": "post_peers_user_id_report",
+    "domain": "Community",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Report peer",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/curriculum/subjects",
+    "operation_id": "get_curriculum_subjects",
+    "domain": "Campus",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "List own mapped subjects",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/curriculum/subjects",
+    "operation_id": "post_curriculum_subjects",
+    "domain": "Campus",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Create manual mapping",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/campus/{institution_id}/aggregate",
+    "operation_id": "get_campus_institution_id_aggregate",
+    "domain": "Campus",
+    "actor": "campus",
+    "phase": "P2",
+    "summary": "Authorized cohort aggregate; suppress small cells",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/content",
+    "operation_id": "post_admin_content",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Create draft content",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/admin/content",
+    "operation_id": "get_admin_content",
+    "domain": "Admin",
+    "actor": "author/reviewer/admin",
+    "phase": "P0",
+    "summary": "List own drafts or authorized review queue",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/admin/content/{version_id}",
+    "operation_id": "patch_admin_content_version_id",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Edit draft only",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/content/{version_id}/review",
+    "operation_id": "post_admin_content_version_id_review",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Independent review",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/content/{version_id}/publish",
+    "operation_id": "post_admin_content_version_id_publish",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Publish approved immutable version",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/content/{version_id}/rollback",
+    "operation_id": "post_admin_content_version_id_rollback",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Republish reviewed prior version atomically",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/questions/{version_id}/key",
+    "operation_id": "put_admin_questions_version_id_key",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Set private scoring key for draft",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/problems/{version_id}/cases",
+    "operation_id": "put_admin_problems_version_id_cases",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Set private/public cases for draft",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/graphs",
+    "operation_id": "post_admin_graphs",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Create graph draft and reject cycles",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/graphs/{graph_id}/publish",
+    "operation_id": "post_admin_graphs_graph_id_publish",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Publish reviewed acyclic graph",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/notifications",
+    "operation_id": "get_notifications",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Read own reminders",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/notifications/settings",
+    "operation_id": "put_notifications_settings",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Set opt-in and quiet hours",
+    "status": "planned"
+  },
+  {
+    "method": "PATCH",
+    "path": "/notifications/{notification_id}/read",
+    "operation_id": "patch_notifications_notification_id_read",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P1",
+    "summary": "Mark reminder read",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/jobs/{job_id}",
+    "operation_id": "get_jobs_job_id",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Read owned job status",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/billing/subscription",
+    "operation_id": "get_billing_subscription",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P2",
+    "summary": "Read entitlement",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/billing/checkout",
+    "operation_id": "post_billing_checkout",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P2",
+    "summary": "Create provider checkout",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/billing/cancel",
+    "operation_id": "post_billing_cancel",
+    "domain": "Operations",
+    "actor": "student",
+    "phase": "P2",
+    "summary": "Request cancellation",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/content/{version_id}/submit-review",
+    "operation_id": "post_admin_content_version_id_submit_review",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Submit complete draft to review",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/roles",
+    "operation_id": "post_admin_roles",
+    "domain": "Admin",
+    "actor": "author/admin",
+    "phase": "P0",
+    "summary": "Create draft role version with milestone requirements",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/roles/{role_version_id}/publish",
+    "operation_id": "post_admin_roles_role_version_id_publish",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Approve reviewed role version",
+    "status": "planned"
+  },
+  {
+    "method": "PUT",
+    "path": "/admin/users/{user_id}/roles",
+    "operation_id": "put_admin_users_user_id_roles",
+    "domain": "Admin",
+    "actor": "admin",
+    "phase": "P0",
+    "summary": "Grant or revoke authorized application role",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/admin/project-artifacts/{artifact_id}/review",
+    "operation_id": "post_admin_project_artifacts_artifact_id_review",
+    "domain": "Admin",
+    "actor": "reviewer/admin",
+    "phase": "P0",
+    "summary": "Review artifact rubric and emit eligible evidence",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/attempts/{attempt_id}/hint",
+    "operation_id": "post_attempts_attempt_id_hint",
+    "domain": "Learning",
+    "actor": "student",
+    "phase": "P0",
+    "summary": "Unlock reviewed hint only before grading; mark attempt assisted",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/integrations/github/callback",
+    "operation_id": "github_oauth_callback",
+    "domain": "Integrations",
+    "actor": null,
+    "phase": "P1",
+    "summary": "Verify OAuth state, exchange code server-side, bind to initiating account",
+    "status": "planned"
+  },
+  {
+    "method": "POST",
+    "path": "/webhooks/billing",
+    "operation_id": "billing_webhook",
+    "domain": "Operations",
+    "actor": null,
+    "phase": "P2",
+    "summary": "Verify provider signature over raw body and deduplicate event ID",
+    "status": "planned"
+  },
+  {
+    "method": "GET",
+    "path": "/shared/{token}",
+    "operation_id": "read_shared_artifact",
+    "domain": "Career",
+    "actor": null,
+    "phase": "P1",
+    "summary": "Read explicitly shared portfolio artifact; validate hash, expiry, revocation",
+    "status": "planned"
+  }
+]
