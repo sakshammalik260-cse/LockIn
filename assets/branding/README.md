@@ -1,0 +1,4 @@
+# Branding source authority
+Primary original assets are retained at [LockIn_Logo.png](../../docs/specifications/original/LockIn_Logo.png) and [UUID-named duplicate](../../docs/specifications/original/6b3f6c16-b8a0-4a74-911b-a44bee5f4459.png). Raw-byte SHA-256 proves they are identical (see source inventory). Both remain, with no redundant runtime copy or silent deduplication.
+
+The primary black-background violet/magenta/lime/white logo remains approved. Prototype compact mark is an experimental UI treatment; use requires team approval and an accessible light/dark placement decision. No vector master or trademark/usage-rights evidence was supplied. Do not derive or recolor a replacement during documentation work. Original embedded Word logos have the same bytes. PNG metadata/signature/dimensions are checked; no credentials are inferred from a visual asset.

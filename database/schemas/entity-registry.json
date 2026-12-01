@@ -1,0 +1,1314 @@
+[
+  {
+    "table": "app_users",
+    "domain_purpose": "identity: Map verified external auth subject; never store passwords.",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  auth_subject text NOT NULL UNIQUE,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  deleted_at timestamptz",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "profiles",
+    "domain_purpose": "identity: Pilot limited to confirmed adults; preferences are private.",
+    "definition": "user_id uuid PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,\n  display_name text NOT NULL,\n  timezone text NOT NULL DEFAULT 'Asia/Kolkata',\n  locale text NOT NULL DEFAULT 'en',\n  education_year smallint CHECK (education_year BETWEEN 1 AND 4),\n  adult_confirmed boolean NOT NULL DEFAULT false,\n  preferences jsonb NOT NULL DEFAULT '{}',\n  availability_revision int NOT NULL DEFAULT 0",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "user_roles",
+    "domain_purpose": "identity: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  role text CHECK (role IN ('student','author','reviewer','admin','campus')),\n  PRIMARY KEY(user_id,role)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "consents",
+    "domain_purpose": "identity: Append-only grant/revocation history; latest event controls use.",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  purpose text NOT NULL,\n  policy_version text NOT NULL,\n  granted boolean NOT NULL,\n  recorded_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "institutions",
+    "domain_purpose": "campus: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  name text NOT NULL,\n  slug text UNIQUE NOT NULL",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "memberships",
+    "domain_purpose": "campus: ",
+    "definition": "institution_id uuid REFERENCES institutions(id),\n  user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  cohort text NOT NULL,\n  membership_role text NOT NULL CHECK(membership_role IN ('student','coordinator')),\n  PRIMARY KEY(institution_id,user_id)",
+    "foreign_keys": [
+      [
+        "institutions",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "institutions"
+    ]
+  },
+  {
+    "table": "skills",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  slug text UNIQUE NOT NULL,\n  title text NOT NULL,\n  description text NOT NULL DEFAULT ''",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "graph_versions",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  version int UNIQUE NOT NULL,\n  state text NOT NULL CHECK(state IN ('draft','published','retired')),\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "skill_edges",
+    "domain_purpose": "catalog: Validate DAG transactionally before publish.",
+    "definition": "graph_id uuid REFERENCES graph_versions(id),\n  prerequisite_id uuid REFERENCES skills(id),\n  skill_id uuid REFERENCES skills(id),\n  PRIMARY KEY(graph_id,prerequisite_id,skill_id),\n  CHECK(prerequisite_id<>skill_id)",
+    "foreign_keys": [
+      [
+        "graph_versions",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "graph_versions",
+      "skills"
+    ]
+  },
+  {
+    "table": "career_roles",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  slug text UNIQUE NOT NULL,\n  title text NOT NULL,\n  description text NOT NULL",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "role_versions",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  role_id uuid NOT NULL REFERENCES career_roles(id),\n  graph_id uuid NOT NULL REFERENCES graph_versions(id),\n  version int NOT NULL,\n  state text NOT NULL CHECK(state IN ('draft','published','retired')),\n  UNIQUE(role_id,version)",
+    "foreign_keys": [
+      [
+        "career_roles",
+        "id"
+      ],
+      [
+        "graph_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "career_roles",
+      "graph_versions"
+    ]
+  },
+  {
+    "table": "role_requirements",
+    "domain_purpose": "catalog: ",
+    "definition": "role_version_id uuid REFERENCES role_versions(id),\n  skill_id uuid REFERENCES skills(id),\n  weight numeric NOT NULL CHECK(weight>0),\n  target numeric NOT NULL CHECK(target>0 AND target<=1),\n  semester smallint NOT NULL CHECK(semester BETWEEN 1 AND 8),\n  effort_minutes int NOT NULL CHECK(effort_minutes>0),\n  PRIMARY KEY(role_version_id,skill_id)",
+    "foreign_keys": [
+      [
+        "role_versions",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "role_versions",
+      "skills"
+    ]
+  },
+  {
+    "table": "enrollments",
+    "domain_purpose": "learning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  role_version_id uuid NOT NULL REFERENCES role_versions(id),\n  active boolean NOT NULL DEFAULT true,\n  started_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "role_versions",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX one_active_enrollment ON enrollments(user_id) WHERE active;"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ]
+  },
+  {
+    "table": "career_explorations",
+    "domain_purpose": "learning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  answers jsonb NOT NULL,\n  recommendations jsonb NOT NULL,\n  algorithm_version text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "content_items",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  kind text NOT NULL CHECK(kind IN ('lesson','video','visualizer','quiz','problem','paper','project','interview')),\n  slug text NOT NULL UNIQUE,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "content_versions",
+    "domain_purpose": "catalog: Published payload immutable; retire and publish a new version atomically.",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  item_id uuid NOT NULL REFERENCES content_items(id),\n  version int NOT NULL,\n  title text NOT NULL,\n  body jsonb NOT NULL,\n  source_url text,\n  license text NOT NULL,\n  state text NOT NULL CHECK(state IN ('draft','review','approved','published','retired')),\n  author_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  UNIQUE(item_id,version)",
+    "foreign_keys": [
+      [
+        "content_items",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX one_published_content ON content_versions(item_id) WHERE state='published';",
+      "CREATE INDEX content_lookup ON content_versions(item_id,state);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "content_items"
+    ]
+  },
+  {
+    "table": "content_skills",
+    "domain_purpose": "catalog: ",
+    "definition": "content_version_id uuid REFERENCES content_versions(id),\n  skill_id uuid REFERENCES skills(id),\n  weight numeric NOT NULL DEFAULT 1 CHECK(weight>0),\n  PRIMARY KEY(content_version_id,skill_id)",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "content_versions",
+      "skills"
+    ]
+  },
+  {
+    "table": "content_reviews",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  reviewer_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  decision text NOT NULL CHECK(decision IN ('approve','reject')),\n  notes text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ]
+  },
+  {
+    "table": "assets",
+    "domain_purpose": "catalog: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  kind text NOT NULL,\n  object_key text NOT NULL UNIQUE,\n  mime_type text NOT NULL,\n  sha256 text NOT NULL,\n  license text NOT NULL",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "content_versions"
+    ]
+  },
+  {
+    "table": "question_keys",
+    "domain_purpose": "private: Only scorer/content reviewers; never catalog API.",
+    "definition": "version_id uuid PRIMARY KEY REFERENCES content_versions(id),\n  scoring_spec jsonb NOT NULL",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "content_versions"
+    ]
+  },
+  {
+    "table": "judge_cases",
+    "domain_purpose": "private: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  ordinal int NOT NULL,\n  is_public boolean NOT NULL DEFAULT false,\n  input text NOT NULL,\n  expected_output text NOT NULL,\n  UNIQUE(version_id,ordinal)",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "content_versions"
+    ]
+  },
+  {
+    "table": "lesson_progress",
+    "domain_purpose": "learning: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  version_id uuid REFERENCES content_versions(id),\n  status text NOT NULL CHECK(status IN ('started','completed')),\n  updated_at timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY(user_id,version_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ]
+  },
+  {
+    "table": "attempts",
+    "domain_purpose": "learning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  mode text NOT NULL CHECK(mode IN ('practice','diagnostic','independent','revision')),\n  answer jsonb NOT NULL,\n  hints_used int NOT NULL DEFAULT 0 CHECK(hints_used>=0),\n  independent boolean NOT NULL DEFAULT false,\n  state text NOT NULL CHECK(state IN ('queued','graded','failed')),\n  score numeric CHECK(score BETWEEN 0 AND 1),\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE INDEX attempts_user_time ON attempts(user_id,created_at DESC);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ]
+  },
+  {
+    "table": "code_runs",
+    "domain_purpose": "learning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  attempt_id uuid UNIQUE REFERENCES attempts(id) ON DELETE CASCADE,\n  mode text NOT NULL CHECK(mode IN ('custom','sample','submit')),\n  language text NOT NULL,\n  source_key text NOT NULL,\n  state text NOT NULL CHECK(state IN ('queued','running','succeeded','failed','cancelled')),\n  verdict text,\n  public_result jsonb,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "content_versions",
+        "id"
+      ],
+      [
+        "attempts",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "attempts",
+      "content_versions"
+    ]
+  },
+  {
+    "table": "evidence_events",
+    "domain_purpose": "learning: Server-authoritative evidence only; no client/LLM writes.",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  skill_id uuid NOT NULL REFERENCES skills(id),\n  attempt_id uuid REFERENCES attempts(id) ON DELETE CASCADE,\n  source_type text NOT NULL CHECK(source_type IN ('assessment','judge','project_review')),\n  source_id uuid NOT NULL,\n  item_id uuid REFERENCES content_items(id),\n  correct boolean NOT NULL,\n  independent boolean NOT NULL,\n  occurred_at timestamptz NOT NULL,\n  event_seq bigint GENERATED ALWAYS AS IDENTITY,\n  UNIQUE(user_id,skill_id,source_type,source_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ],
+      [
+        "attempts",
+        "id"
+      ],
+      [
+        "content_items",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX one_independent_item ON evidence_events(user_id,skill_id,item_id) WHERE independent AND item_id IS NOT NULL;",
+      "CREATE INDEX evidence_replay ON evidence_events(user_id,skill_id,occurred_at,event_seq);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "attempts",
+      "content_items",
+      "skills"
+    ]
+  },
+  {
+    "table": "model_versions",
+    "domain_purpose": "intelligence: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  family text NOT NULL,\n  version text NOT NULL,\n  config jsonb NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  UNIQUE(family,version)",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "skill_estimates",
+    "domain_purpose": "intelligence: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  skill_id uuid REFERENCES skills(id),\n  model_id uuid REFERENCES model_versions(id),\n  probability numeric CHECK(probability BETWEEN 0 AND 1),\n  evidence_count int NOT NULL CHECK(evidence_count>=0),\n  distinct_items int NOT NULL CHECK(distinct_items>=0),\n  last_event_seq bigint NOT NULL DEFAULT 0,\n  last_evidence_at timestamptz,\n  updated_at timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY(user_id,skill_id,model_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ],
+      [
+        "model_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "model_versions",
+      "skills"
+    ]
+  },
+  {
+    "table": "revision_states",
+    "domain_purpose": "intelligence: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  skill_id uuid REFERENCES skills(id),\n  due_at timestamptz NOT NULL,\n  interval_days int NOT NULL CHECK(interval_days>=1),\n  last_event_id uuid REFERENCES evidence_events(id) ON DELETE SET NULL,\n  algorithm_version text NOT NULL,\n  PRIMARY KEY(user_id,skill_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ],
+      [
+        "evidence_events",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE INDEX revision_due ON revision_states(user_id,due_at);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "evidence_events",
+      "skills"
+    ]
+  },
+  {
+    "table": "availability",
+    "domain_purpose": "planning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  weekday smallint NOT NULL CHECK(weekday BETWEEN 0 AND 6),\n  start_local time NOT NULL,\n  end_local time NOT NULL,\n  CHECK(start_local<end_local)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "commitments",
+    "domain_purpose": "planning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  kind text NOT NULL CHECK(kind IN ('class','exam','rest','personal','deadline')),\n  title text NOT NULL,\n  starts_at timestamptz NOT NULL,\n  ends_at timestamptz NOT NULL,\n  CHECK(starts_at<ends_at)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "plan_versions",
+    "domain_purpose": "planning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  enrollment_id uuid NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,\n  graph_id uuid NOT NULL REFERENCES graph_versions(id),\n  model_id uuid REFERENCES model_versions(id),\n  version int NOT NULL,\n  state text NOT NULL CHECK(state IN ('draft','active','superseded')),\n  reason text NOT NULL,\n  input_hash text NOT NULL,\n  unscheduled_skill_ids uuid[] NOT NULL DEFAULT '{}',\n  created_at timestamptz NOT NULL DEFAULT now(),\n  UNIQUE(user_id,version)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "enrollments",
+        "id"
+      ],
+      [
+        "graph_versions",
+        "id"
+      ],
+      [
+        "model_versions",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX one_active_plan ON plan_versions(user_id) WHERE state='active';"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "enrollments",
+      "graph_versions",
+      "model_versions"
+    ]
+  },
+  {
+    "table": "plan_tasks",
+    "domain_purpose": "planning: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  plan_id uuid NOT NULL REFERENCES plan_versions(id) ON DELETE CASCADE,\n  skill_id uuid REFERENCES skills(id),\n  version_id uuid REFERENCES content_versions(id),\n  kind text NOT NULL,\n  starts_at timestamptz NOT NULL,\n  ends_at timestamptz NOT NULL,\n  state text NOT NULL CHECK(state IN ('pending','done','skipped')),\n  reason text NOT NULL,\n  CHECK(starts_at<ends_at)",
+    "foreign_keys": [
+      [
+        "plan_versions",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ],
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE INDEX plans_tasks_time ON plan_tasks(plan_id,starts_at);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "content_versions",
+      "plan_versions",
+      "skills"
+    ]
+  },
+  {
+    "table": "weekly_reports",
+    "domain_purpose": "intelligence: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  week_start date NOT NULL,\n  model_id uuid REFERENCES model_versions(id),\n  revision int NOT NULL DEFAULT 1,\n  breakdown jsonb NOT NULL,\n  score numeric CHECK(score BETWEEN 0 AND 100),\n  created_at timestamptz NOT NULL DEFAULT now(),\n  UNIQUE(user_id,week_start,revision)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "model_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "model_versions"
+    ]
+  },
+  {
+    "table": "curriculum_subjects",
+    "domain_purpose": "campus: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  institution_id uuid REFERENCES institutions(id),\n  user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  title text NOT NULL,\n  term smallint CHECK(term BETWEEN 1 AND 8),\n  version int NOT NULL DEFAULT 1,\n  CHECK((institution_id IS NULL)<>(user_id IS NULL))",
+    "foreign_keys": [
+      [
+        "institutions",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "institutions"
+    ]
+  },
+  {
+    "table": "subject_skills",
+    "domain_purpose": "campus: ",
+    "definition": "subject_id uuid REFERENCES curriculum_subjects(id) ON DELETE CASCADE,\n  skill_id uuid REFERENCES skills(id),\n  PRIMARY KEY(subject_id,skill_id)",
+    "foreign_keys": [
+      [
+        "curriculum_subjects",
+        "id"
+      ],
+      [
+        "skills",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "curriculum_subjects",
+      "skills"
+    ]
+  },
+  {
+    "table": "conversations",
+    "domain_purpose": "mentor: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  mode text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "messages",
+    "domain_purpose": "mentor: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  conversation_id uuid NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,\n  speaker text NOT NULL CHECK(speaker IN ('user','assistant')),\n  body text NOT NULL,\n  client_message_id uuid,\n  citations jsonb NOT NULL DEFAULT '[]',\n  model_id uuid REFERENCES model_versions(id),\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "conversations",
+        "id"
+      ],
+      [
+        "model_versions",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX mentor_client_message ON messages(conversation_id,client_message_id) WHERE client_message_id IS NOT NULL;",
+      "CREATE INDEX messages_thread ON messages(conversation_id,created_at);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "conversations",
+      "model_versions"
+    ]
+  },
+  {
+    "table": "switch_previews",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  role_version_id uuid NOT NULL REFERENCES role_versions(id),\n  input_hash text NOT NULL,\n  result jsonb NOT NULL,\n  expires_at timestamptz NOT NULL,\n  confirmed_at timestamptz",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "role_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ]
+  },
+  {
+    "table": "document_chunks",
+    "domain_purpose": "mentor: 768 dimensions proposed; select compatible embedding configuration before migration.",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  ordinal int NOT NULL,\n  section_label text NOT NULL,\n  body text NOT NULL,\n  embedding_model text NOT NULL,\n  embedding vector(768),\n  UNIQUE(version_id,ordinal,embedding_model)",
+    "foreign_keys": [
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [
+      "vector(768)"
+    ],
+    "migration_dependencies": [
+      "content_versions"
+    ]
+  },
+  {
+    "table": "project_enrollments",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  version_id uuid NOT NULL REFERENCES content_versions(id),\n  state text NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "content_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ]
+  },
+  {
+    "table": "project_artifacts",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  enrollment_id uuid NOT NULL REFERENCES project_enrollments(id) ON DELETE CASCADE,\n  milestone_key text NOT NULL,\n  object_key text,\n  external_url text,\n  submitted_at timestamptz NOT NULL DEFAULT now(),\n  review jsonb,\n  reviewer_id uuid REFERENCES app_users(id) ON DELETE SET NULL",
+    "foreign_keys": [
+      [
+        "project_enrollments",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "project_enrollments"
+    ]
+  },
+  {
+    "table": "integrations",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  provider text NOT NULL,\n  encrypted_token_ref text NOT NULL,\n  scopes text[] NOT NULL,\n  revoked_at timestamptz,\n  UNIQUE(user_id,provider)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "repository_links",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  integration_id uuid NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,\n  provider_repo_id text NOT NULL,\n  metadata jsonb NOT NULL,\n  synced_at timestamptz,\n  UNIQUE(integration_id,provider_repo_id)",
+    "foreign_keys": [
+      [
+        "integrations",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "integrations"
+    ]
+  },
+  {
+    "table": "interview_sessions",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  role_version_id uuid REFERENCES role_versions(id),\n  kind text NOT NULL CHECK(kind IN ('technical','hr')),\n  state text NOT NULL,\n  feedback jsonb,\n  transcript_key text,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "role_versions",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ]
+  },
+  {
+    "table": "opportunities",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  title text NOT NULL,\n  kind text NOT NULL,\n  source_url text NOT NULL UNIQUE,\n  eligibility jsonb NOT NULL,\n  closes_at timestamptz,\n  checked_at timestamptz NOT NULL,\n  state text NOT NULL CHECK(state IN ('draft','published','expired'))",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "saved_opportunities",
+    "domain_purpose": "career: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  opportunity_id uuid REFERENCES opportunities(id),\n  PRIMARY KEY(user_id,opportunity_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "opportunities",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "opportunities"
+    ]
+  },
+  {
+    "table": "portfolio_artifacts",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  title text NOT NULL,\n  evidence_id uuid REFERENCES evidence_events(id) ON DELETE SET NULL,\n  project_artifact_id uuid REFERENCES project_artifacts(id) ON DELETE SET NULL,\n  description text NOT NULL,\n  visibility text NOT NULL DEFAULT 'private' CHECK(visibility IN ('private','shared')),\n  provenance text NOT NULL CHECK(provenance IN ('self_reported','reviewed','assessed'))",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "evidence_events",
+        "id"
+      ],
+      [
+        "project_artifacts",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users",
+      "evidence_events",
+      "project_artifacts"
+    ]
+  },
+  {
+    "table": "share_links",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  artifact_id uuid NOT NULL REFERENCES portfolio_artifacts(id) ON DELETE CASCADE,\n  token_hash text UNIQUE NOT NULL,\n  expires_at timestamptz NOT NULL,\n  revoked_at timestamptz",
+    "foreign_keys": [
+      [
+        "portfolio_artifacts",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "portfolio_artifacts"
+    ]
+  },
+  {
+    "table": "resume_drafts",
+    "domain_purpose": "career: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  body jsonb NOT NULL,\n  updated_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "peer_profiles",
+    "domain_purpose": "community: ",
+    "definition": "user_id uuid PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE,\n  opted_in boolean NOT NULL DEFAULT false,\n  interests text[] NOT NULL DEFAULT '{}',\n  availability jsonb NOT NULL DEFAULT '{}'",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "peer_requests",
+    "domain_purpose": "community: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  sender_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  recipient_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  state text NOT NULL CHECK(state IN ('pending','accepted','declined','cancelled')),\n  CHECK(sender_id<>recipient_id),\n  UNIQUE(sender_id,recipient_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "peer_blocks",
+    "domain_purpose": "community: ",
+    "definition": "blocker_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  blocked_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  PRIMARY KEY(blocker_id,blocked_id),\n  CHECK(blocker_id<>blocked_id)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "peer_reports",
+    "domain_purpose": "community: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  reporter_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  reported_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  reason text NOT NULL,\n  state text NOT NULL DEFAULT 'open',\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ],
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "notifications",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  kind text NOT NULL,\n  payload jsonb NOT NULL,\n  due_at timestamptz NOT NULL,\n  read_at timestamptz,\n  state text NOT NULL DEFAULT 'pending'",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "subscriptions",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,\n  provider_ref text UNIQUE NOT NULL,\n  state text NOT NULL,\n  plan_code text NOT NULL,\n  period_end timestamptz",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "jobs",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  kind text NOT NULL,\n  payload jsonb NOT NULL,\n  state text NOT NULL CHECK(state IN ('queued','running','succeeded','failed','cancelled')),\n  attempts int NOT NULL DEFAULT 0,\n  run_after timestamptz NOT NULL DEFAULT now(),\n  lease_until timestamptz,\n  result_ref jsonb,\n  error_code text,\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE INDEX jobs_claim ON jobs(state,run_after,lease_until);"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "outbox",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  event_type text NOT NULL,\n  aggregate_id uuid NOT NULL,\n  payload jsonb NOT NULL,\n  created_at timestamptz NOT NULL DEFAULT now(),\n  delivered_at timestamptz",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [
+      "CREATE INDEX outbox_pending ON outbox(created_at) WHERE delivered_at IS NULL;"
+    ],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "idempotency_keys",
+    "domain_purpose": "ops: ",
+    "definition": "user_id uuid REFERENCES app_users(id) ON DELETE CASCADE,\n  route text NOT NULL,\n  key text NOT NULL,\n  request_hash text NOT NULL,\n  response_status int,\n  response_body jsonb,\n  expires_at timestamptz NOT NULL,\n  PRIMARY KEY(user_id,route,key)",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "audit_events",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  actor_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  action text NOT NULL,\n  target_type text NOT NULL,\n  target_id uuid,\n  metadata jsonb NOT NULL DEFAULT '{}',\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  },
+  {
+    "table": "provider_events",
+    "domain_purpose": "ops: ",
+    "definition": "provider text NOT NULL,\n  event_id text NOT NULL,\n  received_at timestamptz NOT NULL DEFAULT now(),\n  PRIMARY KEY(provider,event_id)",
+    "foreign_keys": [],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": []
+  },
+  {
+    "table": "usage_events",
+    "domain_purpose": "ops: ",
+    "definition": "id uuid PRIMARY KEY DEFAULT gen_random_uuid(),\n  user_id uuid REFERENCES app_users(id) ON DELETE SET NULL,\n  provider text NOT NULL,\n  request_key text NOT NULL UNIQUE,\n  input_tokens int NOT NULL DEFAULT 0,\n  output_tokens int NOT NULL DEFAULT 0,\n  estimated_cost_inr numeric NOT NULL CHECK(estimated_cost_inr>=0),\n  created_at timestamptz NOT NULL DEFAULT now()",
+    "foreign_keys": [
+      [
+        "app_users",
+        "id"
+      ]
+    ],
+    "indexes": [],
+    "owner": "planned lockin_migrator; domain service unresolved",
+    "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
+    "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
+    "vector": [],
+    "migration_dependencies": [
+      "app_users"
+    ]
+  }
+]

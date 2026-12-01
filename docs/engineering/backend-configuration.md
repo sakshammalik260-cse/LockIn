@@ -131,6 +131,15 @@ not an application cache strategy, rate limiter or queue.
 Sources: [client repository](https://github.com/valkey-io/valkey-py),
 [MIT license](https://github.com/valkey-io/valkey-py/blob/main/LICENSE).
 
+## CI and isolated regression commands
+
+Task 003.2 adds `pnpm run check:api` for unit/contract/CI-helper gates and
+`pnpm run test:integration` for isolated real infrastructure. These are the preferred
+portable commands; see ci-cd.md. The isolated runner uses generated credentials and
+fresh tmpfs containers and cleans them up, leaving developer data untouched. JUnit
+validation fails if tests skip or no tests execute. The direct commands below remain
+available for the original explicitly selected local mode and retain their databases.
+
 ## Tests and Windows
 
 From the root, run unit/contract tests without service access:

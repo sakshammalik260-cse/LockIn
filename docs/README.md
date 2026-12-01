@@ -1,0 +1,29 @@
+# LockIn documentation index and precedence
+Task 004 integration, 1 December 2026. Documentation is reviewable; planned product behavior is not implemented. Maintainer responsibilities below identify document stewardship, not assignments to individual developers.
+
+## Authority
+1. Explicit user approvals and repository engineering instructions constrain implementation.
+2. Immutable [original sources](specifications/SOURCE_INVENTORY.md) preserve evidence. PRD/SDD label many details **draft/proposed**; import does not approve those choices.
+3. Canonical navigation and review documents below own interpretation. Significant contradictions stay in the [decision register](decisions/decision-register.md). The user's approved Digital Campus × Midnight Studio direction supersedes the PRD's older optional-light UI statement; preserve the original text.
+4. SQL/OpenAPI/token files remain source contracts under original/ or hash-verified archive reference/. Registries are derived indexes, not replacement schemas. Fix proposals belong in reconciliation until approved; never silently edit a source.
+5. Existing application/configuration and tests establish implemented behavior. Product API coverage remains zero. Reserved directories are not features.
+
+## Canonical navigation and stewardship
+| Area | Read first | Maintainer responsibility |
+|---|---|---|
+| Sources and conversion | [Inventory](specifications/SOURCE_INVENTORY.md), [traceability](specifications/TRACEABILITY.csv), [conversion notes](specifications/conversion-notes.md) | Engineering documentation |
+| Product | [PRD](product/PRD.md), [vision](product/product-vision.md), [features](product/feature-registry.md), [personas](product/user-personas.md), [acceptance](product/acceptance-criteria.md) | Product review |
+| Architecture | [SDD](architecture/SDD.md), [system](architecture/system-architecture.md), [domains](architecture/domain-boundaries.md), [security](architecture/security-architecture.md) | Engineering review |
+| Data | [Entity registry/review](../database/schemas/README.md), [diagrams](../database/diagrams/README.md) | Data review |
+| API | [Contract review and domain inventory](../contracts/README.md) | API review |
+| Intelligence | [Architecture](intelligence/ai-ml-architecture.md), [twin](intelligence/student-digital-twin.md), [knowledge tracing](intelligence/knowledge-tracing.md), [evaluation](intelligence/evaluation-strategy.md) | Intelligence review |
+| Design | [System](design/design-system.md), [screens](design/screen-registry.md), [components](design/component-registry.md), [tokens](design/tokens/README.md) | Design review |
+| Brand | [Asset provenance](../assets/branding/README.md) | Brand review |
+| Research | [Competitors](research/competitor-analysis.md), [USP](research/unique-selling-proposition.md) | Product research |
+| Decisions | [Register](decisions/decision-register.md), [ADRs](decisions/architecture-decision-records/README.md) | Team approval |
+| Delivery | [Roadmap](engineering/implementation-roadmap.md), [reconciliation](engineering/specification-reconciliation.md), [Task 004 report](engineering/task-004-report.md) | Engineering lead |
+
+Operational engineering guides remain authoritative for existing configuration, infrastructure, migration lifecycle and CI: [backend](engineering/backend-configuration.md), [database access](engineering/database-access.md), [migrations](engineering/database-migrations.md), [local infrastructure](engineering/local-infrastructure.md), [CI/CD](engineering/ci-cd.md).
+
+## Traceability method
+Original FR IDs are unchanged. Nine unnamed NFR table rows receive NFR-01–NFR-09 in original order. Supplemental IDs PRD-Bnnn[-Rnn] point to source body blocks/table rows and preserve unnumbered requirements, journeys, constraints, targets, budgets and non-goals. They are **not** additional original FRs or NFRs; classification and atomic decomposition remain review work. CSV cells explicitly mark unresolved mappings. New acceptance text starts PROPOSED; original acceptance starts ORIGINAL. Track implementation and test evidence separately.

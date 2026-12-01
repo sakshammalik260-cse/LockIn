@@ -1,0 +1,29 @@
+# Intelligence architecture and system inventory
+Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md), [reference Python](../specifications/original/intelligence_reference.py), PRD blocks 65–76 and SDD blocks 48–57. Source Python was AST-parsed and statically reviewed, never imported or executed. No trained model, provider call, measured accuracy or functioning intelligence system exists in this repository.
+
+| System | Classification | Data and cold start | Proposed evaluation | Privacy/cost boundary |
+|---|---|---|---|---|
+| LLM provider adapter / Gemini | LLM-powered; exact model unselected | Authorized context, versioned prompts; reviewed fallback with no history | Groundedness, latency, cost, timeout and cancellation | Verify model/retention terms; quota before call |
+| RAG / research Q&A | ML-based embeddings + deterministic hybrid retrieval + LLM | Licensed versioned chunks, metadata and explicit dimension; no corpus initially | recall@6, citation precision, human rubric | Filter authorization before retrieval; injection tests |
+| Student Digital Twin | Statistical projections + deterministic evidence store | Independent events and skill/model versions; unknown without evidence | Replay, calibration, evidence coverage | Minimal consented profile; no ability labels |
+| Bayesian Knowledge Tracing | Statistical | Per-skill evidence; shared priors illustrative | Brier score, calibration, held-out students | No synthetic training or confidence interval claims |
+| Skill dependency graph | Graph-based deterministic | Published reviewed DAG, immutable skill IDs | Cycle rejection, traversal and version tests | No new graph DB required |
+| Adaptive roadmap | Graph-based + deterministic ranking | Role gaps, evidence, effort and preferences; diagnostic for unknown | Prerequisite validity, override/remediation outcomes | Explain reasons; user confirms state changes |
+| Career discovery | Deterministic transparent fit | Interests/diagnostic; defer/override allowed | Usefulness and reason accuracy | Avoid aptitude stereotypes |
+| Scheduling | Deterministic greedy; CP-SAT optional | Timezone, free slots, commitments, durations; backlog if infeasible | 100% hard-constraint validity in edge cases | Rest/exams preserved; no LLM writes |
+| Spaced repetition | Deterministic intervals; FSRS later | Independent fresh outcomes; initial 1 day | Retention and workload | Completion alone gives no mastery |
+| Weekly report | Deterministic score | Eligible weekly evidence; withhold sparse score | Score reproduction, comparable periods | Private, no public ranking |
+| Career readiness | Deterministic weighted attainment | Assessed skills and versioned targets; unknowns excluded | Coverage and subgroup error when sufficient data | Not hiring prediction |
+| Project recommendations | Deterministic filtering/ranking | Skills, available time, reviewed templates | Feasibility and reviewed milestone outcome | Verify artifacts before evidence |
+| Career switching | Graph-based transfer + deterministic estimate | Stable skills/new role graph; no reset of evidence | Preservation, expiry/stale-input tests | Preview + confirmation |
+| Research discovery/explanation | Deterministic prerequisite ranking + LLM | Licensed open metadata/excerpts; 10 curated papers target | Source fidelity, prerequisite fit | Do not pretend to read paywalled text |
+| GitHub evidence | Deterministic opt-in integration | Selected repo metadata; no authorship inference | Revoke, scope and provenance tests | Minimum OAuth scopes, no default private ingest |
+| AI interviews | LLM-powered + reviewed rubric | Reviewed role questions and answer; no historical data required | Rubric agreement and transcript deletion | Feedback separated from mastery |
+| Resume drafting | Deterministic approved facts + optional LLM | Student-approved provenance; editable | No unsupported accomplishment | Private exports and deletion |
+| Peer matching | Deterministic overlap/ranking | Opted-in interests/availability; no matches with sparse pool | Consent/block/report invariants | No sensitive traits/contact disclosure |
+| Opportunity ranking | Deterministic freshness/eligibility ranking | Permitted source, expiry, role | Expiry correctness/usefulness | No unauthorized scraping |
+| Campus aggregates | Deterministic privacy projection | Consenting cohort; suppress small cells | Suppression/differencing tests | Proposed min 10, no ranking/raw chats |
+
+These 21 inventory rows group systems by responsibility; they are not 21 trained models. Future DKT/IRT, collaborative filtering, CP-SAT and FSRS require data/need/evaluation approval. NumPy, NetworkX, scikit-learn, OR-Tools and ML frameworks mentioned in sources were not installed. No model downloads or external AI APIs were used.
+
+RAG design: reviewed 400–800-token chunks with approximately 80 overlap; provenance/version/license/checksum; hybrid full-text/vector candidate retrieval, reciprocal rank fusion, optional rerank top six. These are tuning proposals, not validated settings. pgvector(768) must match chosen embedding output and stored model version. Atomic publish/activation, scoped context, validated citation IDs, stop/cancel, usage reserve/reconciliation and static fallback are release prerequisites. Exact Gemini model, embedding model, free/paid quotas and provider SDK compatibility remain DEC-006.

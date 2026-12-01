@@ -1,0 +1,21 @@
+/* Tailwind v4 mapping proposal. Import in the Next.js global stylesheet.
+   Verify actual installed Tailwind version before integrating. */
+@import "tailwindcss";
+@import "./tokens.css";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --color-campus-bg:var(--li-bg); --color-campus-surface:var(--li-surface);
+  --color-campus-text:var(--li-text); --color-campus-muted:var(--li-muted);
+  --color-campus-border:var(--li-border); --color-campus-control:var(--li-control-border);
+  --color-campus-soft:var(--li-soft); --color-campus-lime:var(--li-lime);
+  --color-campus-on-lime:var(--li-on-lime); --color-campus-lavender:var(--li-lavender);
+  --color-campus-accent:var(--li-accent); --color-campus-primary:var(--li-primary);
+  --color-campus-on-primary:var(--li-on-primary); --color-campus-focus:var(--li-focus);
+  --color-campus-success:var(--li-success); --color-campus-success-bg:var(--li-success-bg);
+  --color-campus-warning:var(--li-warning); --color-campus-warning-bg:var(--li-warning-bg);
+  --color-campus-danger:var(--li-danger); --color-campus-danger-bg:var(--li-danger-bg);
+  --color-campus-info:var(--li-info); --color-campus-info-bg:var(--li-info-bg);
+  --font-sans:var(--li-font-body); --font-heading:var(--li-font-heading);
+  --font-editorial:var(--li-font-editorial); --font-mono:var(--li-font-code);
+  --radius-campus-sm:var(--li-radius-sm); --radius-campus-md:var(--li-radius-md); --radius-campus-lg:var(--li-radius-lg);
+}

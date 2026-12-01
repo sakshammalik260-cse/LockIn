@@ -17,6 +17,17 @@
 
 ## Development conventions
 
+- Before coding, read the relevant domain documents in [the canonical index](docs/README.md),
+  the [requirement matrix](docs/specifications/TRACEABILITY.csv) and open
+  [decisions](docs/decisions/decision-register.md). Cite FR/NFR IDs in changes/tests,
+  update implementation and test evidence in traceability, and report deviations.
+- Follow approved architecture, reviewed database/API contracts and the approved
+  [design system](docs/design/design-system.md). Imported drafts are not approval
+  for domain migrations, providers or dependencies. Preserve original sources;
+  never execute reference SQL/Python/HTML/SVG as application code. Protect student
+  ownership/consent, add meaningful acceptance/security tests, and never present
+  sample functionality, proposed thresholds or fabricated metrics as real results.
+
 - Use Node from `.node-version`, pnpm 10.34.9, Python from `.python-version`, and uv.
   Run workspace commands from the repository root. On Windows use `pnpm.cmd` if
   PowerShell blocks `pnpm.ps1`; do not change global execution policy.
@@ -56,32 +67,44 @@ From the root, run checks appropriate to the change; before handing off foundati
 or dependency changes, run the full set below:
 
 ```text
-pnpm install --frozen-lockfile
-pnpm --filter web lint
-pnpm --filter web typecheck
-pnpm --filter web build
-pnpm audit
-uv lock --check
-uv sync --locked --package lockin-api
-uv sync --check --locked --package lockin-api
-uv run --locked --package lockin-api pytest -c apps/api/pyproject.toml apps/api/tests -m "not integration" -W error
-uv run --locked --package lockin-api ruff check apps/api database/migrations
-uv run --locked --package lockin-api ruff format --check apps/api database/migrations
-uv run --locked --package lockin-api mypy --config-file pyproject.toml apps/api/src apps/api/tests database/migrations
-uv pip check
+pnpm run setup:dev
+pnpm run check:web
+pnpm run check:api
+pnpm run test:integration
+pnpm run check:workflows
+pnpm run check:secrets
 git diff --check
 ```
 
-For infrastructure changes, also run `docker compose config --quiet` and the
-PostgreSQL/vector, Valkey, volume, port and log checks in the local infrastructure
-guide. Verify Docker context and Linux daemon availability first; do not change
-system configuration or claim runtime checks passed when Docker is inaccessible.
+`pnpm run check` combines all quality gates. Backend unit checks include
+`tests/engineering`, warnings-as-errors, JUnit validation and dependency inspection.
+The integration command uses only fresh `lockin-ci-<uuid>` projects, generated
+credentials, random loopback ports and tmpfs storage from `compose.ci.yaml`.
+It must remove its owned containers/network/state on success or failure, never
+attach/delete developer named volumes, and reject missing or skipped real tests.
+The Task 003 direct local pytest mode still retains databases and must not be used
+as the CI execution path. Follow `docs/engineering/ci-cd.md` and the data guides.
 
-For data-layer changes, also run the full suite with `LOCKIN_RUN_INTEGRATION=1`.
-Those tests use a newly created `lockin_test_<uuid>` database and unique cache keys;
-never point them at application data. Retain databases under the current no-deletion
-rule. Follow `docs/engineering/backend-configuration.md`, `database-access.md` and
-`database-migrations.md`. Distinguish mocked unit checks from real infrastructure tests.
+For infrastructure changes, also validate Compose without printing secrets and
+verify role permissions, vector, cache, migrations, readiness and cleanup. Preserve
+base image versions/digests unless a change is explicitly authorized. Check Docker's
+Linux daemon before execution; never claim checks passed without executing them.
+
+All GitHub Actions must use reviewed immutable SHAs, minimal permissions, bounded
+job runtimes and safe PR triggers. Never run untrusted PR code through
+`pull_request_target`, privileged follow-on workflows or self-hosted runners. Do
+not expose repository/production secrets to PR jobs, interpolate event text into
+shell scripts, upload credential/state directories or weaken gates to obtain a pass.
+Keep secret-scanner exceptions narrowly justified and review changes to CI/security
+configuration. Reports are allowlisted; local credentials and binaries remain ignored.
+
+Toolchain pins live in `.node-version`, packageManager, `.python-version` and root
+`tool.uv.required-version`; keep workflow setup inputs consistent. `.gitattributes`
+defines line endings. Self-hosted font files require their upstream license/provenance;
+do not change product typography/design while maintaining build reproducibility.
+Do not change remote repository protection/billing settings or claim remote workflow
+success without actual execution. No staging, commits, pushes or branch changes are
+authorized by routine local verification.
 
 Use meaningful regression tests for behavior changes. Do not suppress failing checks,
 skip tests to manufacture a pass, or report unexecuted checks as successful. Record

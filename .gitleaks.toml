@@ -1,0 +1,27 @@
+title = "LockIn secret scanning"
+
+[extend]
+useDefault = true
+
+# Gitleaks generic-api-key interprets the public Valkey image tag as a key.
+# Keep the exception scoped to that exact published tag in the existing guide.
+[[allowlists]]
+description = "Published upstream Valkey image tag, not a credential"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['^docs/engineering/local-infrastructure\.md$']
+regexTarget = "match"
+regexes = ['^valkey:9\.0\.8-alpine3\.24`$']
+
+# Source design text describes editor actions, not an API credential. Preserve
+# the hash-verified archive text; allow only this exact phrase in its two indexes.
+[[allowlists]]
+description = "Public CodeEditor action labels from the original design specification"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = [
+  '^docs/design/reference/lockin_design_v1/DESIGN_SYSTEM\.md$',
+  '^docs/design/component-registry\.md$',
+]
+regexTarget = "match"
+regexes = ['^accessible editor, run/submit/cancel;$']

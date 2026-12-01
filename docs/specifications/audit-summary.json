@@ -1,0 +1,18 @@
+{
+  "sources": 17,
+  "tables": 61,
+  "paths": 92,
+  "operations": 103,
+  "schemas": 110,
+  "internal_refs_resolved": 972,
+  "archive_files": 9,
+  "logo_identical": true,
+  "previews_identical": false,
+  "functional_requirements": 30,
+  "non_functional_requirements": 9,
+  "supplemental_source_statements": 77,
+  "traceability_rows": 116,
+  "screen_families": 40,
+  "component_contract_groups": 20,
+  "intelligence_inventory_rows": 21
+}

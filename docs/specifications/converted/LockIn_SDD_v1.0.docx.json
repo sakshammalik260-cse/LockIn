@@ -1,0 +1,692 @@
+[
+  {
+    "block": 2,
+    "style": "Title",
+    "text": "System Design Document"
+  },
+  {
+    "block": 3,
+    "style": "",
+    "text": "LockIn / AI-powered Student Operating System"
+  },
+  {
+    "block": 4,
+    "style": "",
+    "text": "Engineering baseline • v1.0 draft • 26 November 2026"
+  },
+  {
+    "block": 5,
+    "style": "",
+    "text": "Four coordinated deliverables: system architecture, relational data architecture, machine-readable API contracts, and AI/ML implementation design. Based on LockIn PRD v1.0 and approved full product vision. No feature removed."
+  },
+  {
+    "block": 6,
+    "rows": [
+      [
+        "Decision",
+        "Status"
+      ],
+      [
+        "Product vision, brand, 3 developers, ₹5,000 / 90 days",
+        "Approved"
+      ],
+      [
+        "Architecture and implementation choices in this package",
+        "Proposed for team review"
+      ],
+      [
+        "Production implementation and runtime validation",
+        "Not started"
+      ]
+    ]
+  },
+  {
+    "block": 7,
+    "style": "Heading2",
+    "text": "Package map"
+  },
+  {
+    "block": 8,
+    "style": "",
+    "text": "SDD (this document) • schema.sql • DATABASE.md • openapi.yaml • API_GUIDE.md • AI_ML_ARCHITECTURE.md • intelligence_reference.py • editable DOT/SVG diagrams. Use the machine-readable files as reviewable implementation baselines, not as deployment-ready software."
+  },
+  {
+    "block": 10,
+    "style": "Heading1",
+    "text": "01 / Architecture decisions"
+  },
+  {
+    "block": 11,
+    "style": "",
+    "text": "Build a modular monolith first. Separate process boundaries only for background work and untrusted code; AI gateway is a backend module. Keep the student intelligence loop authoritative and independent from the LLM."
+  },
+  {
+    "block": 12,
+    "rows": [
+      [
+        "Layer",
+        "V1 decision / rationale"
+      ],
+      [
+        "Web/PWA",
+        "Next.js + React + TypeScript, Tailwind, shadcn/ui, TanStack Query, CodeMirror, React Flow. Native React Native/Expo later."
+      ],
+      [
+        "API",
+        "FastAPI, Pydantic, SQLAlchemy, Alembic. Modules with explicit service/repository interfaces; one versioned public API."
+      ],
+      [
+        "Identity",
+        "Managed OIDC/JWT (Supabase Auth candidate). Server maps subject to UUID. Browser never gets privileged database credentials."
+      ],
+      [
+        "Data",
+        "PostgreSQL + pgvector. Graph tables + NetworkX. Private object storage (R2 candidate). No separate graph DB initially."
+      ],
+      [
+        "Jobs",
+        "Postgres transactional outbox and leased jobs first. Valkey/Celery if throughput requires; idempotent consumers."
+      ],
+      [
+        "AI/ML",
+        "Provider adapter + reviewed RAG; BKT and deterministic recommendation/scheduling, CPU-based. OR-Tools optional; DKT later."
+      ],
+      [
+        "Execution",
+        "Dedicated isolated Judge0-compatible runner; restricted broker; browser/local controlled fallback until security gate passes."
+      ],
+      [
+        "DevOps",
+        "Docker Compose local; GitHub Actions; staging and prod separate. Managed hosting/credits conditional on terms and quotas."
+      ]
+    ]
+  },
+  {
+    "block": 13,
+    "style": "Heading2",
+    "text": "Boundary rules"
+  },
+  {
+    "block": 14,
+    "style": "",
+    "text": "Modules own tables and write through services. Cross-module work uses explicit function calls or outbox events. Do not share ORM entities with browser clients. External calls occur outside database transactions. No microservices/Kubernetes until measured scaling need."
+  },
+  {
+    "block": 16,
+    "style": "Heading1",
+    "text": "02 / System context and trust"
+  },
+  {
+    "block": 18,
+    "style": "",
+    "text": "Figure 1. Logical deployment, not physical cloud provisioning. API validates all requests; workers claim database jobs; untrusted code executes beyond the application trust boundary. LLM sees only approved contextual excerpts. Object storage remains private."
+  },
+  {
+    "block": 19,
+    "style": "Heading2",
+    "text": "Failure behavior"
+  },
+  {
+    "block": 20,
+    "style": "",
+    "text": "If the model is unavailable, lessons, assessments and planning continue. If judge capacity is exhausted, queue or disable server runs; never execute code on the API host. If a job fails, expose status, capped retries and safe manual recovery."
+  },
+  {
+    "block": 22,
+    "style": "Heading1",
+    "text": "03 / Modules and responsibility"
+  },
+  {
+    "block": 23,
+    "rows": [
+      [
+        "Module",
+        "Ownership and interfaces"
+      ],
+      [
+        "Identity & consent",
+        "Auth mapping, profile, permissions, export and deletion; all other modules depend on actor context."
+      ],
+      [
+        "Catalog & curriculum",
+        "Stable skill IDs, DAG, career role versions, lessons/videos, quizzes, papers, content reviews, curriculum mapping."
+      ],
+      [
+        "Learning & judge",
+        "Lesson progress, independent assessment, isolated code runs, sanitized results; emit evidence."
+      ],
+      [
+        "Intelligence",
+        "Evidence log, model registry, BKT projections, revisions, weekly reports, readiness. Read role/graph metadata."
+      ],
+      [
+        "Planning",
+        "Availability, commitments, schedule constraints, plan preview/confirm, task state. Consume mastery updates."
+      ],
+      [
+        "Mentor & research",
+        "Private messages, chunk ingestion, retrieval, citations, voice sessions. Read-only authorized learner context."
+      ],
+      [
+        "Career & projects",
+        "Role discovery/switching, project studio, GitHub, interviews, opportunities, resume, portfolio."
+      ],
+      [
+        "Community & campus",
+        "Peer consent/matching/block/report, institution membership, aggregate reporting."
+      ],
+      [
+        "Operations",
+        "Jobs/outbox, audit, notifications, entitlements, quotas, billing, monitoring."
+      ]
+    ]
+  },
+  {
+    "block": 24,
+    "style": "Heading2",
+    "text": "Core event vocabulary"
+  },
+  {
+    "block": 25,
+    "style": "",
+    "text": "assessment.graded → evidence.accepted → mastery.updated → plan.preview_requested; review.completed → revision.updated; content.published → indexing.requested; week.closed → report.requested. Payloads: event ID, type, actor/subject, version, UTC timestamp, aggregate ID; no private raw content. At-least-once delivery; deduplicate."
+  },
+  {
+    "block": 26,
+    "style": "Heading2",
+    "text": "Critical consistency"
+  },
+  {
+    "block": 27,
+    "style": "",
+    "text": "Grading + evidence + outbox atomic; duplicate event cannot change mastery twice. Plan activation compares current plan and input hash. Published content immutable; private test cases never present in public DTO."
+  },
+  {
+    "block": 29,
+    "style": "Heading1",
+    "text": "04 / Relational architecture"
+  },
+  {
+    "block": 31,
+    "style": "",
+    "text": "Figure 2. Core ER diagram. Solid arrows represent parent-to-child references; dashed arrow means derived projection. See schema.sql for complete keys, constraints and indexes; not every relationship is drawn."
+  },
+  {
+    "block": 32,
+    "style": "Heading2",
+    "text": "Versioning and isolation"
+  },
+  {
+    "block": 33,
+    "style": "",
+    "text": "UUIDs for stable entities; immutable role/content/graph/model versions; UTC timestamps. Mastery tied to skill, not chosen career. Keep historic attempts across content updates. Tenant access via server checks, membership and scoped aggregates. No direct browser SQL."
+  },
+  {
+    "block": 35,
+    "style": "Heading1",
+    "text": "05 / Extended data model"
+  },
+  {
+    "block": 37,
+    "style": "",
+    "text": "Figure 3. Mentor, research, portfolio, projects, integration and campus relationships. Additional tables cover peer matching, opportunities, notifications, jobs, billing, audit, usage and consent."
+  },
+  {
+    "block": 38,
+    "style": "Heading2",
+    "text": "Physical schema"
+  },
+  {
+    "block": 39,
+    "style": "",
+    "text": "61 proposed tables across identity, catalog, learning, planning, intelligence, mentor, career, community, campus and operations. Private answer/test tables, indexes on evidence replay and due jobs. Review migration roles, ownership FKs, RLS, retention and embedding dimension before deployment. Full data dictionary: DATABASE.md."
+  },
+  {
+    "block": 41,
+    "style": "Heading1",
+    "text": "06 / API contract"
+  },
+  {
+    "block": 42,
+    "style": "",
+    "text": "OpenAPI 3.1 draft contains 92 path templates and 103 operations, including phase-labeled future features. FastAPI implementation should conform to this contract and generate typed frontend client after review."
+  },
+  {
+    "block": 43,
+    "rows": [
+      [
+        "Route examples",
+        "Semantics"
+      ],
+      [
+        "GET /v1/skills/graph",
+        "Published skill graph; stable IDs and dependency edges."
+      ],
+      [
+        "POST /v1/attempts",
+        "Score server-side; independent evidence only; return attempt."
+      ],
+      [
+        "POST /v1/runs",
+        "202 accepted, owner status polling; never hidden test detail."
+      ],
+      [
+        "GET /v1/mastery",
+        "Skill probabilities or null, evidence count, recency, version."
+      ],
+      [
+        "POST /v1/plans",
+        "202 job → draft plan → explicit confirmation with stale-state check."
+      ],
+      [
+        "POST /v1/mentor/conversations/{id}/stream",
+        "SSE meta/delta/citation/done/error; persisted final answer."
+      ],
+      [
+        "POST /v1/career/switch/preview",
+        "Explain transferable skills and gaps; user confirms later."
+      ],
+      [
+        "POST /v1/admin/content/{id}/publish",
+        "Reviewer-only, approved version, audit and ingest job."
+      ]
+    ]
+  },
+  {
+    "block": 44,
+    "style": "Heading2",
+    "text": "Contract policy"
+  },
+  {
+    "block": 45,
+    "style": "",
+    "text": "HTTPS, bearer token, server-derived actor; UUIDs and UTC RFC3339 timestamps; cursor pagination; idempotency key on mutations; standardized errors 400/401/403/404/409/422/429/503; async jobs with retry. Public share, OAuth callback and signed billing webhook have separate trust boundaries."
+  },
+  {
+    "block": 46,
+    "style": "",
+    "text": "Example conflict: {\"code\":\"PLAN_STALE\",\"message\":\"Availability changed. Generate a new preview.\",\"request_id\":\"req-123\"}. API_GUIDE.md specifies stream and judge protocol, endpoint index and extension points."
+  },
+  {
+    "block": 48,
+    "style": "Heading1",
+    "text": "07 / AI/ML intelligence loop"
+  },
+  {
+    "block": 50,
+    "style": "",
+    "text": "Figure 4. Evidence, not AI confidence, drives adaptation. A failed item triggers a suspected gap and targeted diagnostic; a fresh independent assessment confirms improvement. Preserve user agency and versioned provenance."
+  },
+  {
+    "block": 51,
+    "style": "Heading2",
+    "text": "Separation of intelligence"
+  },
+  {
+    "block": 52,
+    "style": "",
+    "text": "LLM: teaching, grounded research, explanations and draft feedback. Statistical/algorithmic engines: mastery, ranking, plan, revision, readiness and weekly score. LLM has no direct mutation or score authority. Initial BKT, deterministic scheduling and simple review intervals are proposed baselines; DKT, IRT and collaborative filtering require real data."
+  },
+  {
+    "block": 54,
+    "style": "Heading1",
+    "text": "08 / Algorithm specifications"
+  },
+  {
+    "block": 55,
+    "rows": [
+      [
+        "Algorithm",
+        "Proposed design / gate"
+      ],
+      [
+        "BKT",
+        "Prior .30, slip .10, guess .20, transition .10. Eligible independent item evidence only. Unknown if no evidence; candidate mastery ≥.80 plus evidence count and recency gate."
+      ],
+      [
+        "Skill graph",
+        "DAG; reverse traversal for missing prerequisites, diagnostic for unknown skills, cycle check before publishing."
+      ],
+      [
+        "Adaptive planning",
+        "Rank gap/role importance/urgency/relevance; greedy fit into free 15-min slots, hard constraints. CP-SAT optional, never violate capacity."
+      ],
+      [
+        "Spaced revision",
+        "Correct fresh review doubles interval up to 30 days; incorrect resets to day 1; tune FSRS later."
+      ],
+      [
+        "Weekly score",
+        "40% assessment, 25% feasible task completion, 20% reviews, 15% reviewed projects. Normalize observed dimensions, report coverage; suppress sparse scores."
+      ],
+      [
+        "Readiness",
+        "Weighted assessed-only attainment relative to skill targets plus separate weighted coverage; suppress sparse score; no hiring prediction."
+      ],
+      [
+        "RAG",
+        "Reviewed/versioned sources; hybrid retrieval, provenance, source-bound citations; evaluate relevance and correctness before release."
+      ],
+      [
+        "Other recommenders",
+        "Transparent project/role/peer/paper/opportunity ranking; consent and eligibility filters, explain recommendation."
+      ]
+    ]
+  },
+  {
+    "block": 56,
+    "style": "Heading2",
+    "text": "Worked mastery example"
+  },
+  {
+    "block": 57,
+    "style": "",
+    "text": "Correct posterior = p(1−s)/(p(1−s)+(1−p)g). Then p′ = posterior + (1−posterior)t. With p=.30, s=.10, g=.20, t=.10, a correct event gives ≈.693. An incorrect fresh event gives ≈.298. Illustrative, not a validated estimate. Full algorithm and evaluation details in AI_ML_ARCHITECTURE.md; pure Python reference functions included."
+  },
+  {
+    "block": 59,
+    "style": "Heading1",
+    "text": "09 / Security, operations and release gates"
+  },
+  {
+    "block": 60,
+    "rows": [
+      [
+        "Risk / NFR",
+        "Required engineering control"
+      ],
+      [
+        "Identity & privacy",
+        "RBAC + object ownership; adult pilot; consent; export/delete; tenant aggregate suppression; encryption in transit and at rest; no raw private telemetry."
+      ],
+      [
+        "Code execution",
+        "Isolated separate worker, deny network, non-root, ephemeral filesystem, resource/time/output limits, no app credentials; abuse and leakage tests before enable."
+      ],
+      [
+        "AI safety",
+        "Approved retrieval, injection tests, read-only model tools, citations validated, user control, provider data terms reviewed."
+      ],
+      [
+        "Content",
+        "Reviewer differs from author; licensed sources/captions; versioned tests, rollback; protect hidden keys."
+      ],
+      [
+        "Reliability",
+        "Daily backup/export; staging restore; RPO 24h/RTO 4h target, lease/retry jobs, graceful outage fallback."
+      ],
+      [
+        "Performance",
+        "p95 non-AI <500ms at 20 concurrent pilot users; AI first token <5s typical, bounded queue. Targets, not measured."
+      ],
+      [
+        "Cost",
+        "₹1,500 AI and ₹1,500 hosting/judge reserves; budget alerts 50/80/100%, hard app quotas; no unapproved spend."
+      ],
+      [
+        "Testing",
+        "Unit, migration, contract, role/IDOR, Playwright journeys, model eval, load, accessibility and adversarial sandbox tests."
+      ]
+    ]
+  },
+  {
+    "block": 61,
+    "style": "Heading2",
+    "text": "Release policy"
+  },
+  {
+    "block": 62,
+    "style": "",
+    "text": "Private pilot only until safety gates pass. If code execution is unsafe, disable public server execution and disclose. No dummy feature claims. Maintain development/staging/production separation, secret scans, structured logs, CI and recovery runbook."
+  },
+  {
+    "block": 64,
+    "style": "Heading1",
+    "text": "10 / PRD traceability"
+  },
+  {
+    "block": 65,
+    "style": "",
+    "text": "All requirements remain in scope. P0/P1/P2 describe the PRD release sequence, not removal. The API and SQL designs include extension domains even if implementation is phased."
+  },
+  {
+    "block": 66,
+    "rows": [
+      [
+        "FR / priority",
+        "Requirement",
+        "Design owner / data"
+      ],
+      [
+        "FR-01 P0",
+        "Account, onboarding, preferences, age eligibility, consent",
+        "Identity / profile + consents"
+      ],
+      [
+        "FR-02 P0",
+        "Career discovery with exploration exercises",
+        "Career / explorations"
+      ],
+      [
+        "FR-03 P0",
+        "Four-year roadmap templates and versions",
+        "Catalog / role versions"
+      ],
+      [
+        "FR-04 P0",
+        "Skill dependency graph and curriculum alignment",
+        "Catalog / graph + subject skills"
+      ],
+      [
+        "FR-05 P0",
+        "Structured learning academy (languages, DSA, web, CS, math, AI/ML)",
+        "Catalog / content versions"
+      ],
+      [
+        "FR-06 P1",
+        "Topic-wise video library",
+        "Catalog / assets"
+      ],
+      [
+        "FR-07 P0",
+        "Coding visualizer",
+        "Catalog / visualizers"
+      ],
+      [
+        "FR-08 P0",
+        "Code playground and judge",
+        "Judge / code runs"
+      ],
+      [
+        "FR-09 P0",
+        "Assessment and feedback",
+        "Learning / attempts + evidence"
+      ],
+      [
+        "FR-10 P0",
+        "Adaptive roadmap engine",
+        "Planning / plan versions"
+      ],
+      [
+        "FR-11 P0",
+        "Persistent text AI mentor",
+        "Mentor / conversations + messages"
+      ],
+      [
+        "FR-12 P1",
+        "Voice-based AI mentor",
+        "Mentor / voice session"
+      ],
+      [
+        "FR-13 P0",
+        "Student Digital Twin / knowledge tracing",
+        "Intelligence / estimates"
+      ],
+      [
+        "FR-14 P0",
+        "Spaced repetition",
+        "Intelligence / revision states"
+      ],
+      [
+        "FR-15 P0",
+        "Weekly performance report",
+        "Intelligence / reports"
+      ]
+    ]
+  },
+  {
+    "block": 68,
+    "style": "Heading1",
+    "text": "11 / PRD traceability (continued)"
+  },
+  {
+    "block": 69,
+    "style": "",
+    "text": "All requirements remain in scope. P0/P1/P2 describe the PRD release sequence, not removal. The API and SQL designs include extension domains even if implementation is phased."
+  },
+  {
+    "block": 70,
+    "rows": [
+      [
+        "FR / priority",
+        "Requirement",
+        "Design owner / data"
+      ],
+      [
+        "FR-16 P0",
+        "Time management / timetable",
+        "Planning / commitments + tasks"
+      ],
+      [
+        "FR-17 P0",
+        "Research discovery & explanation",
+        "Research / papers + chunks"
+      ],
+      [
+        "FR-18 P0",
+        "Project recommendations and studio",
+        "Projects / artifacts"
+      ],
+      [
+        "FR-19 P0",
+        "Career readiness",
+        "Intelligence / readiness"
+      ],
+      [
+        "FR-20 P1",
+        "GitHub integration",
+        "Integration / repositories"
+      ],
+      [
+        "FR-21 P1",
+        "AI mock interviews (technical and HR)",
+        "Career / interview sessions"
+      ],
+      [
+        "FR-22 P1",
+        "Opportunity radar",
+        "Career / opportunities"
+      ],
+      [
+        "FR-23 P1",
+        "Resume builder",
+        "Career / resume drafts"
+      ],
+      [
+        "FR-24 P1",
+        "Peer matching",
+        "Community / peer tables"
+      ],
+      [
+        "FR-25 P0/P2",
+        "University curriculum integration",
+        "Campus / subjects"
+      ],
+      [
+        "FR-26 P1",
+        "Career switching engine",
+        "Career / switch preview"
+      ],
+      [
+        "FR-27 P1",
+        "Personal engineering portfolio",
+        "Career / portfolio + shares"
+      ],
+      [
+        "FR-28 P2",
+        "University dashboard",
+        "Campus / membership aggregates"
+      ],
+      [
+        "FR-29 P0",
+        "Admin content and operations",
+        "Admin / review + audit"
+      ],
+      [
+        "FR-30 P1/P2",
+        "Notifications, mobile, subscriptions",
+        "Ops / notifications + billing"
+      ]
+    ]
+  },
+  {
+    "block": 72,
+    "style": "Heading1",
+    "text": "12 / Implementation handoff"
+  },
+  {
+    "block": 73,
+    "rows": [
+      [
+        "Workstream",
+        "Engineering milestones"
+      ],
+      [
+        "Frontend",
+        "Typed API client, authentication, route guards, onboarding, lesson/editor, dashboard/graph, planner, mentor, career/research views; UI/UX design is next."
+      ],
+      [
+        "Backend / DevOps",
+        "Alembic migrations, grants and ownership checks; APIs, content review, outbox, jobs, storage and safe judge; CI/staging/backups."
+      ],
+      [
+        "AI / ML",
+        "Evidence rules and tests; BKT projection, graph and schedule baseline, RAG ingestion/eval; reports/readiness; pilot evaluation."
+      ],
+      [
+        "Shared",
+        "Reviewed curriculum, security test gate, contract fixtures, e2e, cost limits and pilot feedback."
+      ]
+    ]
+  },
+  {
+    "block": 74,
+    "style": "Heading2",
+    "text": "Design review checklist"
+  },
+  {
+    "block": 75,
+    "style": "",
+    "text": "Approve per-kind DTO schemas, final auth/storage/hosting and model choices, embedding dimension, database grants/RLS, runner threat model, retention/consent policies, role ownership, availability revision and plan/switch preview transaction tests. Freeze API contracts before frontend implementation; create database migrations and integration tests. Verify vendor terms and credit eligibility. Student market validation remains pending."
+  },
+  {
+    "block": 76,
+    "style": "Heading2",
+    "text": "Next: UI/UX and design system"
+  },
+  {
+    "block": 77,
+    "style": "",
+    "text": "Design against the documented user journeys, permissions and page states: onboarding, Today dashboard, four-year graph, academy, coding, revision, calendar, mentor, research, weekly reports, readiness, projects, portfolio, opportunity radar, campus/admin. Include loading, empty, error, stale, quota, pending-job, uncertainty, consent, and accessibility states. Use approved black/violet/magenta/lime brand; validate contrast rather than neon everywhere."
+  },
+  {
+    "block": 78,
+    "style": "Heading2",
+    "text": "Verification status"
+  },
+  {
+    "block": 79,
+    "style": "",
+    "text": "This package is a draft engineering specification. Static checks cover table-name uniqueness, referenced table names, API schema references and unique operation IDs; reference functions have six assertions. No PostgreSQL migration, full OpenAPI validator, actual service, sandbox, cloud or student pilot was executed. All thresholds and specific technologies are design proposals until tested and approved."
+  }
+]

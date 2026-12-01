@@ -1,0 +1,128 @@
+{
+  "snapshot": "2026-12-01 Asia/Kolkata",
+  "source_integrity": {
+    "originals": 17,
+    "unchanged": 17,
+    "design_files": 9,
+    "design_directory_entries": 1,
+    "logos_identical": true,
+    "previews_distinct": true,
+    "prototype_archive_copy_identical": true
+  },
+  "counts": {
+    "sources": 17,
+    "tables": 61,
+    "paths": 92,
+    "operations": 103,
+    "schemas": 110,
+    "internal_refs_resolved": 972,
+    "archive_files": 9,
+    "logo_identical": true,
+    "previews_identical": false,
+    "functional_requirements": 30,
+    "non_functional_requirements": 9,
+    "supplemental_source_statements": 77,
+    "traceability_rows": 116,
+    "screen_families": 40,
+    "component_contract_groups": 20,
+    "intelligence_inventory_rows": 21
+  },
+  "local_verification": {
+    "setup:dev": "PASS: frozen pnpm install and uv locked sync; only editable package metadata refreshed",
+    "check:web": "PASS: ESLint, Next route types/TypeScript, production build, pnpm audit (no known vulnerabilities)",
+    "check:api": "PASS: locks/environment, Ruff, mypy, 81 tests, no selected skips, JUnit, compatibility and OSV (81 locked packages, zero advisories)",
+    "check:workflows": "PASS: actionlint; ShellCheck unavailable, shell lint not performed",
+    "check:secrets": "PASS: redacted history/current source scans after exact UI-label false-positive exception",
+    "test:integration": "PASS on follow-up: established isolated runner exited 0; all 5 required tests passed in 8.17s; zero failures/errors/skips; exact JUnit name coverage and owned cleanup verified",
+    "compose_config": "PASS: docker compose config --quiet",
+    "openapi": "PASS: isolated openapi-spec-validator 0.7.2; FastAPI model, unique keys/operation IDs, required path parameters and 972 refs",
+    "documentation": "PASS: source/ZIP/DOCX/PNG integrity, 116 trace rows, 30/30 FR screen coverage, 84 CSS/JSON token values, 28 contrast pairs, 131 local link targets",
+    "static_source_security": "PASS with limits: 69 text/XML/archive parts, zero credential-pattern hits; no reference execution",
+    "git": "PASS: git diff --check; original sources/manifests/lockfiles/app code unchanged; no staging/commit/push/branch change",
+    "github_hosted_ci": "NOT RUN"
+  },
+  "warnings": [
+    "System pnpm shim broken; used isolated pinned pnpm 10.34.9 via npm exec, no global repair.",
+    "Default uv cache denied; used ignored reports/task004-uv-cache.",
+    "Initial outdated editable environment corrected by authorized locked setup, no version churn.",
+    "Initial wrong-directory ESLint invocation scanned generated output and failed; correct app-scope and complete check:web later passed.",
+    "Archive test exposed Windows raw-name normalization; importer fixed and all ten new malicious-archive regressions pass.",
+    "Initial secret scan flagged public UI action labels; exact rule/match/two-path exception documented, source preserved.",
+    "DOCX page layout/prototype/browser/full WCAG audits not performed; source historical QA is not a new pass.",
+    "Initial stopped-daemon blocker cleared on follow-up; product authorization, sandbox safety and production restore remain unimplemented/unverified."
+  ],
+  "remaining_decisions": "DEC-001–DEC-011, including privacy/identity, owner/scorer permissions, DTO/API gaps, providers/dimension, sandbox and deployment/feasibility",
+  "followup": {
+    "date": "2026-12-01 Asia/Kolkata",
+    "docker_engine": "29.8.2",
+    "docker_os": "linux",
+    "compose": "5.6.0",
+    "compose_config": "PASS, quiet",
+    "postgres": "17.12",
+    "pgvector": "0.8.7",
+    "valkey": "9.0.8",
+    "valkey_ping": "PONG",
+    "required_test_names": [
+      "test_authenticated_runtime_and_vector",
+      "test_migration_owner_and_default_dml_privileges",
+      "test_migration_upgrade_downgrade_repeated_upgrade",
+      "test_real_cache_ping_and_unique_key_cleanup",
+      "test_real_readiness_and_unavailable_dependencies"
+    ],
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "pytest_seconds": 8.17,
+    "exit_code": 0,
+    "preservation": {
+      "preservation_checks": {
+        "containers": true,
+        "volumes": true,
+        "networks": true,
+        "protected_files": true,
+        "credential_files": true,
+        "database_catalog_hash": true,
+        "owned_state_absent": true,
+        "developer_services_healthy": true
+      },
+      "container_count": 2,
+      "volume_count": 4,
+      "protected_file_count": 57,
+      "credential_file_count": 2,
+      "postgres": "17.12 (Debian 17.12-1.pgdg13+1)",
+      "vector": "0.8.7",
+      "valkey": "9.0.8",
+      "valkey_ping": "PONG",
+      "developer_services": [
+        {
+          "Service": "postgres",
+          "State": "running",
+          "Health": "healthy"
+        },
+        {
+          "Service": "valkey",
+          "State": "running",
+          "Health": "healthy"
+        }
+      ]
+    },
+    "original_sources_unchanged": 17,
+    "application_migration_manifest_lock_diff_against_HEAD": "none",
+    "new_dependencies": "none",
+    "github_hosted_ci": "not run",
+    "architectural_recommendations": "pending developer approval; see report DEC-001–011 table",
+    "secret_scan": {
+      "command": "pnpm run check:secrets via cached pinned pnpm",
+      "exit_code": 0,
+      "history_commits": 4,
+      "history_result": "no leaks found",
+      "current_source_result": "no leaks found",
+      "new_exceptions": 0
+    },
+    "git_diff_check": "PASS",
+    "staged_files": 0,
+    "branch": "docs/engineering-specifications (unchanged)",
+    "remaining_infrastructure_verification_blockers": []
+  }
+}

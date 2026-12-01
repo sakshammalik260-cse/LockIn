@@ -64,7 +64,7 @@ different inherited PATH than Git Bash. The existing CLI on the verification
 machine is located at:
 
 ```text
-C:\Users\Saksham\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe
+%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin\docker.exe
 ```
 
 In PowerShell, invoke it explicitly if needed:
@@ -141,6 +141,14 @@ Changing a host port or database credentials does not rebuild `DATABASE_URL` or
 `REDIS_URL`: keep them synchronized manually. Shell environment variables can
 override `.env` interpolation; check them privately if behavior is unexpected.
 Never put server credentials in frontend files or `NEXT_PUBLIC_*` variables.
+
+## Isolated integration and CI
+
+Task 003.2 adds `compose.ci.yaml` and `pnpm run test:integration` for generated
+credentials, random loopback ports and fresh tmpfs storage in a UUID-named project.
+This does not reuse the developer services or named volumes described here. Only
+that new project's containers/network/state are cleaned up after tests. See ci-cd.md
+for the no-skip gate, cleanup ownership safeguards and GitHub Actions lifecycle.
 
 ## Start and stop
 
