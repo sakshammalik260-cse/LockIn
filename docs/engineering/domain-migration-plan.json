@@ -1,0 +1,510 @@
+[
+  {
+    "proposed_revision": "0002",
+    "label": "permission_fence",
+    "linear_down_revision": "0001",
+    "tables_in_create_order": [],
+    "physical_parent_revisions": [],
+    "approval_and_activation_gate": "DEC-003/004: replace broad future DML with explicit table grants; separately authorize scorer/worker roles. No domain table in this slice.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0003",
+    "label": "skill_graph",
+    "linear_down_revision": "0002",
+    "tables_in_create_order": [
+      "skills",
+      "graph_versions",
+      "skill_edges"
+    ],
+    "physical_parent_revisions": [],
+    "approval_and_activation_gate": "DEC-001/004: approve stable IDs, named graph constraints, draft-only management and cycle serialization tests.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0004",
+    "label": "identity",
+    "linear_down_revision": "0003",
+    "tables_in_create_order": [
+      "app_users",
+      "profiles",
+      "user_roles",
+      "consents"
+    ],
+    "physical_parent_revisions": [],
+    "approval_and_activation_gate": "DEC-003: issuer/subject uniqueness, immutable actor mapping, consent event ordering, private access/RLS and erasure policy.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0005",
+    "label": "institutions",
+    "linear_down_revision": "0004",
+    "tables_in_create_order": [
+      "institutions",
+      "memberships"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/004: membership does not grant private access; approve membership lifecycle and tenant boundaries.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0006",
+    "label": "role_templates",
+    "linear_down_revision": "0005",
+    "tables_in_create_order": [
+      "career_roles",
+      "role_versions",
+      "role_requirements"
+    ],
+    "physical_parent_revisions": [
+      "0003"
+    ],
+    "approval_and_activation_gate": "DEC-001/004: immutable role/graph versions and reviewed publish governance.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0007",
+    "label": "content_versions",
+    "linear_down_revision": "0006",
+    "tables_in_create_order": [
+      "content_items",
+      "content_versions",
+      "content_skills"
+    ],
+    "physical_parent_revisions": [
+      "0003",
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-004/005: typed per-kind bodies, kind-specific lifecycle and published projection; no student secrets in JSON.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0008",
+    "label": "content_governance_scoring",
+    "linear_down_revision": "0007",
+    "tables_in_create_order": [
+      "content_reviews",
+      "assets",
+      "question_keys",
+      "judge_cases"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0007"
+    ],
+    "approval_and_activation_gate": "DEC-003/004/007: independent reviewers, private scorer grants, safe assets and no public judge activation.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0009",
+    "label": "operations_core",
+    "linear_down_revision": "0008",
+    "tables_in_create_order": [
+      "jobs",
+      "outbox",
+      "idempotency_keys",
+      "audit_events",
+      "usage_events"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/005/006: typed minimal payloads, idempotency method scope, quotas/reservations and scrubbed audit retention.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0010",
+    "label": "enrollment_progress",
+    "linear_down_revision": "0009",
+    "tables_in_create_order": [
+      "enrollments",
+      "career_explorations",
+      "lesson_progress"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0006",
+      "0007"
+    ],
+    "approval_and_activation_gate": "DEC-001/004: active enrollment uniqueness, version preservation, progress has no mastery authority.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0011",
+    "label": "assessment_runs",
+    "linear_down_revision": "0010",
+    "tables_in_create_order": [
+      "attempts",
+      "code_runs"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0007"
+    ],
+    "approval_and_activation_gate": "DEC-004/005/007: freeze start/hint/submit/terminal states, ownership composites, job binding and private case access.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0012",
+    "label": "evidence_projections",
+    "linear_down_revision": "0011",
+    "tables_in_create_order": [
+      "model_versions",
+      "evidence_events",
+      "skill_estimates"
+    ],
+    "physical_parent_revisions": [
+      "0003",
+      "0004",
+      "0007",
+      "0011"
+    ],
+    "approval_and_activation_gate": "DEC-004/006: approve source provenance, stable-item admission, replay locking, numeric precision and model versions.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0013",
+    "label": "revision_reports",
+    "linear_down_revision": "0012",
+    "tables_in_create_order": [
+      "revision_states",
+      "weekly_reports"
+    ],
+    "physical_parent_revisions": [
+      "0003",
+      "0004",
+      "0012"
+    ],
+    "approval_and_activation_gate": "DEC-001/004/006: evidence/skill owner binding, local week, sparse-score policy and immutable report revisions.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0014",
+    "label": "planning",
+    "linear_down_revision": "0013",
+    "tables_in_create_order": [
+      "availability",
+      "commitments",
+      "plan_versions",
+      "plan_tasks"
+    ],
+    "physical_parent_revisions": [
+      "0003",
+      "0004",
+      "0007",
+      "0010",
+      "0012"
+    ],
+    "approval_and_activation_gate": "DEC-004/005: compare-and-swap, enrollment owner, nonoverlap, timezone/DST, array-reference policy and availability revision ownership.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0015",
+    "label": "curriculum",
+    "linear_down_revision": "0014",
+    "tables_in_create_order": [
+      "curriculum_subjects",
+      "subject_skills"
+    ],
+    "physical_parent_revisions": [
+      "0003",
+      "0004",
+      "0005"
+    ],
+    "approval_and_activation_gate": "DEC-003/004/005: exactly one student/institution owner; institution imports and version contracts remain P2 gates.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0016",
+    "label": "career_switch",
+    "linear_down_revision": "0015",
+    "tables_in_create_order": [
+      "switch_previews"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0006"
+    ],
+    "approval_and_activation_gate": "DEC-004/005: owner, expiry/input-hash, enrollment/plan atomic workflow and preserved skill evidence.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0017",
+    "label": "projects",
+    "linear_down_revision": "0016",
+    "tables_in_create_order": [
+      "project_enrollments",
+      "project_artifacts"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0007"
+    ],
+    "approval_and_activation_gate": "DEC-001/004/005: P0/P1 conflict, milestone persistence, immutable reviewed submissions and reviewed-at/rubric provenance.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0018",
+    "label": "portfolio_resume",
+    "linear_down_revision": "0017",
+    "tables_in_create_order": [
+      "portfolio_artifacts",
+      "share_links",
+      "resume_drafts"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0012",
+      "0017"
+    ],
+    "approval_and_activation_gate": "DEC-003/004/005: same-owner evidence/artifacts, fact approval, private exports and hashed expiring share capabilities.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0019",
+    "label": "external_integrations",
+    "linear_down_revision": "0018",
+    "tables_in_create_order": [
+      "integrations",
+      "repository_links"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/005: provider scopes, state/PKCE, selected repositories, encrypted secret references and revoke/delete.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0020",
+    "label": "career_extensions",
+    "linear_down_revision": "0019",
+    "tables_in_create_order": [
+      "interview_sessions",
+      "opportunities",
+      "saved_opportunities"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0006"
+    ],
+    "approval_and_activation_gate": "DEC-003/005/006: rubric/consent and transcript lifecycle, licensed opportunity freshness and owned bookmarks.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0021",
+    "label": "community",
+    "linear_down_revision": "0020",
+    "tables_in_create_order": [
+      "peer_profiles",
+      "peer_requests",
+      "peer_blocks",
+      "peer_reports"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/005: opt-in skill-sharing contract, two-party state machine, symmetric request/block semantics and moderation scope.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0022",
+    "label": "mentor",
+    "linear_down_revision": "0021",
+    "tables_in_create_order": [
+      "conversations",
+      "messages"
+    ],
+    "physical_parent_revisions": [
+      "0004",
+      "0012"
+    ],
+    "approval_and_activation_gate": "DEC-003/005/006: private history, message idempotency/speaker limits, model provenance and cancellation.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0023",
+    "label": "retrieval",
+    "linear_down_revision": "0022",
+    "tables_in_create_order": [
+      "document_chunks"
+    ],
+    "physical_parent_revisions": [
+      "0007"
+    ],
+    "approval_and_activation_gate": "DEC-003/006: approve embedding model/dimension/client adapter; licensed published corpus only, activation/versioning and no private-upload mixing.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0024",
+    "label": "notifications",
+    "linear_down_revision": "0023",
+    "tables_in_create_order": [
+      "notifications"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/005: quiet-hour/preferences persistence, opt-in/out and safe delivery payloads.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0025",
+    "label": "billing",
+    "linear_down_revision": "0024",
+    "tables_in_create_order": [
+      "subscriptions",
+      "provider_events"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "DEC-003/005/009: provider choice, verified signatures, deduplication/entitlement and legal retention; P2, no paid service now.",
+    "status": "PROPOSED ONLY; no revision file exists",
+    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  }
+]
