@@ -1,0 +1,38 @@
+# Task 005 implementation breakdown proposal
+
+All slices require developer approval. This is sequencing, not authority to code, migrate, assign people or provision services. Original 30 FR/9 NFR/116 trace entries remain; source P1/P2 functions are not deleted or silently committed to the 90-day deadline.
+
+## Exact recommended Task 005.2
+
+**Recommend a narrow non-personal skill/DAG foundation after explicit signoff.** This is a safer first implementation slice than storing student identities while DEC-003 remains unresolved.
+
+Approval prerequisites: DEC-001's initial slice/acceptance; DEC-004/DF-01/02/09/10 ownership, named constraints/slug/version policy and explicit grant/provisioning behavior; confirmation that no new API, auth or private-data scope is included. Identity-provider, student RLS and model choices are not silently resolved: they remain blockers for later private slices, not reasons to invent them now.
+
+Proposed authorized change set **only if a later task expressly approves it**:
+
+1. Replace blanket current/future runtime DML provisioning with a reviewed allowlisted table/column policy. A proposed zero-table 0002 fence removes unsafe defaults, preserves 0001/vector/migration-history restrictions and is safe under provisioner reruns. Do not create scorer roles until separately approved administrator tooling and a real scorer slice need them.
+2. Model exactly **skills, graph_versions, skill_edges** using the existing Base/schema/UUID/timestamp and naming conventions, explicit model registry/Alembic imports, source keys plus approved positive-version/slug/edge constraints. No other **58 source tables**.
+3. Author one subsequent three-table migration (illustrative 0003; IDs finalized after approval), graph parent order and explicit minimum grants. No database/application startup DDL, source SQL execution or public admin writer.
+4. Include bounded internal draft graph validation/transaction logic in the recommended scope: graph-row serialization, self-edge/cycle checks and deterministic prerequisite traversal using the existing Python stack. There is no authenticated public mutation/publish endpoint in this slice. If developers choose a model-only alternative, revise that scope and acceptance explicitly rather than claiming DAG behavior from schema constraints alone.
+5. Add real isolated PostgreSQL schema/FK/unique/check/DAG-concurrency and least-privilege/provisioner-rerun regressions, strengthening the former default-grant expectation; validate one linear head, upgrade/downgrade/re-upgrade, shared vector preservation and clean metadata comparison. Keep all existing gates without skips.
+6. Update FR-03/04/29 and NFR-01/06/08 trace entries with actual per-component status/test evidence; do not mark the full FRs implemented from three tables or claim reviewed publication exists.
+
+Acceptance proposal: exactly the three approved catalog tables plus Alembic metadata; no student/private schema; known constraints/indexes present; foreign references/self-edges/duplicate slugs/invalid versions rejected; approved DAG operation tests cannot create cycles under concurrent edits; unlisted/private-table runtime grants absent; no role/history privilege escalation; fresh-database migration cycle and all selected regressions pass. Slug policy, positive-version addition, grant matrix and internal draft graph service are explicit approval items, not changes to original schema in this planning task.
+
+Excluded: app_users/profiles/authentication/JWT/OAuth/consent processing; all other domain tables; product endpoints/UI; assessment scoring/evidence; AI APIs/training/embeddings; new dependencies/lock changes; sandbox execution; cloud/deployment/billing; real student data and production seeds. No paid service or named developer allocation.
+
+If developers instead choose identity-first, require DEC-003's issuer/actor/consent/retention/RLS/grant approvals and replace this scope explicitly; do not add identity to the catalog slice informally.
+
+## Later independently reviewable slices
+
+| Phase | Dependencies | Review/implementation boundary |
+|---|---|---|
+| 005.3 identity/privacy | Approved DEC-003 and permission policy | Verified subject mapping, private ownership/consent and role tests; auth vendor/package additions require their own approval |
+| 005.4 role/content/campus roots | Skill roots + identity as required | Immutable role/content versions, reviewed content workflow, institute/membership/curriculum scope; no wholesale 61-table migration |
+| 005.5 trusted assessment/coding source | Typed DEC-005 lifecycle + private grants | Persisted submissions, deterministic scorer/leased job boundaries and reviewed sandbox gate; public runs remain disabled until approved |
+| 005.6 intelligence integrity | Approved source provenance/atomic worker transaction | Evidence admission/replay, unknown/null, BKT/version/revision/report/readiness fixtures; priors and accuracy remain provisional |
+| 005.7 constrained planning/switching | Enrollment/graph/mastery + availability contracts | Candidate/confirm/CAS, no overlap/rest/exam violation, immutable skill history and explicit user agency |
+| 005.8 mentor/research/projects | Content/licenses/privacy/provider/cost and review contracts | Reviewed corpus/RAG, projects/reviewer evidence, factual portfolio; no private corpus leakage or invented evidence |
+| Later P1/P2 | Relevant consent/integration/tenant/retention/provider approvals | GitHub/voice/interviews/opportunities/resume/shares/peers/notifications; institutional dashboards/imports/mobile/billing retain scope but no dates or implementation authorization here |
+
+The [24-slice migration plan](domain-migration-plan.md) is a complete dependency review aid, not an instruction to execute all revisions during Task 005. Decide exact scope and capacity at each gate, then record any source deviation and update traceability with actual evidence.

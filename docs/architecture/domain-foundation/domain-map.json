@@ -1,0 +1,211 @@
+{
+  "status": "proposal; pending developer approval",
+  "edge_direction": "consumer -> provider; source-level service dependencies, not FK or event arrows",
+  "domains": {
+    "identity": {
+      "label": "Identity and profiles",
+      "depends_on": [],
+      "tables": [
+        "app_users",
+        "profiles",
+        "user_roles",
+        "consents"
+      ],
+      "responsibility": "Map verified external identities, enforce account state and consent, own private preferences and role assignments. Supply ActorContext and account-status read contracts; no dependent-domain imports."
+    },
+    "catalog": {
+      "label": "Skills, graph, role templates and content",
+      "depends_on": [],
+      "tables": [
+        "skills",
+        "graph_versions",
+        "skill_edges",
+        "career_roles",
+        "role_versions",
+        "role_requirements",
+        "content_items",
+        "content_versions",
+        "content_skills",
+        "content_reviews",
+        "assets"
+      ],
+      "responsibility": "Own published immutable learning/role/skill definitions and independent review transitions. Supply published versions, prerequisites and licensed content DTOs; exclude scorer secrets."
+    },
+    "operations": {
+      "label": "Jobs, audit, quotas, notifications and billing",
+      "depends_on": [],
+      "tables": [
+        "jobs",
+        "outbox",
+        "idempotency_keys",
+        "audit_events",
+        "usage_events",
+        "notifications",
+        "subscriptions",
+        "provider_events"
+      ],
+      "responsibility": "Own delivery/lease/idempotency/audit infrastructure and notification/billing subdomains. Typed ports accept references; handlers are wired by composition, never import every domain."
+    },
+    "campus": {
+      "label": "University membership and curriculum",
+      "depends_on": [
+        "identity",
+        "catalog"
+      ],
+      "tables": [
+        "institutions",
+        "memberships",
+        "curriculum_subjects",
+        "subject_skills"
+      ],
+      "responsibility": "Own institution membership and manual/institution curriculum mappings. Supply scoped curriculum DTOs; membership never confers access to private student work."
+    },
+    "learning": {
+      "label": "Progress and assessment",
+      "depends_on": [
+        "identity",
+        "catalog"
+      ],
+      "tables": [
+        "lesson_progress",
+        "attempts",
+        "question_keys"
+      ],
+      "responsibility": "Own lesson status, assessment lifecycle, grader keys and persisted trusted results. Return verified grading records to the workflow; do not write mastery projections."
+    },
+    "coding": {
+      "label": "Playground and judge broker",
+      "depends_on": [
+        "identity",
+        "catalog",
+        "learning"
+      ],
+      "tables": [
+        "code_runs",
+        "judge_cases"
+      ],
+      "responsibility": "Own run lifecycle, hidden cases and authenticated sandbox result binding. Use an isolated runner; return sanitized verdicts and verified grading input, never execute code in API."
+    },
+    "intelligence": {
+      "label": "Evidence and Student Digital Twin",
+      "depends_on": [
+        "identity",
+        "catalog"
+      ],
+      "tables": [
+        "evidence_events",
+        "model_versions",
+        "skill_estimates",
+        "revision_states",
+        "weekly_reports"
+      ],
+      "responsibility": "Sole proposed canonical evidence/projection owner; BKT, revision due policy, readiness and reports. Accept only internally verified source proofs and expose versioned read projections."
+    },
+    "integrations": {
+      "label": "External accounts and repositories",
+      "depends_on": [
+        "identity"
+      ],
+      "tables": [
+        "integrations",
+        "repository_links"
+      ],
+      "responsibility": "Own opt-in OAuth connections, secret-store references, revocation and selected repo metadata. Supply provenance-labelled metadata; never claim authorship or independently score mastery."
+    },
+    "career": {
+      "label": "Discovery, enrollment, switching and career tools",
+      "depends_on": [
+        "identity",
+        "catalog",
+        "intelligence"
+      ],
+      "tables": [
+        "enrollments",
+        "career_explorations",
+        "switch_previews",
+        "interview_sessions",
+        "opportunities",
+        "saved_opportunities",
+        "resume_drafts"
+      ],
+      "responsibility": "Own career choices and previews, interview transcripts, opportunities and factual resume drafts. Read readiness from intelligence. Cross-domain switch activation is an application workflow."
+    },
+    "planning": {
+      "label": "Adaptive plans and scheduling",
+      "depends_on": [
+        "identity",
+        "catalog",
+        "career",
+        "intelligence"
+      ],
+      "tables": [
+        "availability",
+        "commitments",
+        "plan_versions",
+        "plan_tasks"
+      ],
+      "responsibility": "Own calendar capacity, candidate plans and confirmed activation/task state. Consume enrolled role and intelligence snapshots; never change evidence or force a career switch."
+    },
+    "projects": {
+      "label": "Projects and portfolios",
+      "depends_on": [
+        "identity",
+        "catalog",
+        "intelligence",
+        "integrations"
+      ],
+      "tables": [
+        "project_enrollments",
+        "project_artifacts",
+        "portfolio_artifacts",
+        "share_links"
+      ],
+      "responsibility": "Own project progress/artifact reviews and provenance-labelled portfolio/shares. Return verified rubric results; evidence admission belongs to intelligence through an atomic workflow."
+    },
+    "retrieval": {
+      "label": "Reviewed corpus and research retrieval",
+      "depends_on": [
+        "identity",
+        "catalog"
+      ],
+      "tables": [
+        "document_chunks"
+      ],
+      "responsibility": "Own versioned licensed corpus chunks and retrieval authorization. Paper definitions remain catalog content; no separate papers table assumed. Private user uploads are excluded until ownership is designed."
+    },
+    "mentor": {
+      "label": "AI mentorship and research explanation",
+      "depends_on": [
+        "identity",
+        "retrieval",
+        "intelligence",
+        "planning"
+      ],
+      "tables": [
+        "conversations",
+        "messages"
+      ],
+      "responsibility": "Own private conversations and provider gateway/voice sessions. Read scoped learner/plan/context snapshots; propose actions, never mutate plans, permissions or mastery."
+    },
+    "community": {
+      "label": "Peer collaboration and safety",
+      "depends_on": [
+        "identity"
+      ],
+      "tables": [
+        "peer_profiles",
+        "peer_requests",
+        "peer_blocks",
+        "peer_reports"
+      ],
+      "responsibility": "Own opt-in matching visibility, two-party request transitions, blocks and moderation reports. Any skill-sharing projection needs separate explicit consent, not raw mastery reads."
+    }
+  },
+  "application_workflows": [
+    "grade_and_admit_evidence",
+    "review_artifact_and_admit_evidence",
+    "confirm_career_switch_and_plan",
+    "erase_account_across_stores"
+  ],
+  "shared_contracts": "immutable ActorContext, DTOs and versioned event envelopes; no ORM imports or user-controlled grading proofs"
+}

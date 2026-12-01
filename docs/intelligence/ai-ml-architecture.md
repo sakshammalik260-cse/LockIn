@@ -4,6 +4,7 @@ Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md),
 | System | Classification | Data and cold start | Proposed evaluation | Privacy/cost boundary |
 |---|---|---|---|---|
 | LLM provider adapter / Gemini | LLM-powered; exact model unselected | Authorized context, versioned prompts; reviewed fallback with no history | Groundedness, latency, cost, timeout and cancellation | Verify model/retention terms; quota before call |
+| Voice mentor (FR-12, P1) | LLM-powered voice/speech interface; provider unselected | Explicit mic/voice consent and authorized context; text fallback on cold start/outage | Reviewed English/Hindi/Hinglish rubric, stop/revoke, latency and usage limits | Ephemeral credentials, no default raw audio storage, no silent recording |
 | RAG / research Q&A | ML-based embeddings + deterministic hybrid retrieval + LLM | Licensed versioned chunks, metadata and explicit dimension; no corpus initially | recall@6, citation precision, human rubric | Filter authorization before retrieval; injection tests |
 | Student Digital Twin | Statistical projections + deterministic evidence store | Independent events and skill/model versions; unknown without evidence | Replay, calibration, evidence coverage | Minimal consented profile; no ability labels |
 | Bayesian Knowledge Tracing | Statistical | Per-skill evidence; shared priors illustrative | Brier score, calibration, held-out students | No synthetic training or confidence interval claims |
@@ -25,5 +26,7 @@ Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md),
 | Campus aggregates | Deterministic privacy projection | Consenting cohort; suppress small cells | Suppression/differencing tests | Proposed min 10, no ranking/raw chats |
 
 These 21 inventory rows group systems by responsibility; they are not 21 trained models. Future DKT/IRT, collaborative filtering, CP-SAT and FSRS require data/need/evaluation approval. NumPy, NetworkX, scikit-learn, OR-Tools and ML frameworks mentioned in sources were not installed. No model downloads or external AI APIs were used.
+
+Task 005.1 accounting correction: this table previously claimed 21 rows but contained 20. Voice mentorship, already specified in original PRD FR-12 and AI_ML_ARCHITECTURE.md §5, is now explicit as the missing interface responsibility. This corrects the derived inventory count; it neither adds a requirement nor approves a voice provider or implementation.
 
 RAG design: reviewed 400–800-token chunks with approximately 80 overlap; provenance/version/license/checksum; hybrid full-text/vector candidate retrieval, reciprocal rank fusion, optional rerank top six. These are tuning proposals, not validated settings. pgvector(768) must match chosen embedding output and stored model version. Atomic publish/activation, scoped context, validated citation IDs, stop/cancel, usage reserve/reconciliation and static fallback are release prerequisites. Exact Gemini model, embedding model, free/paid quotas and provider SDK compatibility remain DEC-006.

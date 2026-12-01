@@ -2,6 +2,8 @@
 
 All items below require team/developer review; no new architecture, provider, schema, phase commitment or dependency is approved by this task. Severity describes implementation risk. Reviewer/owner is the team, unassigned to individuals. Recommendations are proposals except the explicit approved design direction.
 
+Task 005.1 elaborates DEC-001/003/004/005/006 in the [decision proposals](../architecture/domain-foundation/decision-proposals.md), including alternatives, trade-offs, security, dependencies and subquestions DF-01–10. No status in this register is approved by that planning work. The exact recommended next slice is in the [Task 005 breakdown](../engineering/task-005-breakdown.md).
+
 | ID | Severity | Affected requirements | Conflict / gap | Alternatives | Recommendation | Status |
 |---|---|---|---|---|---|---|
 | DEC-001 | High | All FR/NFR and supplemental statements | Source drafts vs approved implementation scope | Approve source release labels/thresholds; revise explicitly; keep pending | Keep all scope; approve phases and acceptance before code. Import is not signoff. | pending review |
