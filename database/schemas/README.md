@@ -96,3 +96,11 @@ Data deletion follows FK actions in each exact definition, plus vendor/object cl
 7. For each small linear revision: reviewed DDL/lock budget, named constraints, synthetic fixtures, owner/permission tests, upgrade/downgrade/re-upgrade in fresh isolated storage, autogeneration check, restore proof and rollback plan. No applied revision rewriting.
 
 This strategy is a proposal, not generated revisions or permission to modify a database.
+
+## Task 005.2B implemented slice
+
+Only skills, graph_versions and skill_edges are implemented in 0003 after the 0002
+permission fence. Source constraints above remain historical evidence; approved additions
+include bounded canonical slugs/text, positive versions and lifecycle/immutability guards.
+Graphs persist edge endpoints, with no isolated-vertex membership, historical label editing
+or global active pointer. See [report](../../docs/engineering/task-005.2-report.md).

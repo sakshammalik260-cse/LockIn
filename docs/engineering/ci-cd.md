@@ -251,3 +251,10 @@ Upstream action and checker sources:
 [artifact upload](https://github.com/actions/upload-artifact/releases/tag/v7.0.2),
 [actionlint](https://github.com/rhysd/actionlint/releases/tag/v1.7.12),
 [Gitleaks](https://github.com/gitleaks/gitleaks/releases/tag/v8.30.1).
+
+## Task 005.2B integration selection
+
+The real-test gate now requires ten named test identities (five infrastructure and five
+graph tests), at least ten passing results, and zero skips/errors/failures. Required graph
+names cover integrity/atomicity, permission reruns, opposing edges, lifecycle races and
+exact limits. Future test additions must extend this identity contract deliberately.

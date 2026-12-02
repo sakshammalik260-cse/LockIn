@@ -112,7 +112,7 @@ def test_migration_upgrade_downgrade_repeated_upgrade(
     with infrastructure.migration_connection() as connection:
         assert connection.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0001",)
+        ).fetchone() == ("0003",)
     command.downgrade(config, "base")
     with infrastructure.migration_connection() as connection:
         assert connection.execute(
@@ -226,6 +226,21 @@ def test_migration_owner_and_default_dml_privileges(
             sql.SQL(
                 "CREATE TABLE lockin.{} (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, value text NOT NULL)"
             ).format(sql.Identifier(table))
+        )
+    with infrastructure.migration_connection() as connection:
+        assert connection.execute(
+            "SELECT has_table_privilege('lockin_app', %s, 'INSERT')",
+            ("lockin." + table,),
+        ).fetchone() == (False,)
+        connection.execute(
+            sql.SQL(
+                "GRANT SELECT, INSERT, UPDATE, DELETE ON lockin.{} TO lockin_app"
+            ).format(sql.Identifier(table))
+        )
+        connection.execute(
+            sql.SQL("GRANT USAGE ON SEQUENCE lockin.{} TO lockin_app").format(
+                sql.Identifier(table + "_id_seq")
+            )
         )
     engine = create_database_engine(infrastructure.settings)
     factory = create_session_factory(engine)

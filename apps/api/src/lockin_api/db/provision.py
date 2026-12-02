@@ -11,6 +11,7 @@ from psycopg import sql
 from sqlalchemy.engine import URL, make_url
 
 from lockin_api.core.config import REPOSITORY_ROOT
+from lockin_api.db.permissions import CATALOG_READ_TABLES, FENCE_SQL
 
 MANAGED_ROLE_COMMENT = "LockIn local data foundation managed role"
 
@@ -132,23 +133,23 @@ def provision_database(
         cursor.execute("GRANT USAGE ON SCHEMA public TO lockin_migrator, lockin_app")
         cursor.execute("REVOKE ALL ON SCHEMA lockin FROM lockin_app")
         cursor.execute("GRANT USAGE ON SCHEMA lockin TO lockin_app")
-        cursor.execute("REVOKE ALL ON ALL TABLES IN SCHEMA lockin FROM lockin_app")
-        cursor.execute(
-            "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA lockin TO lockin_app"
-        )
-        cursor.execute("REVOKE ALL ON ALL SEQUENCES IN SCHEMA lockin FROM lockin_app")
-        cursor.execute(
-            "GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA lockin TO lockin_app"
-        )
-        cursor.execute(
-            "ALTER DEFAULT PRIVILEGES FOR ROLE lockin_migrator IN SCHEMA lockin GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO lockin_app"
-        )
-        cursor.execute(
-            "ALTER DEFAULT PRIVILEGES FOR ROLE lockin_migrator IN SCHEMA lockin GRANT USAGE, SELECT ON SEQUENCES TO lockin_app"
-        )
-        cursor.execute(
-            "ALTER DEFAULT PRIVILEGES FOR ROLE lockin_migrator REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC"
-        )
+        cursor.execute(FENCE_SQL)
+        for table in CATALOG_READ_TABLES:
+            cursor.execute(
+                "SELECT pg_get_userbyid(c.relowner) FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname='lockin' AND c.relname=%s AND c.relkind='r'",
+                (table,),
+            )
+            existing_table = cursor.fetchone()
+            if existing_table is not None:
+                if existing_table[0] != "lockin_migrator":
+                    raise ValueError("Unexpected catalog table ownership")
+                cursor.execute(
+                    sql.SQL("GRANT SELECT ON TABLE lockin.{} TO lockin_app").format(
+                        sql.Identifier(table)
+                    )
+                )
         cursor.execute("SELECT to_regclass('lockin.alembic_version')")
         version_table = cursor.fetchone()
         if version_table is not None and version_table[0] is not None:

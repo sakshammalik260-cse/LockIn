@@ -17,3 +17,13 @@ Task 005.1 elaborates DEC-001/003/004/005/006 in the [decision proposals](../arc
 | DEC-009 | High | NFR-05 NFR-06 NFR-08; FR-30 | Production hosting, TLS, backups, recovery, monitoring and billing unselected | Managed credits with verified terms; controlled private pilot | Choose no paid vendor in this task; prove restore and quotas before release. | pending review |
 | DEC-010 | Medium | NFR-07; all screens | Missing font/vector assets; prototype token selectors differ; QA historical | Licensed self-hosted assets; fallbacks; implementation accessibility review | Preserve existing fonts and source tokens; approve assets separately; no UI redesign. | pending review |
 | DEC-011 | Medium | FR-29; engineering delivery | Docker infrastructure verification completed on follow-up; global pnpm shim repair and ShellCheck availability remain outside scope | Continue pinned cached pnpm invocation; separately review global-tool repair/shell-lint tooling | Integration passed all 5 required tests with cleanup/preservation; retain toolchain pins and existing gates, no global repair here. | tooling review pending; no architecture approval |
+
+## Task 005.2B narrow approval and implementation (2 December 2026)
+
+Developer authorization approves only the permission fence, skills/graph_versions/skill_edges,
+explicit metadata registration, bounded standard-library graph primitives, parent-row locking,
+immutability guards and isolated PostgreSQL tests. DEC-001/004 and DF-01/02/07/09/10 are
+resolved only for this slice; unrelated decisions remain pending. NetworkX is deliberately
+not added. See [Task 005.2 report](../engineering/task-005.2-report.md) for exact limits,
+trust boundaries and executed verification. No private-data, identity, AI or production
+operation approval is implied. No reviewer identity or audit-backed publication is implemented.

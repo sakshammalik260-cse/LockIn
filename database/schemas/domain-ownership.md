@@ -996,3 +996,11 @@ Owner: **operations** (source label: ops); Provider usage/cost accounting and pr
 - Migration parents: app_users.
 - Requirements: FR-11, FR-12, FR-21, FR-30, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_mentor_conversations`, `post_mentor_conversations`, `get_mentor_conversations_conversation_id_messages`, `post_mentor_conversations_conversation_id_stream`, `delete_mentor_conversations_conversation_id`, `post_mentor_voice_session`, `post_interviews`, `post_interviews_interview_id_answers`, `delete_interviews_interview_id`, `get_billing_subscription`, `post_billing_checkout`, `post_billing_cancel`.
 - Review finding: Token counters lack nonnegative CHECKs; cost reservation/reconciliation states, timeout refunds and global/user budget locking absent. No AI call until budget gate designed.
+
+## Task 005.2B implemented slice
+
+Only skills, graph_versions and skill_edges are implemented in 0003 after the 0002
+permission fence. Source constraints above remain historical evidence; approved additions
+include bounded canonical slugs/text, positive versions and lifecycle/immutability guards.
+Graphs persist edge endpoints, with no isolated-vertex membership, historical label editing
+or global active pointer. See [report](../../docs/engineering/task-005.2-report.md).

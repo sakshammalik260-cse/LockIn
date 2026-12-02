@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from scripts.quality import verify_junit
@@ -190,6 +191,7 @@ def run_tests(env: dict[str, str]) -> None:
                 "-p",
                 "no:cacheprovider",
                 "--tb=short",
+                "-rP",
                 "--basetemp",
                 str(
                     Path(tempfile.gettempdir())
@@ -199,7 +201,24 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=5)
+        verify_junit(report, minimum=10)
+        required = {
+            "test_migration_upgrade_downgrade_repeated_upgrade",
+            "test_authenticated_runtime_and_vector",
+            "test_migration_owner_and_default_dml_privileges",
+            "test_real_cache_ping_and_unique_key_cleanup",
+            "test_real_readiness_and_unavailable_dependencies",
+            "test_graph_integrity_and_atomicity",
+            "test_graph_permissions_and_reprovision",
+            "test_graph_opposing_edges",
+            "test_graph_publication_mutation_retirement_races",
+            "test_graph_database_exact_limits",
+        }
+        present = {
+            c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
+        }
+        if not required.issubset(present):
+            raise RuntimeError("Required integration tests missing from report")
     finally:
         if report.exists():
             content = report.read_text(encoding="utf-8")
