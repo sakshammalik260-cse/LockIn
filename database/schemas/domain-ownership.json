@@ -1,7 +1,7 @@
 [
   {
     "table": "app_users",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED private persistence only under Task 005.3B; authentication/authorization deferred",
     "source_domain": "identity",
     "proposed_owning_domain": "identity",
     "purpose": "Internal account and external auth mapping",
@@ -51,11 +51,13 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "auth_subject alone is not a multi-issuer identity key; propose verified issuer + subject unique pair. deleted_at alone neither revokes sessions nor prevents re-enrollment."
+    "findings_and_proposed_corrections": "auth_subject alone is not a multi-issuer identity key; propose verified issuer + subject unique pair. deleted_at alone neither revokes sessions nor prevents re-enrollment.",
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 omits source auth_subject; auth_identities is sole external mapping. Adds pending/active/suspended/deletion_pending/deleted status, nonnegative bigint auth_epoch and guarded terminal timestamp. Identifier/creation time immutable; no purge primitive."
   },
   {
     "table": "profiles",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED private persistence only under Task 005.3B; authentication/authorization deferred",
     "source_domain": "identity",
     "proposed_owning_domain": "identity",
     "purpose": "Private student preferences, eligibility and availability revision",
@@ -118,11 +120,13 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Validate IANA timezone/locale, bounded typed preferences and nonnegative availability_revision. Cross-domain revision ownership must be explicit."
+    "findings_and_proposed_corrections": "Validate IANA timezone/locale, bounded typed preferences and nonnegative availability_revision. Cross-domain revision ownership must be explicit.",
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 preserves source fields, adds bounded display/timezone/locale and nonnegative availability revision; preferences must equal empty object. Owner immutable. Adult declaration is not verified age."
   },
   {
     "table": "user_roles",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED private persistence only under Task 005.3B; authentication/authorization deferred",
     "source_domain": "identity",
     "proposed_owning_domain": "identity",
     "purpose": "Application role assignments, never self-granted",
@@ -178,7 +182,9 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "CHECK enumerates roles but does not authorize assignment; define last-admin safeguard and scoped campus role, not a global access override."
+    "findings_and_proposed_corrections": "CHECK enumerates roles but does not authorize assignment; define last-admin safeguard and scoped campus role, not a global access override.",
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 preserves exact student/author/reviewer/admin/campus vocabulary; synthetic primitive assigns only student; no runtime grants or privileged role workflow."
   },
   {
     "table": "consents",
@@ -237,7 +243,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Append-only until approved legal/policy retention ends; source CASCADE conflicts with possible consent-history retention. Erasure SLA and permissible minimal retained proof require DEC-003.",
-    "migration_plan_id": "0004",
+    "migration_plan_id": "0005",
     "migration_dependencies": [
       "app_users"
     ],
@@ -293,7 +299,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0005",
+    "migration_plan_id": "0006",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-25",
@@ -375,7 +381,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0005",
+    "migration_plan_id": "0006",
     "migration_dependencies": [
       "app_users",
       "institutions"
@@ -651,7 +657,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0006",
+    "migration_plan_id": "0007",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-02",
@@ -747,7 +753,7 @@
       "graph_id -> graph_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0006",
+    "migration_plan_id": "0007",
     "migration_dependencies": [
       "career_roles",
       "graph_versions"
@@ -845,7 +851,7 @@
       "skill_id -> skills: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0006",
+    "migration_plan_id": "0007",
     "migration_dependencies": [
       "role_versions",
       "skills"
@@ -948,7 +954,7 @@
       "role_version_id -> role_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0010",
+    "migration_plan_id": "0011",
     "migration_dependencies": [
       "app_users",
       "role_versions"
@@ -1024,7 +1030,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0010",
+    "migration_plan_id": "0011",
     "migration_dependencies": [
       "app_users"
     ],
@@ -1078,7 +1084,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0007",
+    "migration_plan_id": "0008",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-05",
@@ -1213,7 +1219,7 @@
       "author_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0007",
+    "migration_plan_id": "0008",
     "migration_dependencies": [
       "app_users",
       "content_items"
@@ -1319,7 +1325,7 @@
       "skill_id -> skills: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0007",
+    "migration_plan_id": "0008",
     "migration_dependencies": [
       "content_versions",
       "skills"
@@ -1419,7 +1425,7 @@
       "reviewer_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0008",
+    "migration_plan_id": "0009",
     "migration_dependencies": [
       "app_users",
       "content_versions"
@@ -1502,7 +1508,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0008",
+    "migration_plan_id": "0009",
     "migration_dependencies": [
       "content_versions"
     ],
@@ -1569,7 +1575,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0008",
+    "migration_plan_id": "0009",
     "migration_dependencies": [
       "content_versions"
     ],
@@ -1641,7 +1647,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0008",
+    "migration_plan_id": "0009",
     "migration_dependencies": [
       "content_versions"
     ],
@@ -1726,7 +1732,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0010",
+    "migration_plan_id": "0011",
     "migration_dependencies": [
       "app_users",
       "content_versions"
@@ -1828,7 +1834,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0011",
+    "migration_plan_id": "0012",
     "migration_dependencies": [
       "app_users",
       "content_versions"
@@ -1945,7 +1951,7 @@
       "attempt_id -> attempts: CASCADE"
     ],
     "retention_requirements": "Source proposal: code blobs 30 days unless saved; row/evidence provenance retention separately approved. Delete blob before dropping its reference; account erasure must not leave source objects.",
-    "migration_plan_id": "0011",
+    "migration_plan_id": "0012",
     "migration_dependencies": [
       "app_users",
       "attempts",
@@ -2106,7 +2112,7 @@
       "item_id -> content_items: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0012",
+    "migration_plan_id": "0013",
     "migration_dependencies": [
       "app_users",
       "attempts",
@@ -2172,7 +2178,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0012",
+    "migration_plan_id": "0013",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-11",
@@ -2287,7 +2293,7 @@
       "model_id -> model_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0012",
+    "migration_plan_id": "0013",
     "migration_dependencies": [
       "app_users",
       "model_versions",
@@ -2403,7 +2409,7 @@
       "last_event_id -> evidence_events: SET NULL"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0013",
+    "migration_plan_id": "0014",
     "migration_dependencies": [
       "app_users",
       "evidence_events",
@@ -2475,7 +2481,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0014",
+    "migration_plan_id": "0015",
     "migration_dependencies": [
       "app_users"
     ],
@@ -2551,7 +2557,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0014",
+    "migration_plan_id": "0015",
     "migration_dependencies": [
       "app_users"
     ],
@@ -2699,7 +2705,7 @@
       "model_id -> model_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0014",
+    "migration_plan_id": "0015",
     "migration_dependencies": [
       "app_users",
       "enrollments",
@@ -2824,7 +2830,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0014",
+    "migration_plan_id": "0015",
     "migration_dependencies": [
       "content_versions",
       "plan_versions",
@@ -2922,7 +2928,7 @@
       "model_id -> model_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0013",
+    "migration_plan_id": "0014",
     "migration_dependencies": [
       "app_users",
       "model_versions"
@@ -3010,7 +3016,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0015",
+    "migration_plan_id": "0016",
     "migration_dependencies": [
       "app_users",
       "institutions"
@@ -3092,7 +3098,7 @@
       "skill_id -> skills: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0015",
+    "migration_plan_id": "0016",
     "migration_dependencies": [
       "curriculum_subjects",
       "skills"
@@ -3160,7 +3166,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Source proposal: history until user deletes; erase thread/messages and authorized provider artifacts, then honor backup expiry. Numeric completion SLA and vendor retention unapproved.",
-    "migration_plan_id": "0022",
+    "migration_plan_id": "0023",
     "migration_dependencies": [
       "app_users"
     ],
@@ -3268,7 +3274,7 @@
       "model_id -> model_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Source proposal: history until user deletes; erase thread/messages and authorized provider artifacts, then honor backup expiry. Numeric completion SLA and vendor retention unapproved.",
-    "migration_plan_id": "0022",
+    "migration_plan_id": "0023",
     "migration_dependencies": [
       "conversations",
       "model_versions"
@@ -3359,7 +3365,7 @@
       "role_version_id -> role_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0016",
+    "migration_plan_id": "0017",
     "migration_dependencies": [
       "app_users",
       "role_versions"
@@ -3430,7 +3436,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0023",
+    "migration_plan_id": "0024",
     "migration_dependencies": [
       "content_versions"
     ],
@@ -3523,7 +3529,7 @@
       "version_id -> content_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0017",
+    "migration_plan_id": "0018",
     "migration_dependencies": [
       "app_users",
       "content_versions"
@@ -3611,7 +3617,7 @@
       "reviewer_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Quarantine temporary uploads (source proposal 24h); saved artifacts require approved retention. DB cascade does not remove object-store/vendor data; completion SLA unresolved.",
-    "migration_plan_id": "0017",
+    "migration_plan_id": "0018",
     "migration_dependencies": [
       "app_users",
       "project_enrollments"
@@ -3685,7 +3691,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved.",
-    "migration_plan_id": "0019",
+    "migration_plan_id": "0020",
     "migration_dependencies": [
       "app_users"
     ],
@@ -3755,7 +3761,7 @@
       "integration_id -> integrations: CASCADE"
     ],
     "retention_requirements": "Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved.",
-    "migration_plan_id": "0019",
+    "migration_plan_id": "0020",
     "migration_dependencies": [
       "integrations"
     ],
@@ -3843,7 +3849,7 @@
       "role_version_id -> role_versions: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0020",
+    "migration_plan_id": "0021",
     "migration_dependencies": [
       "app_users",
       "role_versions"
@@ -3912,7 +3918,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
-    "migration_plan_id": "0020",
+    "migration_plan_id": "0021",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-22",
@@ -3989,7 +3995,7 @@
       "opportunity_id -> opportunities: NO ACTION (source default)"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0020",
+    "migration_plan_id": "0021",
     "migration_dependencies": [
       "app_users",
       "opportunities"
@@ -4100,7 +4106,7 @@
       "project_artifact_id -> project_artifacts: SET NULL"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0018",
+    "migration_plan_id": "0019",
     "migration_dependencies": [
       "app_users",
       "evidence_events",
@@ -4184,7 +4190,7 @@
       "artifact_id -> portfolio_artifacts: CASCADE"
     ],
     "retention_requirements": "Enforce expiry/revocation immediately; cleanup cadence and minimal security evidence retention unapproved; revoke before artifact erasure.",
-    "migration_plan_id": "0018",
+    "migration_plan_id": "0019",
     "migration_dependencies": [
       "portfolio_artifacts"
     ],
@@ -4253,7 +4259,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0018",
+    "migration_plan_id": "0019",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4313,7 +4319,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0021",
+    "migration_plan_id": "0022",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4407,7 +4413,7 @@
       "recipient_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0021",
+    "migration_plan_id": "0022",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4487,7 +4493,7 @@
       "blocked_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0021",
+    "migration_plan_id": "0022",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4576,7 +4582,7 @@
       "reported_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0021",
+    "migration_plan_id": "0022",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4664,7 +4670,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
-    "migration_plan_id": "0024",
+    "migration_plan_id": "0025",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4739,7 +4745,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
-    "migration_plan_id": "0025",
+    "migration_plan_id": "0026",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4823,7 +4829,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Minimize typed IDs/payloads; approve terminal-state retention/retry horizon. Finish/reassign erasure/revocation work before user CASCADE removes durable cleanup state; expired delivery state purged under approved SLA.",
-    "migration_plan_id": "0009",
+    "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
     ],
@@ -4918,7 +4924,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "Minimize typed IDs/payloads; approve terminal-state retention/retry horizon. Finish/reassign erasure/revocation work before user CASCADE removes durable cleanup state; expired delivery state purged under approved SLA.",
-    "migration_plan_id": "0009",
+    "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
     ],
@@ -5002,7 +5008,7 @@
       "user_id -> app_users: CASCADE"
     ],
     "retention_requirements": "24h retention is a source proposal, not approved; never persist auth tokens/SSE deltas in response_body. Erase/sanitize person-linked responses on account deletion.",
-    "migration_plan_id": "0009",
+    "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
     ],
@@ -5097,7 +5103,7 @@
       "actor_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
-    "migration_plan_id": "0009",
+    "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
     ],
@@ -5160,7 +5166,7 @@
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
     "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
-    "migration_plan_id": "0025",
+    "migration_plan_id": "0026",
     "migration_dependencies": [],
     "associated_requirements": [
       "FR-30",
@@ -5235,7 +5241,7 @@
       "user_id -> app_users: SET NULL"
     ],
     "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
-    "migration_plan_id": "0009",
+    "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
     ],

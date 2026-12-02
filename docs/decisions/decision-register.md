@@ -27,3 +27,14 @@ resolved only for this slice; unrelated decisions remain pending. NetworkX is de
 not added. See [Task 005.2 report](../engineering/task-005.2-report.md) for exact limits,
 trust boundaries and executed verification. No private-data, identity, AI or production
 operation approval is implied. No reviewer identity or audit-backed publication is implemented.
+
+## Task 005.3B narrowly approved identity persistence
+
+TASK 005.3B approves permanent UUID users, sole issuer/subject mapping in the new
+identity-owned auth_identities table, pending/active/suspended/deletion_pending/deleted
+states, atomic epoch persistence, private bounded profiles, the source role vocabulary,
+four-table default-deny RLS and atomic synthetic provisioning under caller transactions.
+DEC-003/004 are resolved only for these persistence boundaries. No provider, session,
+consent, retention, institutional or production-operation decision is approved. Exact
+[deviations](../engineering/identity-source-deviations.md) and
+[verification report](../engineering/task-005.3B-report.md) delimit implemented behavior.

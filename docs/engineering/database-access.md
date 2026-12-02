@@ -115,3 +115,16 @@ edits even when callers catch errors. No migration credentials enter FastAPI.
 Published-only API projections and authenticated authoring remain future work; base-table
 SELECT includes non-personal drafts. Owner SQL can bypass DAG validation and TRUNCATE or
 alter/drop guards; migration/admin identities are trusted, never public authoring roles.
+
+## Task 005.3B private identity boundary
+
+Revision 0004 adds app_users/auth_identities/profiles/user_roles. lockin_app has no
+read/write privileges on any of them. All four enable RLS, with no policies and no
+FORCE: non-owners default-deny even under temporary test grants, while the trusted
+lockin_migrator owner bypasses RLS. This is not authenticated per-student access.
+No GUC actor context, production database identity or SECURITY DEFINER function was
+added. Existing provisioning removes unexpected private table/column/function grants
+and regrants SELECT only to catalog tables. No additional grant allowlist is required.
+The provider-independent identity service accepts only a clean caller-owned Session;
+callers begin/commit/rollback, commands isolate failures with savepoints. No FastAPI
+handler or startup path imports migration credentials or provisions accounts.

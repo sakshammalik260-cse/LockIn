@@ -90,3 +90,13 @@ children/parents/functions, preserving vector. Test destructive rollback only in
 infrastructure. Alembic now connects with search_path=public so lockin is always reflected
 explicitly; runtime retains lockin,public. This avoids default-schema FK/history ambiguity.
 Historical revisions contain frozen SQL and never import mutable current model/grant code.
+
+## Task 005.3B identity revision
+
+0004_identity_foundation follows 0003 and creates exactly four private identity
+tables with four invoker guard functions and four row triggers. Existing revisions
+0001/0002/0003 are unchanged. 0004 installs RLS and explicit revocations transactionally.
+Downgrade drops children then app_users then guard functions; no vector, catalog or
+permission-fence downgrade is required. Only disposable synthetic databases exercise
+destructive rollback. Developer databases were not migrated. Consents remain deferred;
+auth_identities is an approved extension separate from the 61 source tables.

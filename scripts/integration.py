@@ -201,7 +201,7 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=10)
+        verify_junit(report, minimum=17)
         required = {
             "test_migration_upgrade_downgrade_repeated_upgrade",
             "test_authenticated_runtime_and_vector",
@@ -213,6 +213,13 @@ def run_tests(env: dict[str, str]) -> None:
             "test_graph_opposing_edges",
             "test_graph_publication_mutation_retirement_races",
             "test_graph_database_exact_limits",
+            "test_identity_atomic_provisioning",
+            "test_identity_lifecycle_and_epochs",
+            "test_identity_database_constraints",
+            "test_identity_runtime_denial_and_rls",
+            "test_identity_provisioner_rerun",
+            "test_identity_concurrent_provisioning_and_epoch",
+            "test_identity_migration_cycle",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")

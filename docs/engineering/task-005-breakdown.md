@@ -42,3 +42,11 @@ The [24-slice migration plan](domain-migration-plan.md) is a complete dependency
 Developer authorized only 0002 permission_fence and 0003 skill_graph. These revisions and
 three models/internal graph primitives are now implemented; all subsequent slices remain
 proposals. See [implementation report](task-005.2-report.md). No developer database was migrated.
+
+## Task 005.3B authorized and implemented subset
+
+Only app_users, auth_identities (approved addition), profiles and user_roles are in
+0004, with private persistence primitives and default-deny RLS. The previous planning
+identity slice included consents; that table is explicitly deferred. Provider, sessions,
+authenticated actor policies, institutional relationships, audit/privacy requests and
+retention remain separate approval gates. See [report](task-005.3B-report.md).
