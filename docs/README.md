@@ -29,3 +29,9 @@ Task 005.1 adds the [domain/database implementation planning package](architectu
 
 ## Traceability method
 Original FR IDs are unchanged. Nine unnamed NFR table rows receive NFR-01–NFR-09 in original order. Supplemental IDs PRD-Bnnn[-Rnn] point to source body blocks/table rows and preserve unnumbered requirements, journeys, constraints, targets, budgets and non-goals. They are **not** additional original FRs or NFRs; classification and atomic decomposition remain review work. CSV cells explicitly mark unresolved mappings. New acceptance text starts PROPOSED; original acceptance starts ORIGINAL. Track implementation and test evidence separately.
+
+Task 005.3B implements only the approved [private identity persistence subset](engineering/task-005.3B-report.md).
+The [source deviations](engineering/identity-source-deviations.md) and separate
+[approved extension inventory](../database/schemas/approved-extensions.json) distinguish
+auth_identities from the unchanged original 61-table inventory. No live authentication
+or student-facing functionality follows from this storage foundation.

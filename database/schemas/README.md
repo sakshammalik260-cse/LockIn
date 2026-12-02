@@ -104,3 +104,13 @@ permission fence. Source constraints above remain historical evidence; approved 
 include bounded canonical slugs/text, positive versions and lifecycle/immutability guards.
 Graphs persist edge endpoints, with no isolated-vertex membership, historical label editing
 or global active pointer. See [report](../../docs/engineering/task-005.2-report.md).
+
+## Task 005.3B private identity implementation
+
+app_users, profiles and user_roles now have implemented persistence evidence; their
+source definitions remain unchanged historical entries. auth_identities is an approved
+addition tracked separately in [approved extensions](approved-extensions.json), outside
+the original 61-table inventory. There is no competing app_users.auth_subject column.
+All four private tables have zero runtime grants and default-deny RLS with no policies.
+Consents and institutions are not implemented. See [source deviations](../../docs/engineering/identity-source-deviations.md)
+and [implementation report](../../docs/engineering/task-005.3B-report.md).

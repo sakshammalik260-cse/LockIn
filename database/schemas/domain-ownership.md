@@ -71,7 +71,7 @@ Owner: **identity** (source label: identity); Application role assignments, neve
 
 ## consents
 
-Owner: **identity** (source label: identity); Append-only purpose/policy grant and revocation events. Plan 0004.
+Owner: **identity** (source label: identity); Append-only purpose/policy grant and revocation events. Plan 0005.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, purpose, policy_version, granted, recorded_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -87,7 +87,7 @@ Owner: **identity** (source label: identity); Append-only purpose/policy grant a
 
 ## institutions
 
-Owner: **campus** (source label: campus); Institution identities, not blanket student-data authority. Plan 0005.
+Owner: **campus** (source label: campus); Institution identities, not blanket student-data authority. Plan 0006.
 
 - PK: `id`. NOT NULL/PK columns: id, name, slug.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -103,7 +103,7 @@ Owner: **campus** (source label: campus); Institution identities, not blanket st
 
 ## memberships
 
-Owner: **campus** (source label: campus); Student/coordinator affiliation and cohort. Plan 0005.
+Owner: **campus** (source label: campus); Student/coordinator affiliation and cohort. Plan 0006.
 
 - PK: `institution_id, user_id`. NOT NULL/PK columns: institution_id, user_id, cohort, membership_role.
 - FK/cardinality/delete: institution_id → institutions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -167,7 +167,7 @@ Owner: **catalog** (source label: catalog); Version-scoped prerequisite to targe
 
 ## career_roles
 
-Owner: **catalog** (source label: catalog); Stable career track definitions. Plan 0006.
+Owner: **catalog** (source label: catalog); Stable career track definitions. Plan 0007.
 
 - PK: `id`. NOT NULL/PK columns: id, slug, title, description.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -183,7 +183,7 @@ Owner: **catalog** (source label: catalog); Stable career track definitions. Pla
 
 ## role_versions
 
-Owner: **catalog** (source label: catalog); Immutable role-to-graph versions. Plan 0006.
+Owner: **catalog** (source label: catalog); Immutable role-to-graph versions. Plan 0007.
 
 - PK: `id`. NOT NULL/PK columns: id, role_id, graph_id, version, state.
 - FK/cardinality/delete: role_id → career_roles(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); graph_id → graph_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -199,7 +199,7 @@ Owner: **catalog** (source label: catalog); Immutable role-to-graph versions. Pl
 
 ## role_requirements
 
-Owner: **catalog** (source label: catalog); Weighted skill targets, semester and effort per role version. Plan 0006.
+Owner: **catalog** (source label: catalog); Weighted skill targets, semester and effort per role version. Plan 0007.
 
 - PK: `role_version_id, skill_id`. NOT NULL/PK columns: role_version_id, skill_id, weight, target, semester, effort_minutes.
 - FK/cardinality/delete: role_version_id → role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -215,7 +215,7 @@ Owner: **catalog** (source label: catalog); Weighted skill targets, semester and
 
 ## enrollments
 
-Owner: **career** (source label: learning); Versioned student role choices with one active enrollment. Plan 0010.
+Owner: **career** (source label: learning); Versioned student role choices with one active enrollment. Plan 0011.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, active, started_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -231,7 +231,7 @@ Owner: **career** (source label: learning); Versioned student role choices with 
 
 ## career_explorations
 
-Owner: **career** (source label: learning); Private interest answers and explainable fit recommendations. Plan 0010.
+Owner: **career** (source label: learning); Private interest answers and explainable fit recommendations. Plan 0011.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, answers, recommendations, algorithm_version, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -247,7 +247,7 @@ Owner: **career** (source label: learning); Private interest answers and explain
 
 ## content_items
 
-Owner: **catalog** (source label: catalog); Stable licensed content identity across lesson/video/problem/paper/project kinds. Plan 0007.
+Owner: **catalog** (source label: catalog); Stable licensed content identity across lesson/video/problem/paper/project kinds. Plan 0008.
 
 - PK: `id`. NOT NULL/PK columns: id, kind, slug, created_at.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -263,7 +263,7 @@ Owner: **catalog** (source label: catalog); Stable licensed content identity acr
 
 ## content_versions
 
-Owner: **catalog** (source label: catalog); Reviewed versioned payload and publishing state. Plan 0007.
+Owner: **catalog** (source label: catalog); Reviewed versioned payload and publishing state. Plan 0008.
 
 - PK: `id`. NOT NULL/PK columns: id, item_id, version, title, body, license, state, created_at.
 - FK/cardinality/delete: item_id → content_items(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); author_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -279,7 +279,7 @@ Owner: **catalog** (source label: catalog); Reviewed versioned payload and publi
 
 ## content_skills
 
-Owner: **catalog** (source label: catalog); Content-version skill tags and weights. Plan 0007.
+Owner: **catalog** (source label: catalog); Content-version skill tags and weights. Plan 0008.
 
 - PK: `content_version_id, skill_id`. NOT NULL/PK columns: content_version_id, skill_id, weight.
 - FK/cardinality/delete: content_version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -295,7 +295,7 @@ Owner: **catalog** (source label: catalog); Content-version skill tags and weigh
 
 ## content_reviews
 
-Owner: **catalog** (source label: catalog); Independent reviewer approve/reject records. Plan 0008.
+Owner: **catalog** (source label: catalog); Independent reviewer approve/reject records. Plan 0009.
 
 - PK: `id`. NOT NULL/PK columns: id, version_id, decision, notes, created_at.
 - FK/cardinality/delete: version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); reviewer_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -311,7 +311,7 @@ Owner: **catalog** (source label: catalog); Independent reviewer approve/reject 
 
 ## assets
 
-Owner: **catalog** (source label: catalog); Licensed object metadata, checksums and media types. Plan 0008.
+Owner: **catalog** (source label: catalog); Licensed object metadata, checksums and media types. Plan 0009.
 
 - PK: `id`. NOT NULL/PK columns: id, version_id, kind, object_key, mime_type, sha256, license.
 - FK/cardinality/delete: version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -327,7 +327,7 @@ Owner: **catalog** (source label: catalog); Licensed object metadata, checksums 
 
 ## question_keys
 
-Owner: **learning** (source label: private); Private version-bound scoring specification. Plan 0008.
+Owner: **learning** (source label: private); Private version-bound scoring specification. Plan 0009.
 
 - PK: `version_id`. NOT NULL/PK columns: version_id, scoring_spec.
 - FK/cardinality/delete: version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..1 child; NO ACTION (source default)
@@ -343,7 +343,7 @@ Owner: **learning** (source label: private); Private version-bound scoring speci
 
 ## judge_cases
 
-Owner: **coding** (source label: private); Version-bound visible and hidden judge fixtures. Plan 0008.
+Owner: **coding** (source label: private); Version-bound visible and hidden judge fixtures. Plan 0009.
 
 - PK: `id`. NOT NULL/PK columns: id, version_id, ordinal, is_public, input, expected_output.
 - FK/cardinality/delete: version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -359,7 +359,7 @@ Owner: **coding** (source label: private); Version-bound visible and hidden judg
 
 ## lesson_progress
 
-Owner: **learning** (source label: learning); Owned lesson activity, separate from assessed mastery. Plan 0010.
+Owner: **learning** (source label: learning); Owned lesson activity, separate from assessed mastery. Plan 0011.
 
 - PK: `user_id, version_id`. NOT NULL/PK columns: user_id, version_id, status, updated_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -375,7 +375,7 @@ Owner: **learning** (source label: learning); Owned lesson activity, separate fr
 
 ## attempts
 
-Owner: **learning** (source label: learning); Owned answers, grading state, assistance and score. Plan 0011.
+Owner: **learning** (source label: learning); Owned answers, grading state, assistance and score. Plan 0012.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, mode, answer, hints_used, independent, state, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -391,7 +391,7 @@ Owner: **learning** (source label: learning); Owned answers, grading state, assi
 
 ## code_runs
 
-Owner: **coding** (source label: learning); Owned code source reference, attempt linkage and sanitized terminal verdict. Plan 0011.
+Owner: **coding** (source label: learning); Owned code source reference, attempt linkage and sanitized terminal verdict. Plan 0012.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, mode, language, source_key, state, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id → attempts(id); child -> 0..1 parent; parent -> 0..1 child; CASCADE
@@ -407,7 +407,7 @@ Owner: **coding** (source label: learning); Owned code source reference, attempt
 
 ## evidence_events
 
-Owner: **intelligence** (source label: learning); Canonical accepted independent evidence and source deduplication. Plan 0012.
+Owner: **intelligence** (source label: learning); Canonical accepted independent evidence and source deduplication. Plan 0013.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, skill_id, source_type, source_id, correct, independent, occurred_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id → attempts(id); child -> 0..1 parent; parent -> 0..N children; CASCADE; item_id → content_items(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -423,7 +423,7 @@ Owner: **intelligence** (source label: learning); Canonical accepted independent
 
 ## model_versions
 
-Owner: **intelligence** (source label: intelligence); Immutable algorithm/prompt/model configuration versions without secrets. Plan 0012.
+Owner: **intelligence** (source label: intelligence); Immutable algorithm/prompt/model configuration versions without secrets. Plan 0013.
 
 - PK: `id`. NOT NULL/PK columns: id, family, version, config, created_at.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -439,7 +439,7 @@ Owner: **intelligence** (source label: intelligence); Immutable algorithm/prompt
 
 ## skill_estimates
 
-Owner: **intelligence** (source label: intelligence); Rebuildable per-student/skill/model mastery projections. Plan 0012.
+Owner: **intelligence** (source label: intelligence); Rebuildable per-student/skill/model mastery projections. Plan 0013.
 
 - PK: `user_id, skill_id, model_id`. NOT NULL/PK columns: user_id, skill_id, model_id, evidence_count, distinct_items, last_event_seq, updated_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id → model_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -455,7 +455,7 @@ Owner: **intelligence** (source label: intelligence); Rebuildable per-student/sk
 
 ## revision_states
 
-Owner: **intelligence** (source label: intelligence); Versioned review interval/due projection from accepted evidence. Plan 0013.
+Owner: **intelligence** (source label: intelligence); Versioned review interval/due projection from accepted evidence. Plan 0014.
 
 - PK: `user_id, skill_id`. NOT NULL/PK columns: user_id, skill_id, due_at, interval_days, algorithm_version.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); last_event_id → evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -471,7 +471,7 @@ Owner: **intelligence** (source label: intelligence); Versioned review interval/
 
 ## availability
 
-Owner: **planning** (source label: planning); Student weekly local-time study windows. Plan 0014.
+Owner: **planning** (source label: planning); Student weekly local-time study windows. Plan 0015.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, weekday, start_local, end_local.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -487,7 +487,7 @@ Owner: **planning** (source label: planning); Student weekly local-time study wi
 
 ## commitments
 
-Owner: **planning** (source label: planning); Owned fixed class/exam/rest/deadline blocks. Plan 0014.
+Owner: **planning** (source label: planning); Owned fixed class/exam/rest/deadline blocks. Plan 0015.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, kind, title, starts_at, ends_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -503,7 +503,7 @@ Owner: **planning** (source label: planning); Owned fixed class/exam/rest/deadli
 
 ## plan_versions
 
-Owner: **planning** (source label: planning); Immutable candidate/active/superseded plan snapshots. Plan 0014.
+Owner: **planning** (source label: planning); Immutable candidate/active/superseded plan snapshots. Plan 0015.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, enrollment_id, graph_id, version, state, reason, input_hash, unscheduled_skill_ids, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; enrollment_id → enrollments(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; graph_id → graph_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id → model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -519,7 +519,7 @@ Owner: **planning** (source label: planning); Immutable candidate/active/superse
 
 ## plan_tasks
 
-Owner: **planning** (source label: planning); Version-bound scheduled actions with mutable operational status. Plan 0014.
+Owner: **planning** (source label: planning); Version-bound scheduled actions with mutable operational status. Plan 0015.
 
 - PK: `id`. NOT NULL/PK columns: id, plan_id, kind, starts_at, ends_at, state, reason.
 - FK/cardinality/delete: plan_id → plan_versions(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default); version_id → content_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -535,7 +535,7 @@ Owner: **planning** (source label: planning); Version-bound scheduled actions wi
 
 ## weekly_reports
 
-Owner: **intelligence** (source label: intelligence); Private week/model/revision score breakdown and coverage. Plan 0013.
+Owner: **intelligence** (source label: intelligence); Private week/model/revision score breakdown and coverage. Plan 0014.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, week_start, revision, breakdown, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; model_id → model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -551,7 +551,7 @@ Owner: **intelligence** (source label: intelligence); Private week/model/revisio
 
 ## curriculum_subjects
 
-Owner: **campus** (source label: campus); Either student-owned or institution-owned subject mapping versions. Plan 0015.
+Owner: **campus** (source label: campus); Either student-owned or institution-owned subject mapping versions. Plan 0016.
 
 - PK: `id`. NOT NULL/PK columns: id, title, version.
 - FK/cardinality/delete: institution_id → institutions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default); user_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; CASCADE
@@ -567,7 +567,7 @@ Owner: **campus** (source label: campus); Either student-owned or institution-ow
 
 ## subject_skills
 
-Owner: **campus** (source label: campus); Subject version to stable skill association. Plan 0015.
+Owner: **campus** (source label: campus); Subject version to stable skill association. Plan 0016.
 
 - PK: `subject_id, skill_id`. NOT NULL/PK columns: subject_id, skill_id.
 - FK/cardinality/delete: subject_id → curriculum_subjects(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -583,7 +583,7 @@ Owner: **campus** (source label: campus); Subject version to stable skill associ
 
 ## conversations
 
-Owner: **mentor** (source label: mentor); Private student mentor thread identity and mode. Plan 0022.
+Owner: **mentor** (source label: mentor); Private student mentor thread identity and mode. Plan 0023.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, mode, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -599,7 +599,7 @@ Owner: **mentor** (source label: mentor); Private student mentor thread identity
 
 ## messages
 
-Owner: **mentor** (source label: mentor); Private conversation text, citations and generation provenance. Plan 0022.
+Owner: **mentor** (source label: mentor); Private conversation text, citations and generation provenance. Plan 0023.
 
 - PK: `id`. NOT NULL/PK columns: id, conversation_id, speaker, body, citations, created_at.
 - FK/cardinality/delete: conversation_id → conversations(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; model_id → model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -615,7 +615,7 @@ Owner: **mentor** (source label: mentor); Private conversation text, citations a
 
 ## switch_previews
 
-Owner: **career** (source label: career); Expiring owner-bound target-role/input-hash previews. Plan 0016.
+Owner: **career** (source label: career); Expiring owner-bound target-role/input-hash previews. Plan 0017.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, input_hash, result, expires_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -631,7 +631,7 @@ Owner: **career** (source label: career); Expiring owner-bound target-role/input
 
 ## document_chunks
 
-Owner: **retrieval** (source label: mentor); Licensed content-version chunks and embedding-model outputs. Plan 0023.
+Owner: **retrieval** (source label: mentor); Licensed content-version chunks and embedding-model outputs. Plan 0024.
 
 - PK: `id`. NOT NULL/PK columns: id, version_id, ordinal, section_label, body, embedding_model.
 - FK/cardinality/delete: version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -647,7 +647,7 @@ Owner: **retrieval** (source label: mentor); Licensed content-version chunks and
 
 ## project_enrollments
 
-Owner: **projects** (source label: career); Owned selected project template and workspace state. Plan 0017.
+Owner: **projects** (source label: career); Owned selected project template and workspace state. Plan 0018.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, state, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -663,7 +663,7 @@ Owner: **projects** (source label: career); Owned selected project template and 
 
 ## project_artifacts
 
-Owner: **projects** (source label: career); Submitted milestone artifacts with one frozen reviewer outcome per submission. Plan 0017.
+Owner: **projects** (source label: career); Submitted milestone artifacts with one frozen reviewer outcome per submission. Plan 0018.
 
 - PK: `id`. NOT NULL/PK columns: id, enrollment_id, milestone_key, submitted_at.
 - FK/cardinality/delete: enrollment_id → project_enrollments(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; reviewer_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -679,7 +679,7 @@ Owner: **projects** (source label: career); Submitted milestone artifacts with o
 
 ## integrations
 
-Owner: **integrations** (source label: career); Opted-in provider connection and encrypted-token secret reference. Plan 0019.
+Owner: **integrations** (source label: career); Opted-in provider connection and encrypted-token secret reference. Plan 0020.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, provider, encrypted_token_ref, scopes.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -695,7 +695,7 @@ Owner: **integrations** (source label: career); Opted-in provider connection and
 
 ## repository_links
 
-Owner: **integrations** (source label: career); User-selected provider repository metadata, not authorship proof. Plan 0019.
+Owner: **integrations** (source label: career); User-selected provider repository metadata, not authorship proof. Plan 0020.
 
 - PK: `id`. NOT NULL/PK columns: id, integration_id, provider_repo_id, metadata.
 - FK/cardinality/delete: integration_id → integrations(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -711,7 +711,7 @@ Owner: **integrations** (source label: career); User-selected provider repositor
 
 ## interview_sessions
 
-Owner: **career** (source label: career); Private technical/HR rubric feedback and transcript reference. Plan 0020.
+Owner: **career** (source label: career); Private technical/HR rubric feedback and transcript reference. Plan 0021.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, kind, state, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -727,7 +727,7 @@ Owner: **career** (source label: career); Private technical/HR rubric feedback a
 
 ## opportunities
 
-Owner: **career** (source label: career); Curated permitted opportunity metadata and freshness. Plan 0020.
+Owner: **career** (source label: career); Curated permitted opportunity metadata and freshness. Plan 0021.
 
 - PK: `id`. NOT NULL/PK columns: id, title, kind, source_url, eligibility, checked_at, state.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -743,7 +743,7 @@ Owner: **career** (source label: career); Curated permitted opportunity metadata
 
 ## saved_opportunities
 
-Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0020.
+Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0021.
 
 - PK: `user_id, opportunity_id`. NOT NULL/PK columns: user_id, opportunity_id.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; opportunity_id → opportunities(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -759,7 +759,7 @@ Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0020
 
 ## portfolio_artifacts
 
-Owner: **projects** (source label: career); Owned provenance-labelled evidence/project presentation. Plan 0018.
+Owner: **projects** (source label: career); Owned provenance-labelled evidence/project presentation. Plan 0019.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, title, description, visibility, provenance.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; evidence_id → evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL; project_artifact_id → project_artifacts(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -775,7 +775,7 @@ Owner: **projects** (source label: career); Owned provenance-labelled evidence/p
 
 ## share_links
 
-Owner: **projects** (source label: career); Hashed revocable expiring portfolio capabilities. Plan 0018.
+Owner: **projects** (source label: career); Hashed revocable expiring portfolio capabilities. Plan 0019.
 
 - PK: `id`. NOT NULL/PK columns: id, artifact_id, token_hash, expires_at.
 - FK/cardinality/delete: artifact_id → portfolio_artifacts(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -791,7 +791,7 @@ Owner: **projects** (source label: career); Hashed revocable expiring portfolio 
 
 ## resume_drafts
 
-Owner: **career** (source label: career); Owned editable factual resume documents. Plan 0018.
+Owner: **career** (source label: career); Owned editable factual resume documents. Plan 0019.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, body, updated_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -807,7 +807,7 @@ Owner: **career** (source label: career); Owned editable factual resume document
 
 ## peer_profiles
 
-Owner: **community** (source label: community); Private opt-in matching preferences and approved sharing projection. Plan 0021.
+Owner: **community** (source label: community); Private opt-in matching preferences and approved sharing projection. Plan 0022.
 
 - PK: `user_id`. NOT NULL/PK columns: user_id, opted_in, interests, availability.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..1 child; CASCADE
@@ -823,7 +823,7 @@ Owner: **community** (source label: community); Private opt-in matching preferen
 
 ## peer_requests
 
-Owner: **community** (source label: community); Sender/recipient request state and actor-dependent transitions. Plan 0021.
+Owner: **community** (source label: community); Sender/recipient request state and actor-dependent transitions. Plan 0022.
 
 - PK: `id`. NOT NULL/PK columns: id, sender_id, recipient_id, state.
 - FK/cardinality/delete: sender_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; recipient_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -839,7 +839,7 @@ Owner: **community** (source label: community); Sender/recipient request state a
 
 ## peer_blocks
 
-Owner: **community** (source label: community); Directed block relation enforced bidirectionally in matching. Plan 0021.
+Owner: **community** (source label: community); Directed block relation enforced bidirectionally in matching. Plan 0022.
 
 - PK: `blocker_id, blocked_id`. NOT NULL/PK columns: blocker_id, blocked_id.
 - FK/cardinality/delete: blocker_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; blocked_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -855,7 +855,7 @@ Owner: **community** (source label: community); Directed block relation enforced
 
 ## peer_reports
 
-Owner: **community** (source label: community); Restricted moderation reports with redacted retention. Plan 0021.
+Owner: **community** (source label: community); Restricted moderation reports with redacted retention. Plan 0022.
 
 - PK: `id`. NOT NULL/PK columns: id, reason, state, created_at.
 - FK/cardinality/delete: reporter_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL; reported_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -871,7 +871,7 @@ Owner: **community** (source label: community); Restricted moderation reports wi
 
 ## notifications
 
-Owner: **operations** (source label: ops); Owned scheduled reminders, delivery/read status and quiet-hour checks. Plan 0024.
+Owner: **operations** (source label: ops); Owned scheduled reminders, delivery/read status and quiet-hour checks. Plan 0025.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, kind, payload, due_at, state.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -887,7 +887,7 @@ Owner: **operations** (source label: ops); Owned scheduled reminders, delivery/r
 
 ## subscriptions
 
-Owner: **operations** (source label: ops); Server-controlled entitlement/provider linkage. Plan 0025.
+Owner: **operations** (source label: ops); Server-controlled entitlement/provider linkage. Plan 0026.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, provider_ref, state, plan_code.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -903,7 +903,7 @@ Owner: **operations** (source label: ops); Server-controlled entitlement/provide
 
 ## jobs
 
-Owner: **operations** (source label: ops); Owned or privileged background work with leases and sanitized results. Plan 0009.
+Owner: **operations** (source label: ops); Owned or privileged background work with leases and sanitized results. Plan 0010.
 
 - PK: `id`. NOT NULL/PK columns: id, kind, payload, state, attempts, run_after, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; CASCADE
@@ -919,7 +919,7 @@ Owner: **operations** (source label: ops); Owned or privileged background work w
 
 ## outbox
 
-Owner: **operations** (source label: ops); Transactional reference-only at-least-once event delivery. Plan 0009.
+Owner: **operations** (source label: ops); Transactional reference-only at-least-once event delivery. Plan 0010.
 
 - PK: `id`. NOT NULL/PK columns: id, event_type, aggregate_id, payload, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; CASCADE
@@ -935,7 +935,7 @@ Owner: **operations** (source label: ops); Transactional reference-only at-least
 
 ## idempotency_keys
 
-Owner: **operations** (source label: ops); Actor/method/route/request-hash mutation replay protection. Plan 0009.
+Owner: **operations** (source label: ops); Actor/method/route/request-hash mutation replay protection. Plan 0010.
 
 - PK: `user_id, route, key`. NOT NULL/PK columns: user_id, route, key, request_hash, expires_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -951,7 +951,7 @@ Owner: **operations** (source label: ops); Actor/method/route/request-hash mutat
 
 ## audit_events
 
-Owner: **operations** (source label: ops); Privileged append-only minimal security/content/admin activity trail. Plan 0009.
+Owner: **operations** (source label: ops); Privileged append-only minimal security/content/admin activity trail. Plan 0010.
 
 - PK: `id`. NOT NULL/PK columns: id, action, target_type, metadata, created_at.
 - FK/cardinality/delete: actor_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -967,7 +967,7 @@ Owner: **operations** (source label: ops); Privileged append-only minimal securi
 
 ## provider_events
 
-Owner: **operations** (source label: ops); Signature-verified provider webhook deduplication. Plan 0025.
+Owner: **operations** (source label: ops); Signature-verified provider webhook deduplication. Plan 0026.
 
 - PK: `provider, event_id`. NOT NULL/PK columns: provider, event_id, received_at.
 - FK/cardinality/delete: No outbound foreign keys.
@@ -983,7 +983,7 @@ Owner: **operations** (source label: ops); Signature-verified provider webhook d
 
 ## usage_events
 
-Owner: **operations** (source label: ops); Provider usage/cost accounting and proposed reservation reconciliation. Plan 0009.
+Owner: **operations** (source label: ops); Provider usage/cost accounting and proposed reservation reconciliation. Plan 0010.
 
 - PK: `id`. NOT NULL/PK columns: id, provider, request_key, input_tokens, output_tokens, estimated_cost_inr, created_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
@@ -1004,3 +1004,13 @@ permission fence. Source constraints above remain historical evidence; approved 
 include bounded canonical slugs/text, positive versions and lifecycle/immutability guards.
 Graphs persist edge endpoints, with no isolated-vertex membership, historical label editing
 or global active pointer. See [report](../../docs/engineering/task-005.2-report.md).
+
+## Task 005.3B private identity implementation
+
+app_users, profiles and user_roles now have implemented persistence evidence; their
+source definitions remain unchanged historical entries. auth_identities is an approved
+addition tracked separately in [approved extensions](approved-extensions.json), outside
+the original 61-table inventory. There is no competing app_users.auth_subject column.
+All four private tables have zero runtime grants and default-deny RLS with no policies.
+Consents and institutions are not implemented. See [source deviations](../../docs/engineering/identity-source-deviations.md)
+and [implementation report](../../docs/engineering/task-005.3B-report.md).

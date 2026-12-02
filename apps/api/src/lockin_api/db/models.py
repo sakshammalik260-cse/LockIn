@@ -1,5 +1,14 @@
 """Explicit, side-effect-free registration of implemented models only."""
 
 from lockin_api.catalog.models import GraphVersion, Skill, SkillEdge
+from lockin_api.identity.models import AppUser, AuthIdentity, Profile, UserRole
 
-__all__ = ["GraphVersion", "Skill", "SkillEdge"]
+__all__ = [
+    "AppUser",
+    "AuthIdentity",
+    "GraphVersion",
+    "Profile",
+    "Skill",
+    "SkillEdge",
+    "UserRole",
+]
