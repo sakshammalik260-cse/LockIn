@@ -46,3 +46,13 @@ Approve a retention/deletion matrix for every table and object/vendor store; per
 Proposed erasure flow: authenticate request and record durable state; revoke sessions/tokens/shares and stop new processing; cancel/reassign in-flight jobs; remove external objects/provider tokens and derived retrieval/projections; redact retained audit/accounting metadata; remove dependent rows in reviewed order; hard-delete/pseudonymize identity according to approved retention; confirm completion only when policy obligations and backup schedule are recorded. If vendor work fails, retain minimal inaccessible retry state, not a false success. Do not CASCADE-delete the very job that must finish revocation. Source ON DELETE NO ACTION chains must be handled explicitly; SET NULL does not sanitize JSON, transcripts or source URLs.
 
 Audit role changes, sensitive reads, review/publish decisions and erasure transitions with request/capability/version references. Do not log raw prompts, answers, code, bearer tokens, subject identifiers or arbitrary exception data. Aggregate campus access needs small-cell/differencing review; minimum ten is a source proposal, not approval. No private data implementation proceeds before the applicable decisions are signed off.
+
+## Task 005.3B persistence status
+
+The developer approved only four private identity tables and synthetic primitives.
+RLS has no policies and runtime has no grants; authenticated actor authorization,
+provider choice, sessions, consent and retention remain pending. The initial
+provisioner conflict described above was resolved by Task 005.2 and remains fenced.
+See [deviations](../../engineering/identity-source-deviations.md) and
+[report](../../engineering/task-005.3B-report.md). These updates do not approve the
+broader identity/privacy proposals in this historical planning document.

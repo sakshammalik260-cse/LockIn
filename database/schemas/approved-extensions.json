@@ -1,0 +1,41 @@
+[
+  {
+    "table": "auth_identities",
+    "source_inventory": "APPROVED EXTENSION; not one of the 61 original tables",
+    "approval": "TASK 005.3B",
+    "owning_domain": "identity",
+    "migration": "0004",
+    "primary_key": [
+      "issuer",
+      "subject"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references": "lockin.app_users(id)",
+        "on_delete": "NO ACTION"
+      }
+    ],
+    "columns": {
+      "issuer": "text COLLATE C NOT NULL; 1..512 characters, <=1024 UTF-8 bytes, nonblank",
+      "subject": "text COLLATE C NOT NULL; 1..255 characters, <=512 UTF-8 bytes, nonblank",
+      "user_id": "uuid NOT NULL",
+      "created_at": "timestamptz NOT NULL DEFAULT now()"
+    },
+    "indexes": [
+      "ix_auth_identities_user_id"
+    ],
+    "data_classification": "restricted identity mapping",
+    "lifecycle": "INSERT only in supported synthetic provisioning; UPDATE/DELETE rejected by guard; linking not implemented",
+    "runtime_permissions": "none; RLS enabled, zero policies; owner bypass remains trusted",
+    "retention": "unresolved; no purge or retention policy implemented",
+    "requirements": [
+      "FR-01",
+      "NFR-01",
+      "NFR-03"
+    ],
+    "tests": "test_identity_integration.py; persistence only, no token/provider guarantees"
+  }
+]

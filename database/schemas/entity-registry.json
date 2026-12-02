@@ -9,7 +9,9 @@
     "isolation": "user_id or transitive ownership must be enforced; public catalog projection separately reviewed",
     "retention": "DATABASE.md lifecycle proposal; deletion SLA unresolved",
     "vector": [],
-    "migration_dependencies": []
+    "migration_dependencies": [],
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 omits source auth_subject; auth_identities is sole external mapping. Adds pending/active/suspended/deletion_pending/deleted status, nonnegative bigint auth_epoch and guarded terminal timestamp. Identifier/creation time immutable; no purge primitive."
   },
   {
     "table": "profiles",
@@ -28,7 +30,9 @@
     "vector": [],
     "migration_dependencies": [
       "app_users"
-    ]
+    ],
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 preserves source fields, adds bounded display/timezone/locale and nonnegative availability revision; preferences must equal empty object. Owner immutable. Adult declaration is not verified age."
   },
   {
     "table": "user_roles",
@@ -47,7 +51,9 @@
     "vector": [],
     "migration_dependencies": [
       "app_users"
-    ]
+    ],
+    "implementation_evidence": "Task 005.3B: revision 0004, identity/models.py, identity/service.py, test_identity_integration.py",
+    "approved_implementation_deviations": "0004 preserves exact student/author/reviewer/admin/campus vocabulary; synthetic primitive assigns only student; no runtime grants or privileged role workflow."
   },
   {
     "table": "consents",

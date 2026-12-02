@@ -258,3 +258,13 @@ The real-test gate now requires ten named test identities (five infrastructure a
 graph tests), at least ten passing results, and zero skips/errors/failures. Required graph
 names cover integrity/atomicity, permission reruns, opposing edges, lifecycle races and
 exact limits. Future test additions must extend this identity contract deliberately.
+
+## Task 005.3B required test identities
+
+The isolated gate retains the ten Task 005.2 identities and additionally requires
+seven identity identities: atomic_provisioning, lifecycle_and_epochs, database_constraints,
+runtime_denial_and_rls, provisioner_rerun, concurrent_provisioning_and_epoch and
+migration_cycle (each prefixed test_identity_). At least seventeen cases and every
+required name must pass, with zero selected skips/errors/failures. Test-only grants
+that isolate RLS from ACL denial are transaction-local and rolled back in the owned
+disposable database; no permissive policies or production identities are created.

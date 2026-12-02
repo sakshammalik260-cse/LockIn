@@ -102,7 +102,16 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 connection.scalars(
                     text("SELECT tablename FROM pg_tables WHERE schemaname='lockin'")
                 )
-            ) == {"skills", "graph_versions", "skill_edges", "alembic_version"}
+            ) == {
+                "skills",
+                "graph_versions",
+                "skill_edges",
+                "alembic_version",
+                "app_users",
+                "auth_identities",
+                "profiles",
+                "user_roles",
+            }
             indexes = set(
                 connection.scalars(
                     text(

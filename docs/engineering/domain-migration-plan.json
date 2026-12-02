@@ -35,17 +35,36 @@
   },
   {
     "proposed_revision": "0004",
-    "label": "identity",
+    "label": "identity_foundation",
     "linear_down_revision": "0003",
     "tables_in_create_order": [
       "app_users",
+      "auth_identities",
       "profiles",
-      "user_roles",
-      "consents"
+      "user_roles"
     ],
     "physical_parent_revisions": [],
-    "approval_and_activation_gate": "DEC-003: issuer/subject uniqueness, immutable actor mapping, consent event ordering, private access/RLS and erasure policy.",
-    "status": "PROPOSED ONLY; no revision file exists",
+    "approval_and_activation_gate": "TASK 005.3B approves four private tables, zero runtime grants, RLS enabled without policies; all authentication and consent decisions deferred",
+    "status": "IMPLEMENTED Task 005.3B persistence only; no developer database changes",
+    "constraints": "UUID identity; exact bounded issuer/subject PK; account status/epoch/timestamp guards; source role vocabulary; bounded private profiles with empty-only preferences",
+    "security": "No runtime privileges on four private tables. RLS enabled, zero policies, owner bypass explicit. No new role or SECURITY DEFINER. Existing catalog SELECT/fence preserved.",
+    "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
+    "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
+    "verification_tests": "Seven required identity PostgreSQL tests plus all ten foundation/graph tests; test_identity.py unit cases",
+    "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
+  },
+  {
+    "proposed_revision": "0005",
+    "label": "consent_foundation",
+    "linear_down_revision": "0004",
+    "tables_in_create_order": [
+      "consents"
+    ],
+    "physical_parent_revisions": [
+      "0004"
+    ],
+    "approval_and_activation_gate": "Consent purpose, policy versioning, causal ordering, idempotency, withdrawal and retention require explicit approval; no implementation in Task 005.3B.",
+    "status": "PROPOSED ONLY; consent and retention decisions require separate approval",
     "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
@@ -54,9 +73,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0005",
+    "proposed_revision": "0006",
     "label": "institutions",
-    "linear_down_revision": "0004",
+    "linear_down_revision": "0005",
     "tables_in_create_order": [
       "institutions",
       "memberships"
@@ -74,9 +93,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0006",
+    "proposed_revision": "0007",
     "label": "role_templates",
-    "linear_down_revision": "0005",
+    "linear_down_revision": "0006",
     "tables_in_create_order": [
       "career_roles",
       "role_versions",
@@ -95,9 +114,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0007",
+    "proposed_revision": "0008",
     "label": "content_versions",
-    "linear_down_revision": "0006",
+    "linear_down_revision": "0007",
     "tables_in_create_order": [
       "content_items",
       "content_versions",
@@ -117,9 +136,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0008",
+    "proposed_revision": "0009",
     "label": "content_governance_scoring",
-    "linear_down_revision": "0007",
+    "linear_down_revision": "0008",
     "tables_in_create_order": [
       "content_reviews",
       "assets",
@@ -128,7 +147,7 @@
     ],
     "physical_parent_revisions": [
       "0004",
-      "0007"
+      "0008"
     ],
     "approval_and_activation_gate": "DEC-003/004/007: independent reviewers, private scorer grants, safe assets and no public judge activation.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -140,9 +159,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0009",
+    "proposed_revision": "0010",
     "label": "operations_core",
-    "linear_down_revision": "0008",
+    "linear_down_revision": "0009",
     "tables_in_create_order": [
       "jobs",
       "outbox",
@@ -163,9 +182,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0010",
+    "proposed_revision": "0011",
     "label": "enrollment_progress",
-    "linear_down_revision": "0009",
+    "linear_down_revision": "0010",
     "tables_in_create_order": [
       "enrollments",
       "career_explorations",
@@ -173,8 +192,8 @@
     ],
     "physical_parent_revisions": [
       "0004",
-      "0006",
-      "0007"
+      "0007",
+      "0008"
     ],
     "approval_and_activation_gate": "DEC-001/004: active enrollment uniqueness, version preservation, progress has no mastery authority.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -186,16 +205,16 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0011",
+    "proposed_revision": "0012",
     "label": "assessment_runs",
-    "linear_down_revision": "0010",
+    "linear_down_revision": "0011",
     "tables_in_create_order": [
       "attempts",
       "code_runs"
     ],
     "physical_parent_revisions": [
       "0004",
-      "0007"
+      "0008"
     ],
     "approval_and_activation_gate": "DEC-004/005/007: freeze start/hint/submit/terminal states, ownership composites, job binding and private case access.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -207,9 +226,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0012",
+    "proposed_revision": "0013",
     "label": "evidence_projections",
-    "linear_down_revision": "0011",
+    "linear_down_revision": "0012",
     "tables_in_create_order": [
       "model_versions",
       "evidence_events",
@@ -218,8 +237,8 @@
     "physical_parent_revisions": [
       "0003",
       "0004",
-      "0007",
-      "0011"
+      "0008",
+      "0012"
     ],
     "approval_and_activation_gate": "DEC-004/006: approve source provenance, stable-item admission, replay locking, numeric precision and model versions.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -231,9 +250,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0013",
+    "proposed_revision": "0014",
     "label": "revision_reports",
-    "linear_down_revision": "0012",
+    "linear_down_revision": "0013",
     "tables_in_create_order": [
       "revision_states",
       "weekly_reports"
@@ -241,7 +260,7 @@
     "physical_parent_revisions": [
       "0003",
       "0004",
-      "0012"
+      "0013"
     ],
     "approval_and_activation_gate": "DEC-001/004/006: evidence/skill owner binding, local week, sparse-score policy and immutable report revisions.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -253,9 +272,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0014",
+    "proposed_revision": "0015",
     "label": "planning",
-    "linear_down_revision": "0013",
+    "linear_down_revision": "0014",
     "tables_in_create_order": [
       "availability",
       "commitments",
@@ -265,9 +284,9 @@
     "physical_parent_revisions": [
       "0003",
       "0004",
-      "0007",
-      "0010",
-      "0012"
+      "0008",
+      "0011",
+      "0013"
     ],
     "approval_and_activation_gate": "DEC-004/005: compare-and-swap, enrollment owner, nonoverlap, timezone/DST, array-reference policy and availability revision ownership.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -279,9 +298,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0015",
+    "proposed_revision": "0016",
     "label": "curriculum",
-    "linear_down_revision": "0014",
+    "linear_down_revision": "0015",
     "tables_in_create_order": [
       "curriculum_subjects",
       "subject_skills"
@@ -289,7 +308,7 @@
     "physical_parent_revisions": [
       "0003",
       "0004",
-      "0005"
+      "0006"
     ],
     "approval_and_activation_gate": "DEC-003/004/005: exactly one student/institution owner; institution imports and version contracts remain P2 gates.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -301,15 +320,15 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0016",
+    "proposed_revision": "0017",
     "label": "career_switch",
-    "linear_down_revision": "0015",
+    "linear_down_revision": "0016",
     "tables_in_create_order": [
       "switch_previews"
     ],
     "physical_parent_revisions": [
       "0004",
-      "0006"
+      "0007"
     ],
     "approval_and_activation_gate": "DEC-004/005: owner, expiry/input-hash, enrollment/plan atomic workflow and preserved skill evidence.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -321,16 +340,16 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0017",
+    "proposed_revision": "0018",
     "label": "projects",
-    "linear_down_revision": "0016",
+    "linear_down_revision": "0017",
     "tables_in_create_order": [
       "project_enrollments",
       "project_artifacts"
     ],
     "physical_parent_revisions": [
       "0004",
-      "0007"
+      "0008"
     ],
     "approval_and_activation_gate": "DEC-001/004/005: P0/P1 conflict, milestone persistence, immutable reviewed submissions and reviewed-at/rubric provenance.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -342,9 +361,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0018",
+    "proposed_revision": "0019",
     "label": "portfolio_resume",
-    "linear_down_revision": "0017",
+    "linear_down_revision": "0018",
     "tables_in_create_order": [
       "portfolio_artifacts",
       "share_links",
@@ -352,8 +371,8 @@
     ],
     "physical_parent_revisions": [
       "0004",
-      "0012",
-      "0017"
+      "0013",
+      "0018"
     ],
     "approval_and_activation_gate": "DEC-003/004/005: same-owner evidence/artifacts, fact approval, private exports and hashed expiring share capabilities.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -365,9 +384,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0019",
+    "proposed_revision": "0020",
     "label": "external_integrations",
-    "linear_down_revision": "0018",
+    "linear_down_revision": "0019",
     "tables_in_create_order": [
       "integrations",
       "repository_links"
@@ -385,9 +404,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0020",
+    "proposed_revision": "0021",
     "label": "career_extensions",
-    "linear_down_revision": "0019",
+    "linear_down_revision": "0020",
     "tables_in_create_order": [
       "interview_sessions",
       "opportunities",
@@ -395,7 +414,7 @@
     ],
     "physical_parent_revisions": [
       "0004",
-      "0006"
+      "0007"
     ],
     "approval_and_activation_gate": "DEC-003/005/006: rubric/consent and transcript lifecycle, licensed opportunity freshness and owned bookmarks.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -407,9 +426,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0021",
+    "proposed_revision": "0022",
     "label": "community",
-    "linear_down_revision": "0020",
+    "linear_down_revision": "0021",
     "tables_in_create_order": [
       "peer_profiles",
       "peer_requests",
@@ -429,16 +448,16 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0022",
+    "proposed_revision": "0023",
     "label": "mentor",
-    "linear_down_revision": "0021",
+    "linear_down_revision": "0022",
     "tables_in_create_order": [
       "conversations",
       "messages"
     ],
     "physical_parent_revisions": [
       "0004",
-      "0012"
+      "0013"
     ],
     "approval_and_activation_gate": "DEC-003/005/006: private history, message idempotency/speaker limits, model provenance and cancellation.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -450,14 +469,14 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0023",
+    "proposed_revision": "0024",
     "label": "retrieval",
-    "linear_down_revision": "0022",
+    "linear_down_revision": "0023",
     "tables_in_create_order": [
       "document_chunks"
     ],
     "physical_parent_revisions": [
-      "0007"
+      "0008"
     ],
     "approval_and_activation_gate": "DEC-003/006: approve embedding model/dimension/client adapter; licensed published corpus only, activation/versioning and no private-upload mixing.",
     "status": "PROPOSED ONLY; no revision file exists",
@@ -469,9 +488,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0024",
+    "proposed_revision": "0025",
     "label": "notifications",
-    "linear_down_revision": "0023",
+    "linear_down_revision": "0024",
     "tables_in_create_order": [
       "notifications"
     ],
@@ -488,9 +507,9 @@
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
-    "proposed_revision": "0025",
+    "proposed_revision": "0026",
     "label": "billing",
-    "linear_down_revision": "0024",
+    "linear_down_revision": "0025",
     "tables_in_create_order": [
       "subscriptions",
       "provider_events"
