@@ -2,6 +2,7 @@ from typing import Any
 
 from alembic import context
 from lockin_api.core.config import MigrationSettings, database_url
+from lockin_api.db import models  # noqa: F401 -- explicit metadata registration
 from lockin_api.db.base import APPLICATION_SCHEMA, Base
 from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool
@@ -38,7 +39,7 @@ else:
         hide_parameters=True,
         connect_args={
             "connect_timeout": settings.database_connect_timeout,
-            "options": f"-c search_path=lockin,public -c statement_timeout={int(settings.database_statement_timeout * 1000)}",
+            "options": f"-c search_path=public -c statement_timeout={int(settings.database_statement_timeout * 1000)}",
         },
     )
     try:

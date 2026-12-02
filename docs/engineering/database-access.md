@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Task 002 `POSTGRES_USER` | Explicit local bootstrap administrator | Existing superuser; initializes vector and provisions roles only |
 | `lockin_migrator` | Alembic/schema owner | Owns `lockin` schema and its objects; no superuser, CREATEDB, CREATEROLE, replication or BYPASSRLS |
-| `lockin_app` | Normal API runtime | CONNECT, schema USAGE, SELECT/INSERT/UPDATE/DELETE on app tables, USAGE/SELECT on sequences |
+| `lockin_app` | Normal API runtime | CONNECT, schema USAGE, SELECT only on skills/graph_versions/skill_edges |
 
 Runtime cannot own/create schemas, create tables, alter migration-owned tables,
 create temporary tables, create roles/databases, assume the migration role, or modify
@@ -48,8 +48,8 @@ migration role. No database, volume, table or existing row is deleted.
 
 Provisioning revokes PUBLIC database access/TEMP and public-schema CREATE in the
 **target database**, grants the two roles CONNECT, and creates the `lockin` schema
-owned by `lockin_migrator`. Runtime receives DML and sequence grants on current and
-future migration-owned objects. Default privileges are configured **FOR ROLE
+owned by `lockin_migrator`. Runtime receives only allowlisted SELECT on the three implemented catalog tables.
+Unknown tables, columns, sequences and application functions remain inaccessible. Default privileges are configured **FOR ROLE
 lockin_migrator**, because PostgreSQL applies the creating role's defaults. Future
 migrations must actually execute as that role. PUBLIC execution of future functions
 is revoked; grant application function execution only deliberately. Migration-history
@@ -104,3 +104,14 @@ approved data/security design. No cloud infrastructure is provisioned by these t
 References: [PostgreSQL schema privileges](https://www.postgresql.org/docs/17/ddl-schemas.html),
 [default privileges](https://www.postgresql.org/docs/17/sql-alterdefaultprivileges.html),
 [SQLAlchemy Psycopg dialect](https://docs.sqlalchemy.org/en/21/dialects/postgresql.html#module-sqlalchemy.dialects.postgresql.psycopg).
+
+## Task 005.2B writer boundary
+
+Provisioning removes current table/column/sequence/function grants and both global and
+schema-scoped runtime defaults before applying the three-table SELECT allowlist. Reruns
+retain this fence. The internal catalog service requires a clean, active caller-owned
+Session; the caller begins/commits/rolls back. Commands use savepoints to remove failed
+edits even when callers catch errors. No migration credentials enter FastAPI.
+Published-only API projections and authenticated authoring remain future work; base-table
+SELECT includes non-personal drafts. Owner SQL can bypass DAG validation and TRUNCATE or
+alter/drop guards; migration/admin identities are trusted, never public authoring roles.

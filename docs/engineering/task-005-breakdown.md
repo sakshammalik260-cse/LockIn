@@ -36,3 +36,9 @@ If developers instead choose identity-first, require DEC-003's issuer/actor/cons
 | Later P1/P2 | Relevant consent/integration/tenant/retention/provider approvals | GitHub/voice/interviews/opportunities/resume/shares/peers/notifications; institutional dashboards/imports/mobile/billing retain scope but no dates or implementation authorization here |
 
 The [24-slice migration plan](domain-migration-plan.md) is a complete dependency review aid, not an instruction to execute all revisions during Task 005. Decide exact scope and capacity at each gate, then record any source deviation and update traceability with actual evidence.
+
+## Task 005.2B implementation status
+
+Developer authorized only 0002 permission_fence and 0003 skill_graph. These revisions and
+three models/internal graph primitives are now implemented; all subsequent slices remain
+proposals. See [implementation report](task-005.2-report.md). No developer database was migrated.

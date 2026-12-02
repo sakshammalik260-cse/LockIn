@@ -80,3 +80,13 @@ change global PATH, execution policy, filesystem permissions or PostgreSQL globa
 configuration. Production migration jobs need private network access, verified TLS,
 separate migration secrets, a single authorized runner, backups and deployment review.
 The API must never receive administrator credentials or run migrations at startup.
+
+## Task 005.2B revisions
+
+0001 is unchanged. 0002 removes unsafe grants/defaults and intentionally retains the
+secure fence on downgrade. 0003 creates exactly three catalog tables, three invoker-rights
+guard functions, three row triggers and three explicit edge indexes. Its downgrade drops
+children/parents/functions, preserving vector. Test destructive rollback only in disposable
+infrastructure. Alembic now connects with search_path=public so lockin is always reflected
+explicitly; runtime retains lockin,public. This avoids default-schema FK/history ambiguity.
+Historical revisions contain frozen SQL and never import mutable current model/grant code.
