@@ -1,5 +1,7 @@
 # Domain boundaries
 
+Detailed follow-up: [Task 005.1 domain foundation proposal](domain-foundation/README.md) refines the source groups below into 14 proposed ownership modules, evaluates all 21 requested domain areas and separates FK dependencies from service imports. The [61-table ownership registry](../../database/schemas/domain-ownership.md) and [decision proposals](domain-foundation/decision-proposals.md) remain pending approval; the source summary below is preserved.
+
 SDD block 23 defines proposed logical ownership. No product modules exist yet. One modular monolith; workers and sandbox are process/trust boundaries, not a mandate for microservices. Ownership of the evidence log differs between SQL learning labels and SDD intelligence ownership; DEC-004 must settle the owning service before migrations.
 
 | Module | Ownership and interfaces |

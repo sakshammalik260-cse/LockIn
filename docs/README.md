@@ -25,5 +25,7 @@ Task 004 integration, 1 December 2026. Documentation is reviewable; planned prod
 
 Operational engineering guides remain authoritative for existing configuration, infrastructure, migration lifecycle and CI: [backend](engineering/backend-configuration.md), [database access](engineering/database-access.md), [migrations](engineering/database-migrations.md), [local infrastructure](engineering/local-infrastructure.md), [CI/CD](engineering/ci-cd.md).
 
+Task 005.1 adds the [domain/database implementation planning package](architecture/domain-foundation/README.md), including complete 61-table ownership, an acyclic service graph, privacy/evidence proposals, incremental migrations and the exact recommended Task 005.2 scope. These remain **pending developer approval**; no domain implementation or decision signoff is implied. See the [Task 005.1 report](engineering/task-005.1-report.md).
+
 ## Traceability method
 Original FR IDs are unchanged. Nine unnamed NFR table rows receive NFR-01–NFR-09 in original order. Supplemental IDs PRD-Bnnn[-Rnn] point to source body blocks/table rows and preserve unnumbered requirements, journeys, constraints, targets, budgets and non-goals. They are **not** additional original FRs or NFRs; classification and atomic decomposition remain review work. CSV cells explicitly mark unresolved mappings. New acceptance text starts PROPOSED; original acceptance starts ORIGINAL. Track implementation and test evidence separately.

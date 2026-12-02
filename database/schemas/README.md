@@ -1,5 +1,7 @@
 # Proposed database entity registry and migration review
 
+Task 005.1 follow-up: [complete domain ownership proposal](domain-ownership.md), [machine JSON](domain-ownership.json) and [CSV](domain-ownership.csv) add per-table keys/cardinality/access/retention/requirements/API mappings and migration dependencies. Source definitions below remain unchanged evidence; proposed ownership/corrections require developer approval. See the [incremental plan](../../docs/engineering/domain-migration-plan.md) before any future model or revision.
+
 61 CREATE TABLE statements parsed from immutable schema.sql; zero domain migrations are created. [Machine registry](entity-registry.json) retains full definitions (all columns, PK/FK/check/unique constraints), explicit indexes, ownership/isolation/lifecycle fields and parent dependencies. The source SQL is never executed. DATABASE.md lists the same table names; ERs are partial projections, not authoritative full schema.
 
 | Table | Domain | Purpose | PK/FK and constraints | Indexes | Parents |
