@@ -1,0 +1,5267 @@
+[
+  {
+    "table": "app_users",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "identity",
+    "proposed_owning_domain": "identity",
+    "purpose": "Internal account and external auth mapping",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "auth_subject"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "auth_subject",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: id; verified (issuer, subject) mapping; deleted accounts cannot regain access",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0004",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-01",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_profile",
+      "patch_profile",
+      "post_account_export",
+      "delete_account",
+      "put_admin_users_user_id_roles"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "auth_subject alone is not a multi-issuer identity key; propose verified issuer + subject unique pair. deleted_at alone neither revokes sessions nor prevents re-enrollment."
+  },
+  {
+    "table": "profiles",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "identity",
+    "proposed_owning_domain": "identity",
+    "purpose": "Private student preferences, eligibility and availability revision",
+    "primary_key": [
+      "user_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..1 child"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "education_year BETWEEN 1 AND 4"
+    ],
+    "required_not_null_columns": [
+      "user_id",
+      "display_name",
+      "timezone",
+      "locale",
+      "adult_confirmed",
+      "preferences",
+      "availability_revision"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; allowlisted preference fields only; planning owns availability revision changes through workflow",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0004",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-16",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_profile",
+      "patch_profile",
+      "get_availability",
+      "put_availability"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Validate IANA timezone/locale, bounded typed preferences and nonnegative availability_revision. Cross-domain revision ownership must be explicit."
+  },
+  {
+    "table": "user_roles",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "identity",
+    "proposed_owning_domain": "identity",
+    "purpose": "Application role assignments, never self-granted",
+    "primary_key": [
+      "user_id",
+      "role"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "role IN ('student','author','reviewer','admin','campus')"
+    ],
+    "required_not_null_columns": [
+      "user_id",
+      "role"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "user_id identifies subject; only explicit role administrator may grant/revoke; student cannot update",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0004",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "put_admin_users_user_id_roles"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "CHECK enumerates roles but does not authorize assignment; define last-admin safeguard and scoped campus role, not a global access override."
+  },
+  {
+    "table": "consents",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "identity",
+    "proposed_owning_domain": "identity",
+    "purpose": "Append-only purpose/policy grant and revocation events",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "purpose",
+      "policy_version",
+      "granted",
+      "recorded_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "user_id",
+          "purpose",
+          "event_seq DESC (proposed column)"
+        ],
+        "reason": "Deterministic latest-consent lookup after causal ordering approval"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; append-only events for allowed purpose/policy, no history edits",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Append-only until approved legal/policy retention ends; source CASCADE conflicts with possible consent-history retention. Erasure SLA and permissible minimal retained proof require DEC-003.",
+    "migration_plan_id": "0004",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-11",
+      "FR-12",
+      "FR-28",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_consents",
+      "post_account_export",
+      "delete_account"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "recorded_at ties lack causal ordering; propose event sequence/version plus purpose-policy allowlist, prevent append replay and consent races."
+  },
+  {
+    "table": "institutions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "campus",
+    "proposed_owning_domain": "campus",
+    "purpose": "Institution identities, not blanket student-data authority",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "slug"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "name",
+      "slug"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "public curated metadata; restricted drafts",
+    "student_or_tenant_ownership": "global institution reference; scoped administrator writes, no implicit rights over students",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0005",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-25",
+      "FR-28",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_curriculum_subjects",
+      "post_curriculum_subjects",
+      "get_campus_institution_id_aggregate"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No tenant-admin governance or institution lifecycle is defined; stable slug is not a permission."
+  },
+  {
+    "table": "memberships",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "campus",
+    "proposed_owning_domain": "campus",
+    "purpose": "Student/coordinator affiliation and cohort",
+    "primary_key": [
+      "institution_id",
+      "user_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "institution_id"
+        ],
+        "references_table": "institutions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "membership_role IN ('student','coordinator')"
+    ],
+    "required_not_null_columns": [
+      "institution_id",
+      "user_id",
+      "cohort",
+      "membership_role"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "institution_id + user_id; verify administrator/coordinator scope and membership state; no raw student-data grant",
+    "deletion_behavior": [
+      "institution_id -> institutions: NO ACTION (source default)",
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0005",
+    "migration_dependencies": [
+      "app_users",
+      "institutions"
+    ],
+    "associated_requirements": [
+      "FR-25",
+      "FR-28",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_curriculum_subjects",
+      "post_curriculum_subjects",
+      "get_campus_institution_id_aggregate"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No active/revoked/version state; cohort strings and role transitions need a typed contract; membership is not consent."
+  },
+  {
+    "table": "skills",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Stable skill identities shared by all career paths",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "slug"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "slug",
+      "title",
+      "description"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0003",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-03",
+      "FR-04",
+      "FR-05",
+      "FR-13",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_roles",
+      "get_roles_role_version_id_roadmap",
+      "get_skills_graph",
+      "get_mastery"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Slug normalization/case uniqueness and immutable skill-ID retirement policy need approval; avoid destructive rename/reuse."
+  },
+  {
+    "table": "graph_versions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Versioned prerequisite graph lifecycle",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "version"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('draft','published','retired')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "version",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0003",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-03",
+      "FR-04",
+      "FR-10",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_skills_graph",
+      "post_admin_graphs",
+      "post_admin_graphs_graph_id_publish"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No reviewer/publish provenance or single-active graph rule; choose explicit active graph binding. Reject cycles under graph-level serialization."
+  },
+  {
+    "table": "skill_edges",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Version-scoped prerequisite to target edges",
+    "primary_key": [
+      "graph_id",
+      "prerequisite_id",
+      "skill_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "graph_id"
+        ],
+        "references_table": "graph_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "prerequisite_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "prerequisite_id<>skill_id"
+    ],
+    "required_not_null_columns": [
+      "graph_id",
+      "prerequisite_id",
+      "skill_id"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "prerequisite_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "graph_id -> graph_versions: NO ACTION (source default)",
+      "prerequisite_id -> skills: NO ACTION (source default)",
+      "skill_id -> skills: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0003",
+    "migration_dependencies": [
+      "graph_versions",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-04",
+      "FR-10",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_skills_graph",
+      "post_admin_graphs",
+      "post_admin_graphs_graph_id_publish"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Self-edge CHECK is insufficient for multi-edge cycles; concurrent edge changes need one graph lock. FK columns in composite PK are NOT NULL implicitly."
+  },
+  {
+    "table": "career_roles",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Stable career track definitions",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "slug"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "slug",
+      "title",
+      "description"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0006",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-02",
+      "FR-03",
+      "FR-19",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_roles",
+      "post_career_explorations",
+      "put_career_enrollment",
+      "get_roles_role_version_id_roadmap",
+      "get_career_readiness_role_version_id",
+      "post_career_switch_preview",
+      "post_career_switch_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Role slug normalization and immutable role identity policy require approval."
+  },
+  {
+    "table": "role_versions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Immutable role-to-graph versions",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "role_id"
+        ],
+        "references_table": "career_roles",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "graph_id"
+        ],
+        "references_table": "graph_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "role_id",
+          "version"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('draft','published','retired')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "role_id",
+      "graph_id",
+      "version",
+      "state"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "graph_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "role_id -> career_roles: NO ACTION (source default)",
+      "graph_id -> graph_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0006",
+    "migration_dependencies": [
+      "career_roles",
+      "graph_versions"
+    ],
+    "associated_requirements": [
+      "FR-02",
+      "FR-03",
+      "FR-19",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_roles",
+      "post_career_explorations",
+      "put_career_enrollment",
+      "get_roles_role_version_id_roadmap",
+      "get_career_readiness_role_version_id",
+      "post_career_switch_preview",
+      "post_career_switch_confirm",
+      "post_admin_roles",
+      "post_admin_roles_role_version_id_publish"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Positive version and reviewed publication/active-version governance absent; bind a published graph of the intended version."
+  },
+  {
+    "table": "role_requirements",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Weighted skill targets, semester and effort per role version",
+    "primary_key": [
+      "role_version_id",
+      "skill_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "references_table": "role_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "weight>0",
+      "target>0 AND target<=1",
+      "semester BETWEEN 1 AND 8",
+      "effort_minutes>0"
+    ],
+    "required_not_null_columns": [
+      "role_version_id",
+      "skill_id",
+      "weight",
+      "target",
+      "semester",
+      "effort_minutes"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "role_version_id -> role_versions: NO ACTION (source default)",
+      "skill_id -> skills: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0006",
+    "migration_dependencies": [
+      "role_versions",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-03",
+      "FR-10",
+      "FR-19",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_roles",
+      "get_roles_role_version_id_roadmap",
+      "get_career_readiness_role_version_id",
+      "post_admin_roles",
+      "post_admin_roles_role_version_id_publish"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Cross-row completeness/semester ordering and graph membership require service validation; positive values alone do not ensure a coherent roadmap."
+  },
+  {
+    "table": "enrollments",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "career",
+    "purpose": "Versioned student role choices with one active enrollment",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "references_table": "role_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "role_version_id",
+      "active",
+      "started_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "one_active_enrollment",
+        "columns": [
+          "user_id"
+        ],
+        "unique": true,
+        "predicate": "active",
+        "sql_source": "CREATE UNIQUE INDEX one_active_enrollment ON enrollments(user_id) WHERE active;"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "role_version_id -> role_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0010",
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ],
+    "associated_requirements": [
+      "FR-02",
+      "FR-03",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "put_career_enrollment",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "post_career_switch_preview",
+      "post_career_switch_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Partial active index prevents two active rows but not stale switch activation; confirmation must lock/compare enrollment and preserve skill history."
+  },
+  {
+    "table": "career_explorations",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "career",
+    "purpose": "Private interest answers and explainable fit recommendations",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "answers",
+      "recommendations",
+      "algorithm_version",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0010",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-02",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_career_explorations"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Typed answers/recommendations and algorithm version validation absent; recommendations cannot assert aptitude or auto-enroll."
+  },
+  {
+    "table": "content_items",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Stable licensed content identity across lesson/video/problem/paper/project kinds",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "slug"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "kind IN ('lesson','video','visualizer','quiz','problem','paper','project','interview')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "kind",
+      "slug",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0007",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-17",
+      "FR-18",
+      "FR-21",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_lessons",
+      "get_content_version_id",
+      "get_videos",
+      "get_visualizers",
+      "get_assessments",
+      "get_papers",
+      "get_papers_version_id",
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "post_admin_content_version_id_submit_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Kind-to-payload schema and normalized slug policy pending; paper/project/interview are content kinds, not missing mandatory dedicated tables."
+  },
+  {
+    "table": "content_versions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Reviewed versioned payload and publishing state",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "item_id"
+        ],
+        "references_table": "content_items",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "author_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "item_id",
+          "version"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('draft','review','approved','published','retired')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "item_id",
+      "version",
+      "title",
+      "body",
+      "license",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "one_published_content",
+        "columns": [
+          "item_id"
+        ],
+        "unique": true,
+        "predicate": "state='published'",
+        "sql_source": "CREATE UNIQUE INDEX one_published_content ON content_versions(item_id) WHERE state='published';"
+      },
+      {
+        "name": "content_lookup",
+        "columns": [
+          "item_id",
+          "state"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX content_lookup ON content_versions(item_id,state);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "author_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "published catalog projection; author/reviewer references confer no access to student records",
+    "deletion_behavior": [
+      "item_id -> content_items: NO ACTION (source default)",
+      "author_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0007",
+    "migration_dependencies": [
+      "app_users",
+      "content_items"
+    ],
+    "associated_requirements": [
+      "FR-05",
+      "FR-06",
+      "FR-07",
+      "FR-08",
+      "FR-09",
+      "FR-17",
+      "FR-18",
+      "FR-21",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_lessons",
+      "get_content_version_id",
+      "get_videos",
+      "get_visualizers",
+      "get_assessments",
+      "get_papers",
+      "get_papers_version_id",
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "post_admin_content_version_id_submit_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Positive version, typed per-kind body, kind/state governance and immutable publication need enforcement; role/graph review provenance gaps remain."
+  },
+  {
+    "table": "content_skills",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Content-version skill tags and weights",
+    "primary_key": [
+      "content_version_id",
+      "skill_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "content_version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "weight>0"
+    ],
+    "required_not_null_columns": [
+      "content_version_id",
+      "skill_id",
+      "weight"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "content_version_id -> content_versions: NO ACTION (source default)",
+      "skill_id -> skills: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0007",
+    "migration_dependencies": [
+      "content_versions",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-04",
+      "FR-05",
+      "FR-09",
+      "FR-17",
+      "FR-18",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_lessons",
+      "get_content_version_id",
+      "get_assessments",
+      "get_papers",
+      "get_papers_version_id",
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Validate intended single primary assessment skill or explicit rubric weights; positive tag weight is not source-grade provenance."
+  },
+  {
+    "table": "content_reviews",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Independent reviewer approve/reject records",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "reviewer_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "decision IN ('approve','reject')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "version_id",
+      "decision",
+      "notes",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "reviewer_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "reviewer_id is provenance, not student ownership; author != reviewer; approval bound to exact version",
+    "deletion_behavior": [
+      "version_id -> content_versions: NO ACTION (source default)",
+      "reviewer_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0008",
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-05",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "post_admin_content_version_id_submit_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Independent reviewer check is cross-row; source does not bind immutable reviewed payload hash or prevent subsequent draft edits invalidating approval."
+  },
+  {
+    "table": "assets",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "catalog",
+    "proposed_owning_domain": "catalog",
+    "purpose": "Licensed object metadata, checksums and media types",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "object_key"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "version_id",
+      "kind",
+      "object_key",
+      "mime_type",
+      "sha256",
+      "license"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "reviewed public reference projection; restricted drafts/review metadata",
+    "student_or_tenant_ownership": "version_id -> content_versions; public projection only after reviewed publication; object keys private",
+    "deletion_behavior": [
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0008",
+    "migration_dependencies": [
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-05",
+      "FR-06",
+      "FR-17",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_content_version_id",
+      "post_uploads",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "post_admin_content_version_id_submit_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Validate MIME/size/checksum format, quarantine/verified upload state, license and source ownership; no verified-size/status columns in source."
+  },
+  {
+    "table": "question_keys",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "private",
+    "proposed_owning_domain": "learning",
+    "purpose": "Private version-bound scoring specification",
+    "primary_key": [
+      "version_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..1 child"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "version_id",
+      "scoring_spec"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted scoring secrets and hidden tests",
+    "student_or_tenant_ownership": "version_id -> content_versions; scorer/authorized reviewer only, never student/catalog API projection",
+    "deletion_behavior": [
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0008",
+    "migration_dependencies": [
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-09",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_attempts",
+      "get_attempts_attempt_id",
+      "put_admin_questions_version_id_key",
+      "post_attempts_attempt_id_hint"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Typed immutable scorer schema and private DB grants required; source only revokes PUBLIC, current provisioner would grant app DML."
+  },
+  {
+    "table": "judge_cases",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "private",
+    "proposed_owning_domain": "coding",
+    "purpose": "Version-bound visible and hidden judge fixtures",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "version_id",
+          "ordinal"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "version_id",
+      "ordinal",
+      "is_public",
+      "input",
+      "expected_output"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted scoring secrets and hidden tests",
+    "student_or_tenant_ownership": "version_id -> content_versions; scorer/broker only; public samples via separate allowed projection",
+    "deletion_behavior": [
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0008",
+    "migration_dependencies": [
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-08",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_runs",
+      "get_runs_run_id",
+      "delete_runs_run_id",
+      "put_admin_problems_version_id_cases"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Nonnegative ordinal, hidden-case response projection and immutable test-version hash needed; public flag does not authorize reading expected hidden output."
+  },
+  {
+    "table": "lesson_progress",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "learning",
+    "purpose": "Owned lesson activity, separate from assessed mastery",
+    "primary_key": [
+      "user_id",
+      "version_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "status IN ('started','completed')"
+    ],
+    "required_not_null_columns": [
+      "user_id",
+      "version_id",
+      "status",
+      "updated_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0010",
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-05",
+      "FR-09",
+      "FR-13",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_lesson_progress"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No activity-based mastery; validate published lesson kind and latest status/version concurrency, not arbitrary content."
+  },
+  {
+    "table": "attempts",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "learning",
+    "purpose": "Owned answers, grading state, assistance and score",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "mode IN ('practice','diagnostic','independent','revision')",
+      "hints_used>=0",
+      "state IN ('queued','graded','failed')",
+      "score BETWEEN 0 AND 1"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "version_id",
+      "mode",
+      "answer",
+      "hints_used",
+      "independent",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "attempts_user_time",
+        "columns": [
+          "user_id",
+          "created_at"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX attempts_user_time ON attempts(user_id,created_at DESC);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0011",
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-09",
+      "FR-13",
+      "FR-14",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_assessments",
+      "post_attempts",
+      "get_attempts_attempt_id",
+      "post_attempts_attempt_id_hint"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Submit-only states do not model start/hint lifecycle; client mode/independent cannot confer eligibility. Add approved grading/version/terminal invariants."
+  },
+  {
+    "table": "code_runs",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "coding",
+    "purpose": "Owned code source reference, attempt linkage and sanitized terminal verdict",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "attempt_id"
+        ],
+        "references_table": "attempts",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> 0..1 parent; parent -> 0..1 child"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "attempt_id"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "mode IN ('custom','sample','submit')",
+      "state IN ('queued','running','succeeded','failed','cancelled')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "version_id",
+      "mode",
+      "language",
+      "source_key",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "version_id -> content_versions: NO ACTION (source default)",
+      "attempt_id -> attempts: CASCADE"
+    ],
+    "retention_requirements": "Source proposal: code blobs 30 days unless saved; row/evidence provenance retention separately approved. Delete blob before dropping its reference; account erasure must not leave source objects.",
+    "migration_plan_id": "0011",
+    "migration_dependencies": [
+      "app_users",
+      "attempts",
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-08",
+      "FR-09",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_runs",
+      "get_runs_run_id",
+      "delete_runs_run_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Composite user/attempt/version binding, source-size/language limits, broker job/result identity and cancel race rules missing; state string is not a sandbox."
+  },
+  {
+    "table": "evidence_events",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "learning",
+    "proposed_owning_domain": "intelligence",
+    "purpose": "Canonical accepted independent evidence and source deduplication",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "attempt_id"
+        ],
+        "references_table": "attempts",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "item_id"
+        ],
+        "references_table": "content_items",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "user_id",
+          "skill_id",
+          "source_type",
+          "source_id"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "source_type IN ('assessment','judge','project_review')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "skill_id",
+      "source_type",
+      "source_id",
+      "correct",
+      "independent",
+      "occurred_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "one_independent_item",
+        "columns": [
+          "user_id",
+          "skill_id",
+          "item_id"
+        ],
+        "unique": true,
+        "predicate": "independent AND item_id IS NOT NULL",
+        "sql_source": "CREATE UNIQUE INDEX one_independent_item ON evidence_events(user_id,skill_id,item_id) WHERE independent AND item_id IS NOT NULL;"
+      },
+      {
+        "name": "evidence_replay",
+        "columns": [
+          "user_id",
+          "skill_id",
+          "occurred_at",
+          "event_seq"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX evidence_replay ON evidence_events(user_id,skill_id,occurred_at,event_seq);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "attempt_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "item_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "skill_id -> skills: NO ACTION (source default)",
+      "attempt_id -> attempts: CASCADE",
+      "item_id -> content_items: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0012",
+    "migration_dependencies": [
+      "app_users",
+      "attempts",
+      "content_items",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-09",
+      "FR-13",
+      "FR-18",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_attempts",
+      "get_attempts_attempt_id",
+      "post_runs",
+      "get_runs_run_id",
+      "delete_runs_run_id",
+      "get_mastery",
+      "post_admin_project_artifacts_artifact_id_review",
+      "post_attempts_attempt_id_hint"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Nullable item_id bypasses independent-item partial index; polymorphic source_id has no FK; exact content/scorer/review provenance missing. Define correction/revocation, not mutable score rewrites."
+  },
+  {
+    "table": "model_versions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "intelligence",
+    "proposed_owning_domain": "intelligence",
+    "purpose": "Immutable algorithm/prompt/model configuration versions without secrets",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "family",
+          "version"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "family",
+      "version",
+      "config",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted operational/model or licensed corpus data; published projection only",
+    "student_or_tenant_ownership": "global immutable version definition; restricted config writes, no provider secrets in config",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0012",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-11",
+      "FR-13",
+      "FR-15",
+      "FR-19",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mastery",
+      "get_reports",
+      "get_career_readiness_role_version_id",
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id",
+      "post_mentor_voice_session"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Version registry lacks evaluated/active/rollback lifecycle and secret-free typed config; model entries are not trained models."
+  },
+  {
+    "table": "skill_estimates",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "intelligence",
+    "proposed_owning_domain": "intelligence",
+    "purpose": "Rebuildable per-student/skill/model mastery projections",
+    "primary_key": [
+      "user_id",
+      "skill_id",
+      "model_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "references_table": "model_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "probability BETWEEN 0 AND 1",
+      "evidence_count>=0",
+      "distinct_items>=0"
+    ],
+    "required_not_null_columns": [
+      "user_id",
+      "skill_id",
+      "model_id",
+      "evidence_count",
+      "distinct_items",
+      "last_event_seq",
+      "updated_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "skill_id -> skills: NO ACTION (source default)",
+      "model_id -> model_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0012",
+    "migration_dependencies": [
+      "app_users",
+      "model_versions",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-13",
+      "FR-19",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mastery",
+      "get_career_readiness_role_version_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Prevent student/LLM writes; null for unknown; enforce distinct_items <= evidence_count, nonnegative replay cursor and stale-event/model replay policy."
+  },
+  {
+    "table": "revision_states",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "intelligence",
+    "proposed_owning_domain": "intelligence",
+    "purpose": "Versioned review interval/due projection from accepted evidence",
+    "primary_key": [
+      "user_id",
+      "skill_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "last_event_id"
+        ],
+        "references_table": "evidence_events",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "interval_days>=1"
+    ],
+    "required_not_null_columns": [
+      "user_id",
+      "skill_id",
+      "due_at",
+      "interval_days",
+      "algorithm_version"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "revision_due",
+        "columns": [
+          "user_id",
+          "due_at"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX revision_due ON revision_states(user_id,due_at);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "last_event_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "skill_id -> skills: NO ACTION (source default)",
+      "last_event_id -> evidence_events: SET NULL"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0013",
+    "migration_dependencies": [
+      "app_users",
+      "evidence_events",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-14",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_reviews",
+      "patch_reviews_skill_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "last_event_id must match user and skill; due interval/version is derived, rescheduling must not generate mastery evidence."
+  },
+  {
+    "table": "availability",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "planning",
+    "proposed_owning_domain": "planning",
+    "purpose": "Student weekly local-time study windows",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "weekday BETWEEN 0 AND 6",
+      "start_local<end_local"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "weekday",
+      "start_local",
+      "end_local"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0014",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-16",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_availability",
+      "put_availability",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Timezone is stored elsewhere; no uniqueness/nonoverlap or compare revision; crossing-midnight input policy must be frozen."
+  },
+  {
+    "table": "commitments",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "planning",
+    "proposed_owning_domain": "planning",
+    "purpose": "Owned fixed class/exam/rest/deadline blocks",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "kind IN ('class','exam','rest','personal','deadline')",
+      "starts_at<ends_at"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "kind",
+      "title",
+      "starts_at",
+      "ends_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0014",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-16",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_commitments",
+      "post_commitments",
+      "delete_commitments_commitment_id",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Validate owner/type/timezone and repeated-event semantics; reversed endpoints CHECK alone does not ensure calendar capacity."
+  },
+  {
+    "table": "plan_versions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "planning",
+    "proposed_owning_domain": "planning",
+    "purpose": "Immutable candidate/active/superseded plan snapshots",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "enrollment_id"
+        ],
+        "references_table": "enrollments",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "graph_id"
+        ],
+        "references_table": "graph_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "references_table": "model_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "user_id",
+          "version"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('draft','active','superseded')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "enrollment_id",
+      "graph_id",
+      "version",
+      "state",
+      "reason",
+      "input_hash",
+      "unscheduled_skill_ids",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "one_active_plan",
+        "columns": [
+          "user_id"
+        ],
+        "unique": true,
+        "predicate": "state='active'",
+        "sql_source": "CREATE UNIQUE INDEX one_active_plan ON plan_versions(user_id) WHERE state='active';"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "enrollment_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "graph_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "enrollment_id -> enrollments: CASCADE",
+      "graph_id -> graph_versions: NO ACTION (source default)",
+      "model_id -> model_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0014",
+    "migration_dependencies": [
+      "app_users",
+      "enrollments",
+      "graph_versions",
+      "model_versions"
+    ],
+    "associated_requirements": [
+      "FR-03",
+      "FR-10",
+      "FR-16",
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "post_career_switch_preview",
+      "post_career_switch_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "enrollment_id can belong to another user; unscheduled_skill_ids array lacks FKs; positive version and trusted input-hash/version set pending."
+  },
+  {
+    "table": "plan_tasks",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "planning",
+    "proposed_owning_domain": "planning",
+    "purpose": "Version-bound scheduled actions with mutable operational status",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "plan_id"
+        ],
+        "references_table": "plan_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "state IN ('pending','done','skipped')",
+      "starts_at<ends_at"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "plan_id",
+      "kind",
+      "starts_at",
+      "ends_at",
+      "state",
+      "reason"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "plans_tasks_time",
+        "columns": [
+          "plan_id",
+          "starts_at"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX plans_tasks_time ON plan_tasks(plan_id,starts_at);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "global reviewed reference; owner service/reviewer capability writes; published projection only",
+    "deletion_behavior": [
+      "plan_id -> plan_versions: CASCADE",
+      "skill_id -> skills: NO ACTION (source default)",
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0014",
+    "migration_dependencies": [
+      "content_versions",
+      "plan_versions",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-10",
+      "FR-16",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "patch_tasks_task_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No overlap/capacity/prerequisite enforcement; kind/state/content compatibility and historical-task mutability need specification."
+  },
+  {
+    "table": "weekly_reports",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "intelligence",
+    "proposed_owning_domain": "intelligence",
+    "purpose": "Private week/model/revision score breakdown and coverage",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "references_table": "model_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "user_id",
+          "week_start",
+          "revision"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "score BETWEEN 0 AND 100"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "week_start",
+      "revision",
+      "breakdown",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "model_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "model_id -> model_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0013",
+    "migration_dependencies": [
+      "app_users",
+      "model_versions"
+    ],
+    "associated_requirements": [
+      "FR-15",
+      "FR-19",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_reports"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Positive revision/local Monday week and model/coverage comparability absent; source scoring field is guidance, never ranking."
+  },
+  {
+    "table": "curriculum_subjects",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "campus",
+    "proposed_owning_domain": "campus",
+    "purpose": "Either student-owned or institution-owned subject mapping versions",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "institution_id"
+        ],
+        "references_table": "institutions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "term BETWEEN 1 AND 8",
+      "(institution_id IS NULL)<>(user_id IS NULL)"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "title",
+      "version"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "institution_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "XOR user_id / institution_id; student self mapping or explicit institution management permission",
+    "deletion_behavior": [
+      "institution_id -> institutions: NO ACTION (source default)",
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0015",
+    "migration_dependencies": [
+      "app_users",
+      "institutions"
+    ],
+    "associated_requirements": [
+      "FR-04",
+      "FR-25",
+      "FR-28",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_curriculum_subjects",
+      "post_curriculum_subjects",
+      "get_campus_institution_id_aggregate"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "XOR ownership exists, but stable subject identity/version uniqueness and institution membership/import lifecycle incomplete."
+  },
+  {
+    "table": "subject_skills",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "campus",
+    "proposed_owning_domain": "campus",
+    "purpose": "Subject version to stable skill association",
+    "primary_key": [
+      "subject_id",
+      "skill_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "subject_id"
+        ],
+        "references_table": "curriculum_subjects",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "references_table": "skills",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "subject_id",
+      "skill_id"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "skill_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "subject_id -> curriculum_subjects; inherit exactly one student/institution scope",
+    "deletion_behavior": [
+      "subject_id -> curriculum_subjects: CASCADE",
+      "skill_id -> skills: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0015",
+    "migration_dependencies": [
+      "curriculum_subjects",
+      "skills"
+    ],
+    "associated_requirements": [
+      "FR-04",
+      "FR-25",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_curriculum_subjects",
+      "post_curriculum_subjects"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Enforce source owner scope through parent mapping and correct skill retirement/version compatibility."
+  },
+  {
+    "table": "conversations",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "mentor",
+    "proposed_owning_domain": "mentor",
+    "purpose": "Private student mentor thread identity and mode",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "mode",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Source proposal: history until user deletes; erase thread/messages and authorized provider artifacts, then honor backup expiry. Numeric completion SLA and vendor retention unapproved.",
+    "migration_plan_id": "0022",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-11",
+      "FR-12",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Define allowed mode/consent and deletion/export completion semantics before voice/private history."
+  },
+  {
+    "table": "messages",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "mentor",
+    "proposed_owning_domain": "mentor",
+    "purpose": "Private conversation text, citations and generation provenance",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "conversation_id"
+        ],
+        "references_table": "conversations",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "model_id"
+        ],
+        "references_table": "model_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "speaker IN ('user','assistant')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "conversation_id",
+      "speaker",
+      "body",
+      "citations",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "mentor_client_message",
+        "columns": [
+          "conversation_id",
+          "client_message_id"
+        ],
+        "unique": true,
+        "predicate": "client_message_id IS NOT NULL",
+        "sql_source": "CREATE UNIQUE INDEX mentor_client_message ON messages(conversation_id,client_message_id) WHERE client_message_id IS NOT NULL;"
+      },
+      {
+        "name": "messages_thread",
+        "columns": [
+          "conversation_id",
+          "created_at"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX messages_thread ON messages(conversation_id,created_at);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "model_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "conversation_id -> conversations.user_id; model/speaker/citations are server controlled",
+    "deletion_behavior": [
+      "conversation_id -> conversations: CASCADE",
+      "model_id -> model_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Source proposal: history until user deletes; erase thread/messages and authorized provider artifacts, then honor backup expiry. Numeric completion SLA and vendor retention unapproved.",
+    "migration_plan_id": "0022",
+    "migration_dependencies": [
+      "conversations",
+      "model_versions"
+    ],
+    "associated_requirements": [
+      "FR-11",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "client_message_id/speaker uniqueness semantics, assistant-only validated citations, bounded body and immutable final persistence need freeze."
+  },
+  {
+    "table": "switch_previews",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "career",
+    "purpose": "Expiring owner-bound target-role/input-hash previews",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "references_table": "role_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "role_version_id",
+      "input_hash",
+      "result",
+      "expires_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "role_version_id -> role_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0016",
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ],
+    "associated_requirements": [
+      "FR-26",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_career_switch_preview",
+      "post_career_switch_confirm"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Verify target role, owner, expiry, single consumption and current input hash under lock; stale preview must not mutate plans/enrollment."
+  },
+  {
+    "table": "document_chunks",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "mentor",
+    "proposed_owning_domain": "retrieval",
+    "purpose": "Licensed content-version chunks and embedding-model outputs",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "version_id",
+          "ordinal",
+          "embedding_model"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "version_id",
+      "ordinal",
+      "section_label",
+      "body",
+      "embedding_model"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted operational/model or licensed corpus data; published projection only",
+    "student_or_tenant_ownership": "version_id -> published content_versions; global licensed corpus only; no student-private upload owner exists",
+    "deletion_behavior": [
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0023",
+    "migration_dependencies": [
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-11",
+      "FR-17",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id",
+      "post_mentor_voice_session",
+      "get_papers",
+      "get_papers_version_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "Source vector(768); model/dimension/adapter/activation approval required; no ANN index assumed",
+    "findings_and_proposed_corrections": "768 dimensions unapproved; no license/checksum/activation fields beyond parent body; no private owner column. Do not mix private uploaded documents into shared corpus."
+  },
+  {
+    "table": "project_enrollments",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "projects",
+    "purpose": "Owned selected project template and workspace state",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "references_table": "content_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "version_id",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "version_id -> content_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0017",
+    "migration_dependencies": [
+      "app_users",
+      "content_versions"
+    ],
+    "associated_requirements": [
+      "FR-18",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "State enum, duplicate active template policy and milestone progress/reload persistence missing; typed content project kind required."
+  },
+  {
+    "table": "project_artifacts",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "projects",
+    "purpose": "Submitted milestone artifacts with one frozen reviewer outcome per submission",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "enrollment_id"
+        ],
+        "references_table": "project_enrollments",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "reviewer_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "enrollment_id",
+      "milestone_key",
+      "submitted_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "enrollment_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "reviewer_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "enrollment_id -> project_enrollments.user_id; reviewer cannot review own artifact; freeze review result",
+    "deletion_behavior": [
+      "enrollment_id -> project_enrollments: CASCADE",
+      "reviewer_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Quarantine temporary uploads (source proposal 24h); saved artifacts require approved retention. DB cascade does not remove object-store/vendor data; completion SLA unresolved.",
+    "migration_plan_id": "0017",
+    "migration_dependencies": [
+      "app_users",
+      "project_enrollments"
+    ],
+    "associated_requirements": [
+      "FR-18",
+      "FR-20",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts",
+      "post_uploads",
+      "post_admin_project_artifacts_artifact_id_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Freeze each review once; new submission gets new row. Propose reviewed_at/rubric provenance and at least one valid object/external reference; feedback retrieval contract missing."
+  },
+  {
+    "table": "integrations",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "integrations",
+    "purpose": "Opted-in provider connection and encrypted-token secret reference",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "user_id",
+          "provider"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "provider",
+      "encrypted_token_ref",
+      "scopes"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted secret/capability references; no plaintext tokens",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved.",
+    "migration_plan_id": "0019",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-20",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_integrations_github_connect",
+      "get_integrations_github_repos",
+      "put_integrations_github_repos",
+      "delete_integrations_github",
+      "github_oauth_callback"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Provider/state/scopes contract and secret-store lifecycle pending; encrypted_token_ref must be a reference, never encrypted token contents exposed to client."
+  },
+  {
+    "table": "repository_links",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "integrations",
+    "purpose": "User-selected provider repository metadata, not authorship proof",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "integration_id"
+        ],
+        "references_table": "integrations",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "integration_id",
+          "provider_repo_id"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "integration_id",
+      "provider_repo_id",
+      "metadata"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "integration_id -> integrations.user_id; require opted-in repository and unrevoked connection",
+    "deletion_behavior": [
+      "integration_id -> integrations: CASCADE"
+    ],
+    "retention_requirements": "Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved.",
+    "migration_plan_id": "0019",
+    "migration_dependencies": [
+      "integrations"
+    ],
+    "associated_requirements": [
+      "FR-20",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_integrations_github_repos",
+      "put_integrations_github_repos"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Provider repo ID belongs to authorized connection; never infer authorship; private ingestion opt-in and freshness metadata bounded."
+  },
+  {
+    "table": "interview_sessions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "career",
+    "purpose": "Private technical/HR rubric feedback and transcript reference",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "references_table": "role_versions",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "kind IN ('technical','hr')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "kind",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "role_version_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "role_version_id -> role_versions: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0020",
+    "migration_dependencies": [
+      "app_users",
+      "role_versions"
+    ],
+    "associated_requirements": [
+      "FR-21",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_interviews",
+      "post_interviews_interview_id_answers",
+      "delete_interviews_interview_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Open state/feedback and transcript retention need typed rubric lifecycle and reload contract; no direct mastery credit."
+  },
+  {
+    "table": "opportunities",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "career",
+    "purpose": "Curated permitted opportunity metadata and freshness",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [
+      {
+        "columns": [
+          "source_url"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('draft','published','expired')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "title",
+      "kind",
+      "source_url",
+      "eligibility",
+      "checked_at",
+      "state"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "state",
+          "closes_at",
+          "id"
+        ],
+        "reason": "Proposed freshness/filter pagination; query/NULL order contract pending"
+      }
+    ],
+    "data_classification": "public curated metadata; restricted drafts",
+    "student_or_tenant_ownership": "global published projection; curation worker/admin writes; bookmarks remain private",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Retain published referenced versions while historical evidence depends on them; retire rather than overwrite. Redact person references and honor source licensing/withdrawal. Retention/deletion SLA not approved.",
+    "migration_plan_id": "0020",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-22",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_opportunities",
+      "put_opportunities_opportunity_id_saved",
+      "delete_opportunities_opportunity_id_saved"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Eligibility JSON, freshness/deadline/expiry invariants and permitted-source workflow incomplete; no student writes to curated source."
+  },
+  {
+    "table": "saved_opportunities",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "career",
+    "purpose": "Owned opportunity bookmarks",
+    "primary_key": [
+      "user_id",
+      "opportunity_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "opportunity_id"
+        ],
+        "references_table": "opportunities",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "NO ACTION (source default)",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "user_id",
+      "opportunity_id"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "opportunity_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "opportunity_id -> opportunities: NO ACTION (source default)"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0020",
+    "migration_dependencies": [
+      "app_users",
+      "opportunities"
+    ],
+    "associated_requirements": [
+      "FR-22",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_opportunities",
+      "put_opportunities_opportunity_id_saved",
+      "delete_opportunities_opportunity_id_saved"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Owned bookmark only; source missing explicit timestamp for cursor ordering if UI offers pagination."
+  },
+  {
+    "table": "portfolio_artifacts",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "projects",
+    "purpose": "Owned provenance-labelled evidence/project presentation",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "evidence_id"
+        ],
+        "references_table": "evidence_events",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "project_artifact_id"
+        ],
+        "references_table": "project_artifacts",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "visibility IN ('private','shared')",
+      "provenance IN ('self_reported','reviewed','assessed')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "title",
+      "description",
+      "visibility",
+      "provenance"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "evidence_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "project_artifact_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE",
+      "evidence_id -> evidence_events: SET NULL",
+      "project_artifact_id -> project_artifacts: SET NULL"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0018",
+    "migration_dependencies": [
+      "app_users",
+      "evidence_events",
+      "project_artifacts"
+    ],
+    "associated_requirements": [
+      "FR-27",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_portfolio",
+      "post_portfolio",
+      "post_portfolio_artifact_id_share",
+      "delete_portfolio_shares_share_id",
+      "read_shared_artifact"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "evidence_id/project_artifact_id can cross users; provenance labels can be falsely asserted absent server validation. Null source after erasure must not retain verified badge."
+  },
+  {
+    "table": "share_links",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "projects",
+    "purpose": "Hashed revocable expiring portfolio capabilities",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "artifact_id"
+        ],
+        "references_table": "portfolio_artifacts",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "token_hash"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "artifact_id",
+      "token_hash",
+      "expires_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "artifact_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "expires_at"
+        ],
+        "reason": "Proposed bounded expiry cleanup; require workload evidence"
+      }
+    ],
+    "data_classification": "restricted secret/capability references; no plaintext tokens",
+    "student_or_tenant_ownership": "artifact_id -> portfolio_artifacts.user_id; public access only via valid hashed-token capability and allowed projection",
+    "deletion_behavior": [
+      "artifact_id -> portfolio_artifacts: CASCADE"
+    ],
+    "retention_requirements": "Enforce expiry/revocation immediately; cleanup cadence and minimal security evidence retention unapproved; revoke before artifact erasure.",
+    "migration_plan_id": "0018",
+    "migration_dependencies": [
+      "portfolio_artifacts"
+    ],
+    "associated_requirements": [
+      "FR-27",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_portfolio",
+      "post_portfolio",
+      "post_portfolio_artifact_id_share",
+      "delete_portfolio_shares_share_id",
+      "read_shared_artifact"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Hash/expiry format and minimum capability entropy, scoped fields and no-index response required; plaintext tokens must not persist."
+  },
+  {
+    "table": "resume_drafts",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "career",
+    "proposed_owning_domain": "career",
+    "purpose": "Owned editable factual resume documents",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "body",
+      "updated_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0018",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-23",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_resumes",
+      "patch_resumes_resume_id",
+      "post_resumes_resume_id_export"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Typed fact/provenance schema, concurrency and list/read/export job contracts absent; no invented achievements."
+  },
+  {
+    "table": "peer_profiles",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "community",
+    "proposed_owning_domain": "community",
+    "purpose": "Private opt-in matching preferences and approved sharing projection",
+    "primary_key": [
+      "user_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..1 child"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "user_id",
+      "opted_in",
+      "interests",
+      "availability"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0021",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-24",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "put_peers_profile",
+      "get_peers_matches",
+      "post_peers_requests",
+      "patch_peers_requests_request_id",
+      "put_peers_user_id_block",
+      "post_peers_user_id_report"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No persisted skill-sharing permission/projection is specified; interests/availability alone do not define skill matching. Approve derived explicit sharing or a separate extension, not silent private mastery access."
+  },
+  {
+    "table": "peer_requests",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "community",
+    "proposed_owning_domain": "community",
+    "purpose": "Sender/recipient request state and actor-dependent transitions",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "sender_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "recipient_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "sender_id",
+          "recipient_id"
+        ],
+        "source": "table UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "state IN ('pending','accepted','declined','cancelled')",
+      "sender_id<>recipient_id"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "sender_id",
+      "recipient_id",
+      "state"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "recipient_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "sender_id/recipient_id; actor-specific accept/decline/cancel; matching exclusion checks both block directions",
+    "deletion_behavior": [
+      "sender_id -> app_users: CASCADE",
+      "recipient_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0021",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-24",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_peers_requests",
+      "patch_peers_requests_request_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Directed unique pair does not prevent reciprocal pending duplicates or blocked-user requests; define canonical pair and re-request/state policy."
+  },
+  {
+    "table": "peer_blocks",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "community",
+    "proposed_owning_domain": "community",
+    "purpose": "Directed block relation enforced bidirectionally in matching",
+    "primary_key": [
+      "blocker_id",
+      "blocked_id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "blocker_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "blocked_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "blocker_id<>blocked_id"
+    ],
+    "required_not_null_columns": [
+      "blocker_id",
+      "blocked_id"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "blocked_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "blocker_id writes own block; blocked_id cannot delete it; no public exposure",
+    "deletion_behavior": [
+      "blocker_id -> app_users: CASCADE",
+      "blocked_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0021",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-24",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "put_peers_profile",
+      "get_peers_matches",
+      "post_peers_requests",
+      "patch_peers_requests_request_id",
+      "put_peers_user_id_block",
+      "post_peers_user_id_report"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Matching exclusion applies in both directions; blocking must invalidate pending/accepted visibility according to approved safety policy."
+  },
+  {
+    "table": "peer_reports",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "community",
+    "proposed_owning_domain": "community",
+    "purpose": "Restricted moderation reports with redacted retention",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "reporter_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      },
+      {
+        "columns": [
+          "reported_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "reason",
+      "state",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "reporter_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      },
+      {
+        "columns": [
+          "reported_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "reporter_id may submit; reported_id is subject, not reader; only scoped moderation access",
+    "deletion_behavior": [
+      "reporter_id -> app_users: SET NULL",
+      "reported_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0021",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-24",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "put_peers_profile",
+      "get_peers_matches",
+      "post_peers_requests",
+      "patch_peers_requests_request_id",
+      "put_peers_user_id_block",
+      "post_peers_user_id_report",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "put_admin_questions_version_id_key",
+      "put_admin_problems_version_id_cases",
+      "post_admin_graphs",
+      "post_admin_graphs_graph_id_publish",
+      "post_admin_content_version_id_submit_review",
+      "post_admin_roles",
+      "post_admin_roles_role_version_id_publish",
+      "put_admin_users_user_id_roles",
+      "post_admin_project_artifacts_artifact_id_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No self-report check or moderated state enum; restrict reporter text, retention and disclosure; reported user cannot read reports by default."
+  },
+  {
+    "table": "notifications",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Owned scheduled reminders, delivery/read status and quiet-hour checks",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "kind",
+      "payload",
+      "due_at",
+      "state"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted student/person-linked data",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.",
+    "migration_plan_id": "0024",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_notifications",
+      "put_notifications_settings",
+      "patch_notifications_notification_id_read"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Preferences/quiet hours/delivery attempts lack explicit storage contract; propose typed profile.preferences fields or separately approved extension."
+  },
+  {
+    "table": "subscriptions",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Server-controlled entitlement/provider linkage",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "provider_ref"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "user_id",
+      "provider_ref",
+      "state",
+      "plan_code"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "migration_plan_id": "0025",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_billing_subscription",
+      "post_billing_checkout",
+      "post_billing_cancel"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "No user/current-entitlement uniqueness or state transition invariants; provider_ref is not a verified checkout result."
+  },
+  {
+    "table": "jobs",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Owned or privileged background work with leases and sanitized results",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [
+      "state IN ('queued','running','succeeded','failed','cancelled')"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "kind",
+      "payload",
+      "state",
+      "attempts",
+      "run_after",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "jobs_claim",
+        "columns": [
+          "state",
+          "run_after",
+          "lease_until"
+        ],
+        "unique": false,
+        "predicate": null,
+        "sql_source": "CREATE INDEX jobs_claim ON jobs(state,run_after,lease_until);"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "nullable user_id: own-job read or explicit internal capability; NULL never means all students may read",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Minimize typed IDs/payloads; approve terminal-state retention/retry horizon. Finish/reassign erasure/revocation work before user CASCADE removes durable cleanup state; expired delivery state purged under approved SLA.",
+    "migration_plan_id": "0009",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-08",
+      "FR-10",
+      "FR-11",
+      "FR-16",
+      "FR-18",
+      "FR-23",
+      "FR-29",
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_account_export",
+      "post_runs",
+      "get_runs_run_id",
+      "delete_runs_run_id",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "post_resumes",
+      "patch_resumes_resume_id",
+      "post_resumes_resume_id_export",
+      "get_jobs_job_id"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Nonnegative attempts, lease ownership/fencing, terminal/cancel compare-and-swap and owned result projection missing; payload cannot carry arbitrary executable instructions."
+  },
+  {
+    "table": "outbox",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Transactional reference-only at-least-once event delivery",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "event_type",
+      "aggregate_id",
+      "payload",
+      "created_at"
+    ],
+    "source_explicit_indexes": [
+      {
+        "name": "outbox_pending",
+        "columns": [
+          "created_at"
+        ],
+        "unique": false,
+        "predicate": "delivered_at IS NULL",
+        "sql_source": "CREATE INDEX outbox_pending ON outbox(created_at) WHERE delivered_at IS NULL;"
+      }
+    ],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "nullable user_id is subject reference; internal dispatcher only; typed aggregate provenance",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "Minimize typed IDs/payloads; approve terminal-state retention/retry horizon. Finish/reassign erasure/revocation work before user CASCADE removes durable cleanup state; expired delivery state purged under approved SLA.",
+    "migration_plan_id": "0009",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-09",
+      "FR-10",
+      "FR-13",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_attempts",
+      "get_attempts_attempt_id",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "post_admin_content_version_id_submit_review",
+      "post_attempts_attempt_id_hint"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "aggregate_id is polymorphic and delivery lacks consumer-level dedupe/dead-letter state; define typed versioned events and atomic source write."
+  },
+  {
+    "table": "idempotency_keys",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Actor/method/route/request-hash mutation replay protection",
+    "primary_key": [
+      "user_id",
+      "route",
+      "key"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": false,
+        "on_delete": "CASCADE",
+        "cardinality": "child -> exactly 1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "user_id",
+      "route",
+      "key",
+      "request_hash",
+      "expires_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "expires_at"
+        ],
+        "reason": "Proposed bounded expiry cleanup; require workload evidence"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "self: user_id; generated fields remain server-only",
+    "deletion_behavior": [
+      "user_id -> app_users: CASCADE"
+    ],
+    "retention_requirements": "24h retention is a source proposal, not approved; never persist auth tokens/SSE deltas in response_body. Erase/sanitize person-linked responses on account deletion.",
+    "migration_plan_id": "0009",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-08",
+      "FR-09",
+      "FR-10",
+      "FR-11",
+      "FR-16",
+      "FR-18",
+      "FR-29",
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_account_export",
+      "delete_account",
+      "post_attempts",
+      "get_attempts_attempt_id",
+      "post_runs",
+      "get_runs_run_id",
+      "delete_runs_run_id",
+      "get_plans_current",
+      "post_plans",
+      "get_plans_plan_id",
+      "post_plans_plan_id_confirm",
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id",
+      "post_mentor_voice_session",
+      "get_projects_recommended",
+      "post_projects",
+      "get_projects",
+      "post_projects_project_id_artifacts",
+      "post_attempts_attempt_id_hint"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "route must canonically include HTTP method + normalized route and actor; define 24h proposal, in-flight serialization/hash mismatch and response redaction."
+  },
+  {
+    "table": "audit_events",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Privileged append-only minimal security/content/admin activity trail",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "actor_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "id",
+      "action",
+      "target_type",
+      "metadata",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "actor_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "actor_id is provenance, not owner access; privileged support/security scope only",
+    "deletion_behavior": [
+      "actor_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "migration_plan_id": "0009",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-01",
+      "FR-24",
+      "FR-29",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "post_account_export",
+      "delete_account",
+      "post_admin_content",
+      "get_admin_content",
+      "patch_admin_content_version_id",
+      "post_admin_content_version_id_review",
+      "post_admin_content_version_id_publish",
+      "post_admin_content_version_id_rollback",
+      "put_admin_questions_version_id_key",
+      "put_admin_problems_version_id_cases",
+      "post_admin_graphs",
+      "post_admin_graphs_graph_id_publish",
+      "post_admin_content_version_id_submit_review",
+      "post_admin_roles",
+      "post_admin_roles_role_version_id_publish",
+      "put_admin_users_user_id_roles",
+      "post_admin_project_artifacts_artifact_id_review"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "target_id polymorphic and JSON may leak PII; approve append-only writer, trusted request metadata and redaction/erasure exception policy."
+  },
+  {
+    "table": "provider_events",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Signature-verified provider webhook deduplication",
+    "primary_key": [
+      "provider",
+      "event_id"
+    ],
+    "foreign_keys": [],
+    "unique_constraints": [],
+    "check_constraints": [],
+    "required_not_null_columns": [
+      "provider",
+      "event_id",
+      "received_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "privileged webhook receipt; no student API access",
+    "deletion_behavior": [
+      "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
+    ],
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "migration_plan_id": "0025",
+    "migration_dependencies": [],
+    "associated_requirements": [
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "billing_webhook"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Signature/issuer verification precedes dedupe; no provider event payload retention or entitlement transition is defined."
+  },
+  {
+    "table": "usage_events",
+    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "source_domain": "ops",
+    "proposed_owning_domain": "operations",
+    "purpose": "Provider usage/cost accounting and proposed reservation reconciliation",
+    "primary_key": [
+      "id"
+    ],
+    "foreign_keys": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "references_table": "app_users",
+        "references_columns": [
+          "id"
+        ],
+        "nullable": true,
+        "on_delete": "SET NULL",
+        "cardinality": "child -> 0..1 parent; parent -> 0..N children"
+      }
+    ],
+    "unique_constraints": [
+      {
+        "columns": [
+          "request_key"
+        ],
+        "source": "inline UNIQUE"
+      }
+    ],
+    "check_constraints": [
+      "estimated_cost_inr>=0"
+    ],
+    "required_not_null_columns": [
+      "id",
+      "provider",
+      "request_key",
+      "input_tokens",
+      "output_tokens",
+      "estimated_cost_inr",
+      "created_at"
+    ],
+    "source_explicit_indexes": [],
+    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "proposed_required_indexes": [
+      {
+        "columns": [
+          "user_id"
+        ],
+        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
+      }
+    ],
+    "data_classification": "restricted operational/security/accounting data; minimize personal payloads",
+    "student_or_tenant_ownership": "user_id is nullable accounting subject, not write authority; authorized quota service only",
+    "deletion_behavior": [
+      "user_id -> app_users: SET NULL"
+    ],
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "migration_plan_id": "0009",
+    "migration_dependencies": [
+      "app_users"
+    ],
+    "associated_requirements": [
+      "FR-11",
+      "FR-12",
+      "FR-21",
+      "FR-30",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "associated_api_operation_ids": [
+      "get_mentor_conversations",
+      "post_mentor_conversations",
+      "get_mentor_conversations_conversation_id_messages",
+      "post_mentor_conversations_conversation_id_stream",
+      "delete_mentor_conversations_conversation_id",
+      "post_mentor_voice_session",
+      "post_interviews",
+      "post_interviews_interview_id_answers",
+      "delete_interviews_interview_id",
+      "get_billing_subscription",
+      "post_billing_checkout",
+      "post_billing_cancel"
+    ],
+    "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
+    "vector_requirement": "No vector column in source",
+    "findings_and_proposed_corrections": "Token counters lack nonnegative CHECKs; cost reservation/reconciliation states, timeout refunds and global/user budget locking absent. No AI call until budget gate designed."
+  }
+]
