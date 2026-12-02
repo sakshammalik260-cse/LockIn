@@ -399,7 +399,7 @@
   },
   {
     "table": "skills",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED persistence under 005.2B approval; public product workflow not implemented",
     "source_domain": "catalog",
     "proposed_owning_domain": "catalog",
     "purpose": "Stable skill identities shared by all career paths",
@@ -452,11 +452,12 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Slug normalization/case uniqueness and immutable skill-ID retirement policy need approval; avoid destructive rename/reuse."
+    "findings_and_proposed_corrections": "Slug normalization/case uniqueness and immutable skill-ID retirement policy need approval; avoid destructive rename/reuse.",
+    "implementation_evidence": "Task 005.2B: migration 0003, catalog/models.py, test_graph_integration.py; persistence and internal primitives only"
   },
   {
     "table": "graph_versions",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED persistence under 005.2B approval; public product workflow not implemented",
     "source_domain": "catalog",
     "proposed_owning_domain": "catalog",
     "purpose": "Versioned prerequisite graph lifecycle",
@@ -508,11 +509,12 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "No reviewer/publish provenance or single-active graph rule; choose explicit active graph binding. Reject cycles under graph-level serialization."
+    "findings_and_proposed_corrections": "No reviewer/publish provenance or single-active graph rule; choose explicit active graph binding. Reject cycles under graph-level serialization.",
+    "implementation_evidence": "Task 005.2B: migration 0003, catalog/models.py, test_graph_integration.py; persistence and internal primitives only"
   },
   {
     "table": "skill_edges",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED persistence under 005.2B approval; public product workflow not implemented",
     "source_domain": "catalog",
     "proposed_owning_domain": "catalog",
     "purpose": "Version-scoped prerequisite to target edges",
@@ -612,7 +614,8 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Self-edge CHECK is insufficient for multi-edge cycles; concurrent edge changes need one graph lock. FK columns in composite PK are NOT NULL implicitly."
+    "findings_and_proposed_corrections": "Self-edge CHECK is insufficient for multi-edge cycles; concurrent edge changes need one graph lock. FK columns in composite PK are NOT NULL implicitly.",
+    "implementation_evidence": "Task 005.2B: migration 0003, catalog/models.py, test_graph_integration.py; persistence and internal primitives only"
   },
   {
     "table": "career_roles",

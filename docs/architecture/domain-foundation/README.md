@@ -17,3 +17,9 @@ Task 005.1, 1 December 2026. **Every design below is proposed and requires devel
 | Inspection findings, actual validation and limitations | [Task 005.1 report](../../engineering/task-005.1-report.md) |
 
 Precedence: original contracts/SQL and Task 004 source registries remain immutable evidence; this package refines **proposed** ownership and corrections, not approved schema. Existing [decision register](../../decisions/decision-register.md) stays pending. Implementation starts only after the relevant recommendations and corrections receive explicit signoff. No private-data slice may proceed on the basis of this import alone.
+
+## Task 005.2B approved subset
+
+The three-table catalog foundation, shared metadata registration, internal bounded
+graph service and permission fence are implemented under explicit developer approval.
+All other proposals remain pending. See [implementation report](../../engineering/task-005.2-report.md).

@@ -29,3 +29,9 @@ Published content/graph/role/model definitions are immutable; corrections create
 Adding an owner composite FK often needs a matching referenced UNIQUE key even when the referenced row also has a globally unique ID; review names/index redundancy, both logical identity and owner columns, and NULL behavior. Actor-scoped queries still execute when the DB rejects a mismatched pair. Keep migration-history permissions excluded from general domain grants. A future provisioner rerun must preserve the approved grant matrix.
 
 References: [SQLAlchemy typed declarative tables](https://docs.sqlalchemy.org/en/21/orm/declarative_tables.html), [version counters and bulk-operation limitation](https://docs.sqlalchemy.org/en/21/orm/versioning.html), [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html). These inform proposals; they do not authorize a model or migration.
+
+## Task 005.2B approved subset
+
+The three-table catalog foundation, shared metadata registration, internal bounded
+graph service and permission fence are implemented under explicit developer approval.
+All other proposals remain pending. See [implementation report](../../engineering/task-005.2-report.md).

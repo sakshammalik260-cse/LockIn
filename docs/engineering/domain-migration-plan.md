@@ -316,3 +316,9 @@ The permission fence additionally needs a provisioner change: existing provision
 ## Approval and contract gaps
 
 No plan authorizes a 62nd entity or silently resolves the source corrections. Typed review provenance, durable erasure/delivery state, skill sharing, notification preferences and quota reservations may require additional columns or explicitly approved entities. Resolve these before the affected slice. Imported OpenAPI remains unchanged; list/read/state/queued-response/owner DTO gaps must be corrected through a separately reviewed contract patch before endpoint implementation.
+
+## Task 005.2B implementation status
+
+Developer authorized only 0002 permission_fence and 0003 skill_graph. These revisions and
+three models/internal graph primitives are now implemented; all subsequent slices remain
+proposals. See [implementation report](task-005.2-report.md). No developer database was migrated.
