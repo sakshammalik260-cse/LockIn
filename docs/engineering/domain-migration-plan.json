@@ -63,13 +63,13 @@
     "physical_parent_revisions": [
       "0004"
     ],
-    "approval_and_activation_gate": "Consent purpose, policy versioning, causal ordering, idempotency, withdrawal and retention require explicit approval; no implementation in Task 005.3B.",
-    "status": "PROPOSED ONLY; consent and retention decisions require separate approval",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
-    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "approval_and_activation_gate": "Task 005.3C.2 explicitly approves checkpoint C1-C4 and persistence C10 only; synthetic catalogue injection; no production policy/actor/RLS activation",
+    "status": "IMPLEMENTED synthetic private persistence under Task 005.3C.2; production processing and authenticated authorization deferred",
+    "constraints": "0005: source CASCADE replaced by NO ACTION; adds database-assigned bigint revision, UUID request_id and nullable bigint expected_revision. Eight controlled purposes; bounded ASCII policy_version COLLATE C; recorded_at uses clock_timestamp and is overwritten by insert guard. Unique (user_id,purpose,revision) and (user_id,request_id). Append-only/lifecycle/locking guards; no runtime grants or RLS policies. No retention approval.",
+    "security": "RLS enabled, zero policies, no FORCE; zero lockin_app/PUBLIC table, column or guard-function privileges. SECURITY INVOKER guards; no new roles. Catalog SELECT/fence preserved.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All 17 existing required integration identities plus 24 consent cases; unit and engineering regressions; see task-005.3C.2-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {

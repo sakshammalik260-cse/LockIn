@@ -85,6 +85,14 @@ Owner: **identity** (source label: identity); Append-only purpose/policy grant a
 - Requirements: FR-01, FR-11, FR-12, FR-28, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_consents`, `post_account_export`, `delete_account`.
 - Review finding: recorded_at ties lack causal ordering; propose event sequence/version plus purpose-policy allowlist, prevent append replay and consent races.
 
+Task 005.3C.2 implemented subset (original source details above are retained):
+
+- Status: synthetic private persistence only; zero runtime grants and no-policy RLS, no FORCE.
+- Approved deviations: NO ACTION owner FK, positive bigint revision, UUID request_id and nullable expected_revision; server clock timestamp; bounded ASCII/C-collated policy versions and eight purpose codes.
+- Unique indexes: (user_id,purpose,revision) and (user_id,request_id); no separate FK/descending index is necessary for this slice.
+- Parent-row lock and database guards enforce active lifecycle, grant precondition, generated revision/time and append-only DML. Policy contents/replay receipts are service guarantees; arbitrary owner DDL remains trusted.
+- See [consent deviations](../../docs/engineering/consent-source-deviations.md) and [report](../../docs/engineering/task-005.3C.2-report.md). Retention and erasure remain unapproved.
+
 ## institutions
 
 Owner: **campus** (source label: campus); Institution identities, not blanket student-data authority. Plan 0006.

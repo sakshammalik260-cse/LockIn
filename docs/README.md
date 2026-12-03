@@ -35,3 +35,8 @@ The [source deviations](engineering/identity-source-deviations.md) and separate
 [approved extension inventory](../database/schemas/approved-extensions.json) distinguish
 auth_identities from the unchanged original 61-table inventory. No live authentication
 or student-facing functionality follows from this storage foundation.
+
+Task 005.3C.2 implements the explicitly approved [synthetic consent persistence subset](engineering/task-005.3C.2-report.md).
+The [historical checkpoint](engineering/task-005.3C.1-checkpoint.md) is retained;
+[consent deviations](engineering/consent-source-deviations.md) record source differences.
+Operational authorization, policy activation, providers and legal retention remain deferred.

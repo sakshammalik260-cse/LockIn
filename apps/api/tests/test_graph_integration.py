@@ -111,6 +111,7 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "auth_identities",
                 "profiles",
                 "user_roles",
+                "consents",
             }
             indexes = set(
                 connection.scalars(
