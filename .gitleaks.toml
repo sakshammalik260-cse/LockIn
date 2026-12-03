@@ -14,7 +14,7 @@ regexTarget = "match"
 regexes = ['^valkey:9\.0\.8-alpine3\.24`$']
 
 # Source design text describes editor actions, not an API credential. Preserve
-# the hash-verified archive text; allow only this exact phrase in its two indexes.
+# the hash-verified archive text; allow only this exact phrase in reviewed source paths.
 [[allowlists]]
 description = "Public CodeEditor action labels from the original design specification"
 condition = "AND"
@@ -22,6 +22,7 @@ targetRules = ["generic-api-key"]
 paths = [
   '^docs/design/reference/lockin_design_v1/DESIGN_SYSTEM\.md$',
   '^docs/design/component-registry\.md$',
+  '^docs/specifications/original/LockIn_Design_System_v1\.0\.zip\.contents/lockin_design_v1/DESIGN_SYSTEM\.md$',
 ]
 regexTarget = "match"
 regexes = ['^accessible editor, run/submit/cancel;$']
