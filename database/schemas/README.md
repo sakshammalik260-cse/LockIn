@@ -112,5 +112,15 @@ source definitions remain unchanged historical entries. auth_identities is an ap
 addition tracked separately in [approved extensions](approved-extensions.json), outside
 the original 61-table inventory. There is no competing app_users.auth_subject column.
 All four private tables have zero runtime grants and default-deny RLS with no policies.
-Consents and institutions are not implemented. See [source deviations](../../docs/engineering/identity-source-deviations.md)
+At Task 005.3B, consents and institutions were not implemented; the consent update below supersedes that table status. See [source deviations](../../docs/engineering/identity-source-deviations.md)
 and [implementation report](../../docs/engineering/task-005.3B-report.md).
+
+## Task 005.3C.2 implemented consent subset
+
+consents is implemented in 0005, bringing mapped domain tables to eight (plus Alembic
+metadata in PostgreSQL). The 61 source entries retain their original definitions;
+implementation evidence/deviations separately record NO ACTION, revisions, request
+keys, constraints and guards. All five private identity/consent tables retain zero
+runtime grants and no-policy RLS. No institution or operational authorization exists.
+See [consent deviations](../../docs/engineering/consent-source-deviations.md) and
+[report](../../docs/engineering/task-005.3C.2-report.md).

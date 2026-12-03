@@ -50,3 +50,19 @@ Only app_users, auth_identities (approved addition), profiles and user_roles are
 identity slice included consents; that table is explicitly deferred. Provider, sessions,
 authenticated actor policies, institutional relationships, audit/privacy requests and
 retention remain separate approval gates. See [report](task-005.3B-report.md).
+
+## Task 005.3C.2 authorized and implemented subset
+
+0005 implements only synthetic consent persistence under explicit checkpoint C1-C4
+and persistence-C10 approval: nine columns, eight engineering purpose codes, ordered
+append-only grant/withdrawal events, exact request replay, NO ACTION source deviation
+and disabled-by-default synthetic policy catalogue. Private runtime access stays denied;
+all 17 prior integration cases remain required with additional consent cases.
+See [report](task-005.3C.2-report.md) and [deviations](consent-source-deviations.md).
+
+Recommend separately authorized Task 005.3C.3 for provider-independent synthetic actor
+validation and transaction/pool context tests only, without production policy/grant
+activation. Live resolver/session authority, parent-lock command privileges and pool
+cleanup must be reviewed before any operational consent write. No new role, definer
+interface, authentication provider, institutional membership or privacy worker is
+implicitly authorized. Later illustrative migration numbers are not reservations.

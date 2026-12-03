@@ -188,7 +188,7 @@
   },
   {
     "table": "consents",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED synthetic private persistence under Task 005.3C.2; production processing and authenticated authorization deferred",
     "source_domain": "identity",
     "proposed_owning_domain": "identity",
     "purpose": "Append-only purpose/policy grant and revocation events",
@@ -220,21 +220,22 @@
       "recorded_at"
     ],
     "source_explicit_indexes": [],
-    "implicit_indexes": "Primary key and non-partial UNIQUE constraints imply supporting unique indexes; no runtime index exists yet",
+    "implicit_indexes": "Source PK is preserved; implemented 0005 has PK plus two named unique indexes; no extra FK/descending index",
     "proposed_required_indexes": [
-      {
-        "columns": [
-          "user_id"
-        ],
-        "reason": "Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL"
-      },
       {
         "columns": [
           "user_id",
           "purpose",
-          "event_seq DESC (proposed column)"
+          "revision"
         ],
-        "reason": "Deterministic latest-consent lookup after causal ordering approval"
+        "reason": "Implemented unique revision index supports backward latest scan and owner FK lookup"
+      },
+      {
+        "columns": [
+          "user_id",
+          "request_id"
+        ],
+        "reason": "Implemented unique owner-scoped replay key"
       }
     ],
     "data_classification": "restricted student/person-linked data",
@@ -264,7 +265,9 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "recorded_at ties lack causal ordering; propose event sequence/version plus purpose-policy allowlist, prevent append replay and consent races."
+    "findings_and_proposed_corrections": "IMPLEMENTED 0005 ordering/idempotency and NO ACTION deviation; policy contents validated only by synthetic service catalogue. Original source constraints below remain historical. Runtime denial, legal retention, notices and authentication remain separate boundaries.",
+    "implementation_evidence": "Task 005.3C.2: revision 0005; consent/models.py, policy.py, service.py; test_consent.py and test_consent_integration.py; docs/engineering/task-005.3C.2-report.md",
+    "approved_implementation_deviations": "0005: source CASCADE replaced by NO ACTION; adds database-assigned bigint revision, UUID request_id and nullable bigint expected_revision. Eight controlled purposes; bounded ASCII policy_version COLLATE C; recorded_at uses clock_timestamp and is overwritten by insert guard. Unique (user_id,purpose,revision) and (user_id,request_id). Append-only/lifecycle/locking guards; no runtime grants or RLS policies. No retention approval."
   },
   {
     "table": "institutions",

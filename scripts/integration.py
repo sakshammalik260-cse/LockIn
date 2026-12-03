@@ -201,7 +201,7 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=17)
+        verify_junit(report, minimum=41)
         required = {
             "test_migration_upgrade_downgrade_repeated_upgrade",
             "test_authenticated_runtime_and_vector",
@@ -220,6 +220,30 @@ def run_tests(env: dict[str, str]) -> None:
             "test_identity_provisioner_rerun",
             "test_identity_concurrent_provisioning_and_epoch",
             "test_identity_migration_cycle",
+            "test_consent_schema_constraints",
+            "test_consent_ordering_and_effective_policy",
+            "test_consent_idempotent_historical_receipts",
+            "test_consent_concurrent_identical_requests",
+            "test_consent_concurrent_conflicting_requests",
+            "test_consent_concurrent_grants",
+            "test_consent_conflicting_request_orders[True]",
+            "test_consent_conflicting_request_orders[False]",
+            "test_consent_grant_withdrawal_races[True]",
+            "test_consent_grant_withdrawal_races[False]",
+            "test_consent_lifecycle_serialization[True]",
+            "test_consent_lifecycle_serialization[False]",
+            "test_consent_account_states[pending]",
+            "test_consent_account_states[suspended]",
+            "test_consent_account_states[deletion_pending]",
+            "test_consent_account_states[deleted]",
+            "test_consent_account_states[missing]",
+            "test_consent_rollback_savepoints_and_timeouts",
+            "test_consent_database_generation_and_append_only",
+            "test_consent_database_failure_savepoint",
+            "test_consent_revision_overflow",
+            "test_consent_runtime_denial_and_rls",
+            "test_consent_provisioner_rerun",
+            "test_consent_migration_cycle",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
