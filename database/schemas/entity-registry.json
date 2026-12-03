@@ -72,7 +72,9 @@
     "vector": [],
     "migration_dependencies": [
       "app_users"
-    ]
+    ],
+    "implementation_evidence": "Task 005.3C.2: revision 0005; consent/models.py, policy.py, service.py; test_consent.py and test_consent_integration.py; docs/engineering/task-005.3C.2-report.md",
+    "approved_implementation_deviations": "0005: source CASCADE replaced by NO ACTION; adds database-assigned bigint revision, UUID request_id and nullable bigint expected_revision. Eight controlled purposes; bounded ASCII policy_version COLLATE C; recorded_at uses clock_timestamp and is overwritten by insert guard. Unique (user_id,purpose,revision) and (user_id,request_id). Append-only/lifecycle/locking guards; no runtime grants or RLS policies. No retention approval."
   },
   {
     "table": "institutions",

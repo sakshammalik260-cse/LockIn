@@ -100,3 +100,13 @@ Downgrade drops children then app_users then guard functions; no vector, catalog
 permission-fence downgrade is required. Only disposable synthetic databases exercise
 destructive rollback. Developer databases were not migrated. Consents remain deferred;
 auth_identities is an approved extension separate from the 61 source tables.
+
+## Task 005.3C.2 revision 0005
+
+The linear chain is 0001->0002->0003->0004->0005. 0005 adds only consents and two
+SECURITY INVOKER guard functions; 0001-0004 are unchanged. ENABLE RLS without policies
+or FORCE and zero runtime/PUBLIC grants precede commit. No roles, definer interface,
+policy table, provider, startup DDL or developer database mutation is introduced.
+Downgrade removes consent history/functions only; populated ledger loss requires
+separate explicit approval. Fresh/cycle/repeated-head and metadata comparisons are
+executed only in owned disposable tmpfs infrastructure. See [report](task-005.3C.2-report.md).

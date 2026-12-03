@@ -1,13 +1,13 @@
 # Incremental domain migration inventory
 
-Task 005.3B update, 2 December 2026. Original Task 005.1 planning is retained in Git
+Task 005.3C.2 update, 4 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
-  0004 private identity. No developer database migration was performed.
+  0004 private identity, 0005 synthetic consent. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
-- Consent is deferred to illustrative 0005. Later uncreated labels shift by one;
+- Consent persistence is implemented in 0005. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -26,7 +26,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0002 | permission_fence | none | infrastructure | 0001 | implemented |
 | 0003 | skill_graph | skills, graph_versions, skill_edges | infrastructure | 0002 | implemented |
 | 0004 | identity_foundation | app_users, auth_identities, profiles, user_roles | infrastructure | 0003 | implemented |
-| 0005 | consent_foundation | consents | 0004 | 0004 | proposal |
+| 0005 | consent_foundation | consents | 0004 | 0004 | implemented |
 | 0006 | institutions | institutions, memberships | 0004 | 0005 | proposal |
 | 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | proposal |
 | 0008 | content_versions | content_items, content_versions, content_skills | 0003, 0004 | 0007 | proposal |
@@ -86,14 +86,13 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0005: consent_foundation
 
-- Status: PROPOSED ONLY; consent and retention decisions require separate approval
-- Approval/activation: Consent purpose, policy versioning, causal ordering, idempotency, withdrawal and retention require explicit approval; no implementation in Task 005.3B.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED synthetic persistence under Task 005.3C.2, not operational consent processing.
+- Approval: checkpoint C1-C4 and persistence C10 only, explicitly authorized by the developer.
+- Table: only consents, nine approved columns; NO ACTION source deviation; bigint revision/request UUID/precondition; immutable policy catalogue explicitly injected for tests.
+- Security: default-deny fence, zero runtime/PUBLIC table/column/function privileges; RLS enabled, no policies/no FORCE. Invoker guards lock active account and assign revision/time. Owner/admin compromise is outside the guarantee.
+- Required tests: all 17 prior cases plus 24 consent cases, unit/engineering regressions and metadata/cycles in disposable tmpfs infrastructure.
+- Downgrade: 0005->0004 drops consent history and guard functions only; no vector/fence changes. Populated ledger loss requires separate explicit approval.
+- Evidence: [report](task-005.3C.2-report.md), [deviations](consent-source-deviations.md).
 
 ### 0006: institutions
 

@@ -73,8 +73,8 @@ SQL parameters are hidden in engine exception rendering. This does not make arbi
 query logging safe for student data; keep SQL echo and credential logging disabled.
 
 `db/base.py` supplies the declarative base and named PK/FK/unique/index/check
-constraints. Check constraints need explicit descriptive names. No domain models
-exist and no code uses `metadata.create_all()`.
+constraints. Check constraints need explicit descriptive names. Eight domain models
+are registered after Task 005.3C.2; no code uses `metadata.create_all()`.
 
 `get_session` is a FastAPI generator dependency. It yields one request-scoped session,
 rolls back uncommitted work and closes it on success or exception. It never commits
@@ -128,3 +128,19 @@ and regrants SELECT only to catalog tables. No additional grant allowlist is req
 The provider-independent identity service accepts only a clean caller-owned Session;
 callers begin/commit/rollback, commands isolate failures with savepoints. No FastAPI
 handler or startup path imports migration credentials or provisions accounts.
+
+## Task 005.3C.2 consent persistence boundary
+
+Revision 0005 adds only private consents. All five identity/consent tables have zero
+runtime/PUBLIC table or column grants, enabled RLS with zero policies, no FORCE.
+Guard functions have no runtime/PUBLIC EXECUTE; no definer function or new role exists.
+The same fence/provisioner revokes accidental private table/column/function grants
+and preserves SELECT on exactly skills/graph_versions/skill_edges. Migrator remains
+a trusted synthetic persistence caller, never a request-handler identity.
+
+Consent services accept clean explicit caller transactions, reject non-READ-COMMITTED
+isolation, use command savepoints and cap lock/statement timeouts at 1s/3s while
+preserving tighter caller limits and restoring prior settings. Parent account locks
+serialize lifecycle and consent events. Policy catalogues are synthetic-only inputs;
+default authority enables no optional processing. See [deviations](consent-source-deviations.md)
+and [report](task-005.3C.2-report.md). This does not enable a consent API or actor policies.

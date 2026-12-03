@@ -38,3 +38,17 @@ DEC-003/004 are resolved only for these persistence boundaries. No provider, ses
 consent, retention, institutional or production-operation decision is approved. Exact
 [deviations](../engineering/identity-source-deviations.md) and
 [verification report](../engineering/task-005.3B-report.md) delimit implemented behavior.
+
+## Task 005.3C.2 narrow developer approval (4 December 2026)
+
+Explicit developer authorization approves checkpoint C1-C4 and only the persistence
+portion of C10, subject to the Task 005.3C.2 safeguards: one consents table in 0005,
+nine approved columns, exactly eight purpose codes, NO ACTION FK deviation, ordered
+append-only events, exact owner-scoped replay, immutable injected synthetic policies,
+and isolated acceptance/security tests. Default optional authority is disabled.
+DEC-003/004 are resolved only for this synthetic persistence subset. No C5-C9
+implementation, live authentication, runtime grants, operational RLS, legal notice,
+retention period, erasure, institution, provider or production activation is approved.
+The [historical checkpoint](../engineering/task-005.3C.1-checkpoint.md) is unchanged;
+[deviations](../engineering/consent-source-deviations.md) and the
+[report](../engineering/task-005.3C.2-report.md) record the actual narrow implementation.

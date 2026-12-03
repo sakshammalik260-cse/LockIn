@@ -70,7 +70,7 @@ The runner invokes the existing least-privilege provisioner, applies revision 00
 checks Alembic consistency, verifies authenticated PostgreSQL/vector/Valkey and
 application readiness, then runs **all** API tests selected by `-m integration` with
 `LOCKIN_RUN_INTEGRATION=1` and warnings as errors. It validates JUnit output: at least
-five tests must be present, and every test must pass with zero skips/errors/failures.
+41 tests must be present, and every test must pass with zero skips/errors/failures.
 A missing report, empty selection or skipped fixture cannot produce a green gate.
 
 A `finally` block stops/removes only the newly owned containers/network and removes
@@ -268,3 +268,18 @@ migration_cycle (each prefixed test_identity_). At least seventeen cases and eve
 required name must pass, with zero selected skips/errors/failures. Test-only grants
 that isolate RLS from ACL denial are transaction-local and rolled back in the owned
 disposable database; no permissive policies or production identities are created.
+
+## Task 005.3C.2 required integration inventory
+
+The runner now requires all 41 exact JUnit identities: the 17 prior foundation,
+graph and identity cases are retained verbatim, plus 24 consent cases. Both explicit
+race/lifecycle orders and all five denied-account states are required independently.
+See the executable allowlist in `scripts/integration.py` and
+[implementation report](task-005.3C.2-report.md). New cases cover schema constraints,
+policy replacement/latest semantics, exact/conflicting replay, concurrent replay and
+grants, withdrawal races, lifecycle serialization, failed SQL/savepoints/timeouts,
+database-assigned values, append-only/overflow, ACL/RLS, reprovisioning and migration
+cycles/metadata. Engineering tests prove an unrelated passing test cannot substitute
+for a missing identity while meeting the minimum count. Zero skips/errors/failures
+and owned cleanup remain mandatory. These are synthetic persistence security tests,
+not live authenticated authorization evidence.
