@@ -52,3 +52,7 @@ retention period, erasure, institution, provider or production activation is app
 The [historical checkpoint](../engineering/task-005.3C.1-checkpoint.md) is unchanged;
 [deviations](../engineering/consent-source-deviations.md) and the
 [report](../engineering/task-005.3C.2-report.md) record the actual narrow implementation.
+
+## Task 005.3C.3 narrow developer approval
+
+Explicit authorization approves only provider-independent synthetic ActorContext validation, two own-resource read capabilities, persisted lifecycle/epoch/ownership decisions, consent constraints, opt-in transaction/pool hygiene and disposable RLS verification. DEC-003/004 and checkpoint C5?C7/C10 are resolved only for this synthetic scope. C8 processing/worker and C9 operational/legal activation remain deferred. Administrative/processing capability mappings, real resolver/session provenance, parent-lock command permissions, operational pool integration and exact future grants/policies remain unapproved. No migration is reserved; 0005 remains head. See [authorization contract](../architecture/authorization-foundation.md) and [report](../engineering/task-005.3C.3-report.md).

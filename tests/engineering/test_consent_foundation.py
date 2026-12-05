@@ -23,6 +23,7 @@ def required_cases() -> set[str]:
     "missing",
     [
         "test_identity_runtime_denial_and_rls",
+        "test_authorization_context_failures[cleanup]",
         "test_consent_grant_withdrawal_races[False]",
     ],
 )
