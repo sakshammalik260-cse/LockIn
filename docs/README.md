@@ -40,3 +40,5 @@ Task 005.3C.2 implements the explicitly approved [synthetic consent persistence 
 The [historical checkpoint](engineering/task-005.3C.1-checkpoint.md) is retained;
 [consent deviations](engineering/consent-source-deviations.md) record source differences.
 Operational authorization, policy activation, providers and legal retention remain deferred.
+
+Task 005.3C.3 adds the [synthetic authorization foundation](architecture/authorization-foundation.md). Only internal decisions and disposable RLS fixtures are implemented; deployed private grants/policies remain denied. See the [report](engineering/task-005.3C.3-report.md).
