@@ -66,3 +66,7 @@ activation. Live resolver/session authority, parent-lock command privileges and 
 cleanup must be reviewed before any operational consent write. No new role, definer
 interface, authentication provider, institutional membership or privacy worker is
 implicitly authorized. Later illustrative migration numbers are not reservations.
+
+## Task 005.3C.3 implemented synthetic subset
+
+Explicit developer authorization covers the [synthetic authorization foundation](../architecture/authorization-foundation.md): minimal persisted actors, own-profile and own-consent-history decisions, default denial, lifecycle/epoch revalidation, consent composition and transaction/pool/RLS tests. All 41 prior PostgreSQL identities remain required. No runtime activation, new migration, role or dependency is introduced. Recommend a separately authorized resolver/session and narrow locking-command architecture review next, before operational authorization or optional processing. Actual results are in the [report](task-005.3C.3-report.md).

@@ -144,3 +144,7 @@ preserving tighter caller limits and restoring prior settings. Parent account lo
 serialize lifecycle and consent events. Policy catalogues are synthetic-only inputs;
 default authority enables no optional processing. See [deviations](consent-source-deviations.md)
 and [report](task-005.3C.2-report.md). This does not enable a consent API or actor policies.
+
+## Task 005.3C.3 synthetic authorization boundary
+
+The [authorization contract](../architecture/authorization-foundation.md) adds owner-operated synthetic actor validation, narrow read decisions and an opt-in transaction/pool helper. No production engine, request dependency, grants, policies, roles or migrations are changed. The parent locking flow requires privilege unavailable under the conditional runtime matrix; it remains an operational activation blocker. Disposable fixtures verify the exact column matrix and RLS predicates, then restore the existing fence. Custom settings never authenticate a principal.
