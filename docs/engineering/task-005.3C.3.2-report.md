@@ -336,4 +336,3 @@ rerun verdicts without rewriting this report afterward.
 
 Recommend independent developer review once those final report checks pass. No
 remote workflow success, merge, publication or production activation is claimed.
-
