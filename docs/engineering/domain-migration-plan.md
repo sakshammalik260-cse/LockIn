@@ -4,10 +4,12 @@ Task 005.3C.2 update, 4 December 2026. Original Task 005.1 planning is retained 
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
-  0004 private identity, 0005 synthetic consent. No developer database migration was performed.
+  0004 private identity, 0005 synthetic consent, 0006 institution and membership
+  foundation. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
-- Consent persistence is implemented in 0005. Later uncreated labels remain illustrative;
+- Consent persistence is implemented in 0005 and institution/membership persistence is
+  implemented in 0006. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -27,7 +29,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0003 | skill_graph | skills, graph_versions, skill_edges | infrastructure | 0002 | implemented |
 | 0004 | identity_foundation | app_users, auth_identities, profiles, user_roles | infrastructure | 0003 | implemented |
 | 0005 | consent_foundation | consents | 0004 | 0004 | implemented |
-| 0006 | institutions | institutions, memberships | 0004 | 0005 | proposal |
+| 0006 | institutions | institutions, memberships | 0004 | 0005 | implemented |
 | 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | proposal |
 | 0008 | content_versions | content_items, content_versions, content_skills | 0003, 0004 | 0007 | proposal |
 | 0009 | content_governance_scoring | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | proposal |
@@ -96,14 +98,13 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0006: institutions
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-003/004: membership does not grant private access; approve membership lifecycle and tenant boundaries.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED synthetic private persistence under Task 005.3D.2 (`0006_institution_membership`), not operational dashboards, curriculum subjects, or RLS policies.
+- Approval: decisions D1–D6 of [checkpoint](task-005.3D.1-checkpoint.md), explicitly authorized by the developer.
+- Tables: institutions and memberships; surrogate membership UUID PK, partial unique non-terminal pair index, NO ACTION FKs, canonical slug/cohort COLLATE C, active/suspended/retired and pending/active/suspended/revoked lifecycles, positive bigint version, preserved initial activated_at.
+- Security: default-deny fence, zero runtime/PUBLIC table, column or guard-function privileges; RLS enabled, zero policies, no FORCE. SECURITY INVOKER guards enforce canonical lock order (`app_users -> institutions -> memberships`).
+- Required tests: all 90 existing required integration identities plus 10 campus cases, unit and engineering regressions in disposable tmpfs infrastructure.
+- Downgrade: 0006->0005 drops memberships, institutions and guard functions only; no 0001-0005, vector or fence changes. Populated downgrade loses history and requires separate explicit approval.
+- Evidence: [report](task-005.3D.2-report.md), [deviations](institution-source-deviations.md).
 
 ### 0007: role_templates
 

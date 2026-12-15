@@ -110,3 +110,13 @@ policy table, provider, startup DDL or developer database mutation is introduced
 Downgrade removes consent history/functions only; populated ledger loss requires
 separate explicit approval. Fresh/cycle/repeated-head and metadata comparisons are
 executed only in owned disposable tmpfs infrastructure. See [report](task-005.3C.2-report.md).
+
+## Task 005.3D.2 revision 0006
+
+The linear chain is `0001->0002->0003->0004->0005->0006`. `0006_institution_membership`
+adds `lockin.institutions`, `lockin.memberships`, three membership indexes, and two
+`SECURITY INVOKER` guard functions (`guard_institution()` and `guard_membership()`);
+`0001–0005` are unchanged. `ENABLE RLS` without policies or `FORCE` and zero
+runtime/`PUBLIC` grants precede commit. Downgrade `0006->0005` drops `memberships`,
+`institutions`, and their guard functions only; populated downgrade loses history and
+requires separate explicit approval. See [report](task-005.3D.2-report.md).

@@ -42,3 +42,8 @@ The [historical checkpoint](engineering/task-005.3C.1-checkpoint.md) is retained
 Operational authorization, policy activation, providers and legal retention remain deferred.
 
 Task 005.3C.3 adds the [synthetic authorization foundation](architecture/authorization-foundation.md). Only internal decisions and disposable RLS fixtures are implemented; deployed private grants/policies remain denied. See the [report](engineering/task-005.3C.3-report.md).
+
+Task 005.3D.2 implements the explicitly approved [institution and membership persistence foundation](engineering/task-005.3D.2-report.md)
+in revision `0006` under decisions D1–D6 of the [institution checkpoint](engineering/task-005.3D.1-checkpoint.md).
+[Institution deviations](engineering/institution-source-deviations.md) record source deltas;
+curriculum subjects, analytics, dashboards, live auth, and operational RLS remain deferred.

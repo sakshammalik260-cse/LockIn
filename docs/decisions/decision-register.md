@@ -56,3 +56,17 @@ The [historical checkpoint](../engineering/task-005.3C.1-checkpoint.md) is uncha
 ## Task 005.3C.3 narrow developer approval
 
 Explicit authorization approves only provider-independent synthetic ActorContext validation, two own-resource read capabilities, persisted lifecycle/epoch/ownership decisions, consent constraints, opt-in transaction/pool hygiene and disposable RLS verification. DEC-003/004 and checkpoint C5?C7/C10 are resolved only for this synthetic scope. C8 processing/worker and C9 operational/legal activation remain deferred. Administrative/processing capability mappings, real resolver/session provenance, parent-lock command permissions, operational pool integration and exact future grants/policies remain unapproved. No migration is reserved; 0005 remains head. See [authorization contract](../architecture/authorization-foundation.md) and [report](../engineering/task-005.3C.3-report.md).
+
+## Task 005.3D.2 narrow developer approval (9 December 2026)
+
+Explicit developer authorization approves decisions D1–D6 in
+[the institution checkpoint](../engineering/task-005.3D.1-checkpoint.md), subject to the
+Task 005.3D.2 clarifications: `0006_institution_membership` (down revision `0005`) with
+only `lockin.institutions` and `lockin.memberships`, surrogate membership UUID PK with
+partial non-terminal uniqueness, `ON DELETE NO ACTION` FKs, canonical slug/cohort bounds,
+lifecycle/version guards, preserved initial `activated_at`, zero runtime/PUBLIC grants,
+no-policy RLS, and internal `campus` services using `app_users -> institutions -> memberships`
+lock ordering. Curriculum subjects, dashboards, analytics, operational RLS/grants,
+providers, public endpoints, and specialized security remediation remain deferred. See
+[deviations](../engineering/institution-source-deviations.md) and
+[report](../engineering/task-005.3D.2-report.md).
