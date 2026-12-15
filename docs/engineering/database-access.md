@@ -162,3 +162,7 @@ remains restricted to `skills`, `graph_versions`, and `skill_edges`. See
 ## Task 005.4.2 role template boundary
 
 The three role template tables in 0007 enable RLS with zero policies/no FORCE and zero lockin_app/PUBLIC table, column or guard-function privileges. Existing catalog SELECT remains limited to skills, graph_versions and skill_edges. Internal commands use the migration owner's synthetic test connection; they are not production request handlers. Sorted graph locks precede role and sorted version locks, including cross-graph publication replacement. Structural publication supplies no human-review or authentication authority. See [report](task-005.4.2-report.md).
+
+## Task 005.4.3 draft content boundary
+
+The three content tables in 0008 retain zero runtime/PUBLIC table, column and guard-function privileges, RLS with no policies/no FORCE, and no public ready-content interface. Source author FKs record existing synthetic identity provenance; they do not grant author capability. Commands lock author (creation only), graph, item, version, and own savepoints without internal commits. Existing graph SELECT grants remain the only catalog runtime allowlist. See [report](task-005.4.3-report.md).

@@ -138,3 +138,7 @@ bounds, lifecycle/version guards, zero runtime/PUBLIC grants and no-policy RLS.
 ## Task 005.4.2 implemented role templates
 
 Revision 0007 adds exactly career_roles, role_versions and role_requirements; shared metadata registers 13 domain models. C1-C6 approve bounds, mandatory/optional mapping, independent semantic version/revision counters and lifecycle guards. All three tables retain zero runtime/PUBLIC privileges and no-policy RLS. Original 61-table definitions above remain unchanged reference evidence. See [deviations](../../docs/engineering/role-source-deviations.md) and [report](../../docs/engineering/task-005.4.2-report.md).
+
+## Task 005.4.3 implemented draft content
+
+Revision 0008_learning_content adds exactly content_items, content_versions and content_skills; shared metadata now registers 16 domain models. Bodies use strict versioned educational payloads with version-local objectives and pinned graph IDs. All content remains draft-only, with zero runtime/PUBLIC privileges and no-policy RLS. Source definitions above remain immutable evidence; [implementation decisions and source deviations](../../docs/engineering/task-005.4.3-report.md) describe the actual bounded schema.
