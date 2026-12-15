@@ -115,7 +115,7 @@
   },
   {
     "proposed_revision": "0008",
-    "label": "content_versions",
+    "label": "learning_content",
     "linear_down_revision": "0007",
     "tables_in_create_order": [
       "content_items",
@@ -126,13 +126,13 @@
       "0003",
       "0004"
     ],
-    "approval_and_activation_gate": "DEC-004/005: typed per-kind bodies, kind-specific lifecycle and published projection; no student secrets in JSON.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
-    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "approval_and_activation_gate": "Task 005.4.3 authorizes C7 draft persistence; C8 publication/review/rollback and runtime activation remain deferred",
+    "status": "IMPLEMENTED Task 005.4.3; draft-only content; developer database unchanged",
+    "constraints": "Three content tables, canonical immutable identities, optimistic revisions, object-only JSONB, strict versioned per-kind body/objective validation, finite Decimal mappings; see task-005.4.3-report.md",
+    "security": "Zero runtime/PUBLIC table, column and guard-function grants; no-policy RLS/no FORCE; existing fences and graph SELECT retained",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All prior 354 unit/engineering and 108 required PostgreSQL identities plus new content cases; 119 required integration passes with zero skips; see task-005.4.3-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {

@@ -124,3 +124,7 @@ requires separate explicit approval. See [report](task-005.3D.2-report.md).
 ## Task 005.4.2 revision 0007
 
 0007_role_templates follows 0006 and creates only career_roles, role_versions and role_requirements, three explicit indexes and three SECURITY INVOKER guards. Applied 0001-0006 remain unchanged. Lifecycle/revision guards and draft-only child writes preserve history; downgrade removes the three tables and guards in reverse order, never vector or the permission fence. Destructive cycles are confined to owned synthetic tmpfs infrastructure. Head is 0007 with 13 domain models. See [report](task-005.4.2-report.md).
+
+## Task 005.4.3 revision 0008
+
+0008_learning_content follows 0007, adding only three content tables and three SECURITY INVOKER guards. Metadata registers 16 domain models; lockin has 17 tables including Alembic history. State is constrained to draft; future publication requires an explicitly reviewed migration. Downgrade removes content_skills/content_versions/content_items and guards only, never vector or the permission fence. Revisions 0001-0007 remain unchanged. See [report](task-005.4.3-report.md).

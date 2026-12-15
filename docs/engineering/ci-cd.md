@@ -306,3 +306,7 @@ See `scripts/integration.py` and the [report](task-005.3D.2-report.md).
 ## Task 005.4.2 required role test inventory
 
 The isolated gate preserves all 100 prior exact identities and adds eight role-template identities, requiring at least 108 real PostgreSQL passes with zero skips/errors/failures. The executable names cover schema, lifecycle, graph binding, optional skills, concurrency, transactions, permissions/reprovision and migration consistency. Engineering tests prove an unrelated pass cannot replace any required role identity. All prior 293 unit/engineering cases are retained. See [report](task-005.4.2-report.md).
+
+## Task 005.4.3 content identity inventory
+
+The isolated gate retains all 108 previous PostgreSQL identities and adds 11 exact content identities, minimum 119 passes with zero skips/errors/failures. Coverage includes schema, eight kinds, objectives/maps, version lifecycle, atomic updates/references, concurrent allocation/editing, papers, listing, transactions, permissions and migration consistency. Engineering tests reject substituting unrelated passes for any content identity. All prior 354 unit/engineering cases remain. See [report](task-005.4.3-report.md).

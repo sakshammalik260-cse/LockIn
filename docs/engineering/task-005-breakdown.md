@@ -83,3 +83,7 @@ are introduced. See [deviations](institution-source-deviations.md) and [report](
 ## Task 005.4.2 completed implementation scope
 
 C1-C6 of [005.4.1](task-005.4.1-checkpoint.md) authorize the three-table 0007 role template slice and internal synthetic catalog services. [Implementation report](task-005.4.2-report.md) records actual gates and limitations. C7/C8 remain architecture only. Recommended next task: detailed 0008 content/objective contract checkpoint, then separately authorized draft persistence; no personalized generator or provider is bundled here.
+
+## Task 005.4.3 completed draft content scope
+
+0008 implements three catalog content tables, eight typed payload kinds, version-local objectives and atomic internal draft services under the [005.4.1 C7 direction](task-005.4.1-checkpoint.md). [005.4.3 report](task-005.4.3-report.md) records exact contracts, source decisions and actual checks. Recommended next: separately review/authorize 0009 content-governance and private scoring contracts. No publication, student state, personalized engine or provider is included.

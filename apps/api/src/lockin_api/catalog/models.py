@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
@@ -18,6 +19,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from lockin_api.db.base import Base
@@ -182,3 +184,98 @@ class RoleRequirement(Base):
     semester: Mapped[int] = mapped_column(SmallInteger)
     effort_minutes: Mapped[int] = mapped_column()
     is_required: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+
+class ContentItem(Base):
+    """FR-05/06/17: stable content identity; no publication in this slice."""
+
+    __tablename__ = "content_items"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('lesson','video','visualizer','quiz','problem','paper','project','interview')",
+            name="kind_allowed",
+        ),
+        CheckConstraint(
+            "char_length(slug) BETWEEN 1 AND 100 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+            name="slug_canonical",
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    kind: Mapped[str] = mapped_column(Text)
+    slug: Mapped[str] = mapped_column(Text(collation="C"), unique=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ContentVersion(Base):
+    """Semantic releases are distinct from optimistic draft revisions."""
+
+    __tablename__ = "content_versions"
+    __table_args__ = (
+        UniqueConstraint("item_id", "version"),
+        CheckConstraint("version > 0", name="version_positive"),
+        CheckConstraint("revision >= 1", name="revision_positive"),
+        CheckConstraint("state = 'draft'", name="draft_only"),
+        CheckConstraint(
+            "char_length(title) BETWEEN 1 AND 200 AND title ~ '[^[:space:]]'",
+            name="title_bounded",
+        ),
+        CheckConstraint(
+            "char_length(license) BETWEEN 1 AND 200 AND license ~ '[^[:space:]]'",
+            name="license_bounded",
+        ),
+        CheckConstraint(
+            "source_url IS NULL OR (char_length(source_url) BETWEEN 1 AND 2048 AND source_url ~ '^https://[^[:space:]]+$')",
+            name="source_url_bounded",
+        ),
+        CheckConstraint("jsonb_typeof(body) = 'object'", name="body_object"),
+        Index("content_lookup", "item_id", "state"),
+        Index(
+            "one_published_content",
+            "item_id",
+            unique=True,
+            postgresql_where=text("state='published'"),
+        ),
+        Index("ix_content_versions_author_id", "author_id"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    item_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.content_items.id", ondelete="NO ACTION")
+    )
+    version: Mapped[int] = mapped_column()
+    revision: Mapped[int] = mapped_column(BigInteger, server_default=text("1"))
+    title: Mapped[str] = mapped_column(Text)
+    body: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    license: Mapped[str] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(Text, server_default=text("'draft'"))
+    author_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("lockin.app_users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ContentSkill(Base):
+    """Taught skill tags are independent from prerequisite gates and mastery."""
+
+    __tablename__ = "content_skills"
+    __table_args__ = (
+        CheckConstraint(
+            "weight BETWEEN 0.000001 AND 999999.999999", name="weight_bounded"
+        ),
+        Index("ix_content_skills_skill_id", "skill_id"),
+    )
+    content_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.content_versions.id", ondelete="NO ACTION"), primary_key=True
+    )
+    skill_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.skills.id", ondelete="NO ACTION"), primary_key=True
+    )
+    weight: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default=text("1"))

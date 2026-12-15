@@ -52,3 +52,7 @@ Events: `assessment.graded`, `evidence.accepted`, `mastery.updated`, `plan.previ
 ## Task 005.4.2 implemented catalog slice
 
 Catalog now owns CareerRole/RoleVersion/RoleRequirement and internal role services; career remains a future consumer. Catalog does not import career, intelligence or planning. Immutable role/graph snapshots contain catalog data only; optional skills are excluded from mandatory_skill_ids. See [report](../../engineering/task-005.4.2-report.md).
+
+## Task 005.4.3 implemented draft content slice
+
+Catalog owns ContentItem/ContentVersion/ContentSkill plus strict eight-kind payload models and internal draft services. Learning objectives remain typed version-local JSON rather than new entities. Taught skills, prerequisites and later student estimates stay distinct; existing identity references supply provenance only. No catalog dependency on learner, planning, intelligence or provider implementations is introduced. See [report](../../engineering/task-005.4.3-report.md).
