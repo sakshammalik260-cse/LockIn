@@ -1,9 +1,23 @@
 """FR-04: stable skills and immutable version-scoped prerequisite edges."""
 
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Text, func, text
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    SmallInteger,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from lockin_api.db.base import Base
@@ -67,3 +81,104 @@ class SkillEdge(Base):
     skill_id: Mapped[UUID] = mapped_column(
         ForeignKey("lockin.skills.id"), primary_key=True
     )
+
+
+class CareerRole(Base):
+    """FR-03: immutable reusable career identity, never a student choice."""
+
+    __tablename__ = "career_roles"
+    __table_args__ = (
+        CheckConstraint(
+            "char_length(slug) BETWEEN 1 AND 100 AND slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+            name="slug_canonical",
+        ),
+        CheckConstraint(
+            "char_length(title) BETWEEN 1 AND 200 AND title ~ '[^[:space:]]'",
+            name="title_bounded",
+        ),
+        CheckConstraint(
+            "char_length(description) <= 10000", name="description_bounded"
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    slug: Mapped[str] = mapped_column(Text(collation="C"), unique=True)
+    title: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text, server_default=text("''"))
+
+
+class RoleVersion(Base):
+    """FR-03/04: semantic release and separate optimistic command revision."""
+
+    __tablename__ = "role_versions"
+    __table_args__ = (
+        UniqueConstraint("role_id", "version"),
+        CheckConstraint("version > 0", name="version_positive"),
+        CheckConstraint("revision >= 1", name="revision_positive"),
+        CheckConstraint(
+            "state IN ('draft','published','retired')", name="state_allowed"
+        ),
+        CheckConstraint(
+            "(state='draft' AND published_at IS NULL AND retired_at IS NULL) OR (state='published' AND published_at IS NOT NULL AND retired_at IS NULL) OR (state='retired' AND published_at IS NOT NULL AND retired_at IS NOT NULL)",
+            name="lifecycle_timestamps",
+        ),
+        CheckConstraint(
+            "published_at IS NULL OR published_at >= created_at",
+            name="published_after_created",
+        ),
+        CheckConstraint(
+            "retired_at IS NULL OR retired_at >= published_at",
+            name="retired_after_published",
+        ),
+        Index(
+            "uq_role_versions_published",
+            "role_id",
+            unique=True,
+            postgresql_where=text("state='published'"),
+        ),
+        Index("ix_role_versions_graph_id", "graph_id"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    role_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.career_roles.id", ondelete="NO ACTION")
+    )
+    graph_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.graph_versions.id", ondelete="NO ACTION")
+    )
+    version: Mapped[int] = mapped_column()
+    state: Mapped[str] = mapped_column(Text, server_default=text("'draft'"))
+    revision: Mapped[int] = mapped_column(BigInteger, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    retired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RoleRequirement(Base):
+    """FR-03/19: desired targets are catalog data, not observed proficiency."""
+
+    __tablename__ = "role_requirements"
+    __table_args__ = (
+        CheckConstraint(
+            "weight BETWEEN 0.000001 AND 999999.999999", name="weight_bounded"
+        ),
+        CheckConstraint("target BETWEEN 0.000001 AND 1", name="target_bounded"),
+        CheckConstraint("semester BETWEEN 1 AND 8", name="semester_bounded"),
+        CheckConstraint("effort_minutes > 0", name="effort_positive"),
+        Index("ix_role_requirements_skill_id", "skill_id"),
+    )
+    role_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.role_versions.id", ondelete="NO ACTION"), primary_key=True
+    )
+    skill_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.skills.id", ondelete="NO ACTION"), primary_key=True
+    )
+    weight: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    target: Mapped[Decimal] = mapped_column(Numeric(7, 6))
+    semester: Mapped[int] = mapped_column(SmallInteger)
+    effort_minutes: Mapped[int] = mapped_column()
+    is_required: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))

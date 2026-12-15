@@ -302,3 +302,7 @@ timestamp preservation, parent-status gating without cascade, effective affiliat
 evaluation, bounded pagination/filtering, rollback/savepoint isolation, concurrent
 creation/races, runtime denial/provisioner rerun, and `0001->0006` migration cycles.
 See `scripts/integration.py` and the [report](task-005.3D.2-report.md).
+
+## Task 005.4.2 required role test inventory
+
+The isolated gate preserves all 100 prior exact identities and adds eight role-template identities, requiring at least 108 real PostgreSQL passes with zero skips/errors/failures. The executable names cover schema, lifecycle, graph binding, optional skills, concurrency, transactions, permissions/reprovision and migration consistency. Engineering tests prove an unrelated pass cannot replace any required role identity. All prior 293 unit/engineering cases are retained. See [report](task-005.4.2-report.md).

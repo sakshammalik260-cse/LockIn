@@ -47,3 +47,5 @@ Task 005.3D.2 implements the explicitly approved [institution and membership per
 in revision `0006` under decisions D1–D6 of the [institution checkpoint](engineering/task-005.3D.1-checkpoint.md).
 [Institution deviations](engineering/institution-source-deviations.md) record source deltas;
 curriculum subjects, analytics, dashboards, live auth, and operational RLS remain deferred.
+
+Task 005.4.2 implements the approved [career role template foundation](engineering/task-005.4.2-report.md) in 0007, following C1-C6 of the [catalog checkpoint](engineering/task-005.4.1-checkpoint.md). Catalog owns three reusable role tables; no enrollment, content, personalized roadmap, runtime grants or AI provider is activated. [Role source deviations](engineering/role-source-deviations.md) preserve the distinction from original SQL.

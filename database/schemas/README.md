@@ -134,3 +134,7 @@ source entries retain their original definitions; [institution deviations](../..
 and [report](../../docs/engineering/task-005.3D.2-report.md) record surrogate
 membership UUIDs, partial non-terminal uniqueness, NO ACTION FKs, canonical slug/cohort
 bounds, lifecycle/version guards, zero runtime/PUBLIC grants and no-policy RLS.
+
+## Task 005.4.2 implemented role templates
+
+Revision 0007 adds exactly career_roles, role_versions and role_requirements; shared metadata registers 13 domain models. C1-C6 approve bounds, mandatory/optional mapping, independent semantic version/revision counters and lifecycle guards. All three tables retain zero runtime/PUBLIC privileges and no-policy RLS. Original 61-table definitions above remain unchanged reference evidence. See [deviations](../../docs/engineering/role-source-deviations.md) and [report](../../docs/engineering/task-005.4.2-report.md).

@@ -1,15 +1,15 @@
 # Incremental domain migration inventory
 
-Task 005.3C.2 update, 4 December 2026. Original Task 005.1 planning is retained in Git
+Task 005.4.2 update, 15 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation. No developer database migration was performed.
+  foundation, 0007 career role templates. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
-  implemented in 0006. Later uncreated labels remain illustrative;
+  implemented in 0006; role templates are implemented in 0007. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -30,7 +30,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0004 | identity_foundation | app_users, auth_identities, profiles, user_roles | infrastructure | 0003 | implemented |
 | 0005 | consent_foundation | consents | 0004 | 0004 | implemented |
 | 0006 | institutions | institutions, memberships | 0004 | 0005 | implemented |
-| 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | proposal |
+| 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | implemented |
 | 0008 | content_versions | content_items, content_versions, content_skills | 0003, 0004 | 0007 | proposal |
 | 0009 | content_governance_scoring | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | proposal |
 | 0010 | operations_core | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | proposal |
@@ -108,13 +108,13 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0007: role_templates
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-001/004: immutable role/graph versions and reviewed publish governance.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
+- Status: IMPLEMENTED Task 005.4.2; synthetic structural publication only; developer database unchanged
+- Approval/activation: C1-C6 approved; real reviewer provenance, public endpoints and operational activation remain deferred.
+- Constraints: Canonical immutable role identity; pinned graph; draft-only requirements; one published version; semantic versions, bigint revisions, finite Decimal bounds and mandatory prerequisite closure. See [deviations](role-source-deviations.md).
+- Security: Zero runtime/PUBLIC table, column or function privileges; no-policy RLS/no FORCE. Preserve the existing three graph-table SELECT grants and all private fences.
 - Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
 - Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
+- Required tests: Eight named role PostgreSQL identities, all prior 100 required identities, and unit/engineering regressions; minimum 108 real passes with zero skips. See [report](task-005.4.2-report.md).
 - Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
 
 ### 0008: content_versions
@@ -325,3 +325,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
 - Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
 - Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+
+## Task 005.4.2 implemented 0007
+
+Three catalog-owned role tables, approved C1-C6; 13 domain models and head 0007. Prior revisions are unchanged. Synthetic structural publication and internal snapshots only; content 0008/0009, real review/audit, student enrollment and personalization remain deferred. See [report](task-005.4.2-report.md).

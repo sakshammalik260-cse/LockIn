@@ -201,6 +201,8 @@ Owner: **catalog** (source label: catalog); Stable career track definitions. Pla
 - Requirements: FR-02, FR-03, FR-19, FR-26, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_roles`, `post_career_explorations`, `put_career_enrollment`, `get_roles_role_version_id_roadmap`, `get_career_readiness_role_version_id`, `post_career_switch_preview`, `post_career_switch_confirm`.
 - Review finding: Role slug normalization and immutable role identity policy require approval.
 
+Task 005.4.2 implemented subset: catalog-owned career_roles in revision 0007 under approved C1-C6. Source definitions above remain evidence; [approved deviations](../../docs/engineering/role-source-deviations.md) specify bounds, lifecycle and mapping changes. Zero runtime/PUBLIC grants, no-policy RLS; synthetic structural publication only.
+
 ## role_versions
 
 Owner: **catalog** (source label: catalog); Immutable role-to-graph versions. Plan 0007.
@@ -217,6 +219,8 @@ Owner: **catalog** (source label: catalog); Immutable role-to-graph versions. Pl
 - Requirements: FR-02, FR-03, FR-19, FR-26, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_roles`, `post_career_explorations`, `put_career_enrollment`, `get_roles_role_version_id_roadmap`, `get_career_readiness_role_version_id`, `post_career_switch_preview`, `post_career_switch_confirm`, `post_admin_roles`, `post_admin_roles_role_version_id_publish`.
 - Review finding: Positive version and reviewed publication/active-version governance absent; bind a published graph of the intended version.
 
+Task 005.4.2 implemented subset: catalog-owned role_versions in revision 0007 under approved C1-C6. Source definitions above remain evidence; [approved deviations](../../docs/engineering/role-source-deviations.md) specify bounds, lifecycle and mapping changes. Zero runtime/PUBLIC grants, no-policy RLS; synthetic structural publication only.
+
 ## role_requirements
 
 Owner: **catalog** (source label: catalog); Weighted skill targets, semester and effort per role version. Plan 0007.
@@ -232,6 +236,8 @@ Owner: **catalog** (source label: catalog); Weighted skill targets, semester and
 - Migration parents: role_versions, skills.
 - Requirements: FR-03, FR-10, FR-19, FR-26, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_roles`, `get_roles_role_version_id_roadmap`, `get_career_readiness_role_version_id`, `post_admin_roles`, `post_admin_roles_role_version_id_publish`.
 - Review finding: Cross-row completeness/semester ordering and graph membership require service validation; positive values alone do not ensure a coherent roadmap.
+
+Task 005.4.2 implemented subset: catalog-owned role_requirements in revision 0007 under approved C1-C6. Source definitions above remain evidence; [approved deviations](../../docs/engineering/role-source-deviations.md) specify bounds, lifecycle and mapping changes. Zero runtime/PUBLIC grants, no-policy RLS; synthetic structural publication only.
 
 ## enrollments
 
