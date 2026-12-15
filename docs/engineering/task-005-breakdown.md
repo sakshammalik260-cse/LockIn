@@ -70,3 +70,12 @@ implicitly authorized. Later illustrative migration numbers are not reservations
 ## Task 005.3C.3 implemented synthetic subset
 
 Explicit developer authorization covers the [synthetic authorization foundation](../architecture/authorization-foundation.md): minimal persisted actors, own-profile and own-consent-history decisions, default denial, lifecycle/epoch revalidation, consent composition and transaction/pool/RLS tests. All 41 prior PostgreSQL identities remain required. No runtime activation, new migration, role or dependency is introduced. Recommend a separately authorized resolver/session and narrow locking-command architecture review next, before operational authorization or optional processing. Actual results are in the [report](task-005.3C.3-report.md).
+
+## Task 005.3D.2 implemented institution and membership subset
+
+Explicit developer authorization approves D1–D6 in [the institution checkpoint](task-005.3D.1-checkpoint.md)
+and implements `0006_institution_membership` (`lockin.institutions` and `lockin.memberships`)
+plus internal `lockin_api.campus` models and transactional services. All 90 prior PostgreSQL
+integration identities remain required alongside 10 new campus identities (minimum 100).
+No curriculum subjects, dashboards, analytics, operational RLS, runtime grants, or endpoints
+are introduced. See [deviations](institution-source-deviations.md) and [report](task-005.3D.2-report.md).

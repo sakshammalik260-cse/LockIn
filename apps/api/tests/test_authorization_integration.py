@@ -546,11 +546,11 @@ def test_authorization_permission_fence_and_reprovision(
         provision_database(c, migration.password, runtime.password)
     with owner.begin() as c:
         assert (
-            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0005"
+            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0006"
         )
         assert (
             c.scalar(text("SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"))
-            == 9
+            == 11
         )
         assert (
             c.scalar(text("SELECT count(*) FROM pg_policies WHERE schemaname='lockin'"))
