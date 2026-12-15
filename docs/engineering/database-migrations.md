@@ -120,3 +120,7 @@ adds `lockin.institutions`, `lockin.memberships`, three membership indexes, and 
 runtime/`PUBLIC` grants precede commit. Downgrade `0006->0005` drops `memberships`,
 `institutions`, and their guard functions only; populated downgrade loses history and
 requires separate explicit approval. See [report](task-005.3D.2-report.md).
+
+## Task 005.4.2 revision 0007
+
+0007_role_templates follows 0006 and creates only career_roles, role_versions and role_requirements, three explicit indexes and three SECURITY INVOKER guards. Applied 0001-0006 remain unchanged. Lifecycle/revision guards and draft-only child writes preserve history; downgrade removes the three tables and guards in reverse order, never vector or the permission fence. Destructive cycles are confined to owned synthetic tmpfs infrastructure. Head is 0007 with 13 domain models. See [report](task-005.4.2-report.md).

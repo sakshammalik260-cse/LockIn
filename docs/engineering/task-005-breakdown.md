@@ -79,3 +79,7 @@ plus internal `lockin_api.campus` models and transactional services. All 90 prio
 integration identities remain required alongside 10 new campus identities (minimum 100).
 No curriculum subjects, dashboards, analytics, operational RLS, runtime grants, or endpoints
 are introduced. See [deviations](institution-source-deviations.md) and [report](task-005.3D.2-report.md).
+
+## Task 005.4.2 completed implementation scope
+
+C1-C6 of [005.4.1](task-005.4.1-checkpoint.md) authorize the three-table 0007 role template slice and internal synthetic catalog services. [Implementation report](task-005.4.2-report.md) records actual gates and limitations. C7/C8 remain architecture only. Recommended next task: detailed 0008 content/objective contract checkpoint, then separately authorized draft persistence; no personalized generator or provider is bundled here.

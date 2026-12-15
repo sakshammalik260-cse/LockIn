@@ -114,6 +114,9 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "consents",
                 "institutions",
                 "memberships",
+                "career_roles",
+                "role_versions",
+                "role_requirements",
             }
             indexes = set(
                 connection.scalars(
