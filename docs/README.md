@@ -49,3 +49,5 @@ in revision `0006` under decisions D1–D6 of the [institution checkpoint](engin
 curriculum subjects, analytics, dashboards, live auth, and operational RLS remain deferred.
 
 Task 005.4.2 implements the approved [career role template foundation](engineering/task-005.4.2-report.md) in 0007, following C1-C6 of the [catalog checkpoint](engineering/task-005.4.1-checkpoint.md). Catalog owns three reusable role tables; no enrollment, content, personalized roadmap, runtime grants or AI provider is activated. [Role source deviations](engineering/role-source-deviations.md) preserve the distinction from original SQL.
+
+Task 005.4.3 adds the [draft learning content foundation](engineering/task-005.4.3-report.md) in 0008: exactly three catalog tables, eight strict payload contracts and internal atomic draft services. Objectives remain version-local JSON. Review, publication, learners, recommendations, providers and public APIs remain deferred.

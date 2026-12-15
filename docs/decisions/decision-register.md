@@ -74,3 +74,7 @@ providers, public endpoints, and specialized security remediation remain deferre
 ## Task 005.4.2 narrow developer approval (15 December 2026)
 
 The developer approved C1-C6 of the [catalog checkpoint](../engineering/task-005.4.1-checkpoint.md). Only career_roles, role_versions and role_requirements in 0007, catalog-owned internal synthetic services, Decimal precision/bounds, mandatory prerequisite closure, pinned graphs, optimistic revisions, atomic structural publication and isolated tests are implemented. C7/C8 are architectural directions only; content, governance, enrollment, personalization, operational authorization and providers remain deferred. Structural publication is not independent human approval. See [deviations](../engineering/role-source-deviations.md) and [report](../engineering/task-005.4.2-report.md).
+
+## Task 005.4.3 draft catalog authorization (16 December 2026)
+
+Explicit authorization implements C7 direction from the [checkpoint](../engineering/task-005.4.1-checkpoint.md): exactly content_items/content_versions/content_skills, strict eight-kind payloads, graph/objective/map consistency, author provenance, optimistic draft services and isolated tests. All decisions and bounds are recorded in the [report](../engineering/task-005.4.3-report.md). C8 review/approval/publication/rollback, operational activation, private scoring, personalization and providers remain deferred. No material table/ownership/dependency departure was needed.

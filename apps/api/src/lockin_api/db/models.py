@@ -3,6 +3,9 @@
 from lockin_api.campus.models import Institution, Membership
 from lockin_api.catalog.models import (
     CareerRole,
+    ContentItem,
+    ContentSkill,
+    ContentVersion,
     GraphVersion,
     RoleRequirement,
     RoleVersion,
@@ -17,6 +20,9 @@ __all__ = [
     "AuthIdentity",
     "CareerRole",
     "Consent",
+    "ContentItem",
+    "ContentSkill",
+    "ContentVersion",
     "GraphVersion",
     "Institution",
     "Membership",

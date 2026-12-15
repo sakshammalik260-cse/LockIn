@@ -287,6 +287,8 @@ Owner: **catalog** (source label: catalog); Stable licensed content identity acr
 - Requirements: FR-05, FR-06, FR-07, FR-08, FR-09, FR-17, FR-18, FR-21, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_lessons`, `get_content_version_id`, `get_videos`, `get_visualizers`, `get_assessments`, `get_papers`, `get_papers_version_id`, `get_projects_recommended`, `post_projects`, `get_projects`, `post_projects_project_id_artifacts`, `post_admin_content`, `get_admin_content`, `patch_admin_content_version_id`, `post_admin_content_version_id_review`, `post_admin_content_version_id_publish`, `post_admin_content_version_id_rollback`, `post_admin_content_version_id_submit_review`.
 - Review finding: Kind-to-payload schema and normalized slug policy pending; paper/project/interview are content kinds, not missing mandatory dedicated tables.
 
+Task 005.4.3 implemented subset: catalog-owned content_items in 0008; strict payload/objective/map validation, separate semantic versions/revisions and draft-only lifecycle. Original source definitions above are preserved. Zero runtime/PUBLIC grants and no-policy RLS. See [actual schema and deviations](../../docs/engineering/task-005.4.3-report.md).
+
 ## content_versions
 
 Owner: **catalog** (source label: catalog); Reviewed versioned payload and publishing state. Plan 0008.
@@ -303,6 +305,8 @@ Owner: **catalog** (source label: catalog); Reviewed versioned payload and publi
 - Requirements: FR-05, FR-06, FR-07, FR-08, FR-09, FR-17, FR-18, FR-21, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_lessons`, `get_content_version_id`, `get_videos`, `get_visualizers`, `get_assessments`, `get_papers`, `get_papers_version_id`, `get_projects_recommended`, `post_projects`, `get_projects`, `post_projects_project_id_artifacts`, `post_admin_content`, `get_admin_content`, `patch_admin_content_version_id`, `post_admin_content_version_id_review`, `post_admin_content_version_id_publish`, `post_admin_content_version_id_rollback`, `post_admin_content_version_id_submit_review`.
 - Review finding: Positive version, typed per-kind body, kind/state governance and immutable publication need enforcement; role/graph review provenance gaps remain.
 
+Task 005.4.3 implemented subset: catalog-owned content_versions in 0008; strict payload/objective/map validation, separate semantic versions/revisions and draft-only lifecycle. Original source definitions above are preserved. Zero runtime/PUBLIC grants and no-policy RLS. See [actual schema and deviations](../../docs/engineering/task-005.4.3-report.md).
+
 ## content_skills
 
 Owner: **catalog** (source label: catalog); Content-version skill tags and weights. Plan 0008.
@@ -318,6 +322,8 @@ Owner: **catalog** (source label: catalog); Content-version skill tags and weigh
 - Migration parents: content_versions, skills.
 - Requirements: FR-04, FR-05, FR-09, FR-17, FR-18, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_lessons`, `get_content_version_id`, `get_assessments`, `get_papers`, `get_papers_version_id`, `get_projects_recommended`, `post_projects`, `get_projects`, `post_projects_project_id_artifacts`.
 - Review finding: Validate intended single primary assessment skill or explicit rubric weights; positive tag weight is not source-grade provenance.
+
+Task 005.4.3 implemented subset: catalog-owned content_skills in 0008; strict payload/objective/map validation, separate semantic versions/revisions and draft-only lifecycle. Original source definitions above are preserved. Zero runtime/PUBLIC grants and no-policy RLS. See [actual schema and deviations](../../docs/engineering/task-005.4.3-report.md).
 
 ## content_reviews
 
