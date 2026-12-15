@@ -48,3 +48,7 @@ Events: `assessment.graded`, `evidence.accepted`, `mastery.updated`, `plan.previ
 - Evidence remains skill-scoped across career changes. Interview/GitHub/AI output and self-reports carry provenance labels but cannot award mastery by assertion.
 - Frontend public/student/admin/campus shells consume reviewed API contracts. No backend module split mandates a frontend redesign, package addition or microservice.
 - No product module, worker, provider, trained model, auth, vector client or sandbox is implemented by Task 005.1. Private-data implementation is blocked pending relevant decisions.
+
+## Task 005.4.2 implemented catalog slice
+
+Catalog now owns CareerRole/RoleVersion/RoleRequirement and internal role services; career remains a future consumer. Catalog does not import career, intelligence or planning. Immutable role/graph snapshots contain catalog data only; optional skills are excluded from mandatory_skill_ids. See [report](../../engineering/task-005.4.2-report.md).

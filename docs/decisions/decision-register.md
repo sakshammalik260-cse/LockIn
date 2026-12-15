@@ -70,3 +70,7 @@ lock ordering. Curriculum subjects, dashboards, analytics, operational RLS/grant
 providers, public endpoints, and specialized security remediation remain deferred. See
 [deviations](../engineering/institution-source-deviations.md) and
 [report](../engineering/task-005.3D.2-report.md).
+
+## Task 005.4.2 narrow developer approval (15 December 2026)
+
+The developer approved C1-C6 of the [catalog checkpoint](../engineering/task-005.4.1-checkpoint.md). Only career_roles, role_versions and role_requirements in 0007, catalog-owned internal synthetic services, Decimal precision/bounds, mandatory prerequisite closure, pinned graphs, optimistic revisions, atomic structural publication and isolated tests are implemented. C7/C8 are architectural directions only; content, governance, enrollment, personalization, operational authorization and providers remain deferred. Structural publication is not independent human approval. See [deviations](../engineering/role-source-deviations.md) and [report](../engineering/task-005.4.2-report.md).
