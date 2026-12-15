@@ -70,7 +70,7 @@ The runner invokes the existing least-privilege provisioner, applies revision 00
 checks Alembic consistency, verifies authenticated PostgreSQL/vector/Valkey and
 application readiness, then runs **all** API tests selected by `-m integration` with
 `LOCKIN_RUN_INTEGRATION=1` and warnings as errors. It validates JUnit output: at least
-90 tests must be present, and every test must pass with zero skips/errors/failures.
+100 tests must be present, and every test must pass with zero skips/errors/failures.
 A missing report, empty selection or skipped fixture cannot produce a green gate.
 
 A `finally` block stops/removes only the newly owned containers/network and removes
@@ -291,3 +291,14 @@ The exact executable allowlist now preserves all 41 prior identities and adds 19
 ## Task 005.3C.3.2 required security regressions
 
 The executable inventory preserves all 60 prior exact identities and adds 30 transaction-security identities, requiring at least 90 passing PostgreSQL cases with zero skips/errors/failures. These cover shared/external Sessions, all physical boundaries and savepoint interference, unexpected and interruption exceptions, partial installation/verification mismatch, continuation denial, discard/sanitation failures, primary-error preservation, nested service savepoints, anonymous denial and rollback of writes after forbidden premature commits. See the [remediation report](task-005.3C.3.2-report.md). The earlier 60-case addition remains historical context, not the current minimum.
+
+## Task 005.3D.2 campus integration inventory
+
+The executable inventory preserves all 90 prior exact identities and adds 10 campus
+identities, requiring at least 100 passing PostgreSQL cases with zero skips/errors/failures.
+These cover institution CRUD/constraints/lifecycle/retirement, membership FK/constraints/partial
+uniqueness, multi-institution affiliations, revocation and rejoin history, activation
+timestamp preservation, parent-status gating without cascade, effective affiliation
+evaluation, bounded pagination/filtering, rollback/savepoint isolation, concurrent
+creation/races, runtime denial/provisioner rerun, and `0001->0006` migration cycles.
+See `scripts/integration.py` and the [report](task-005.3D.2-report.md).

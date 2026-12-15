@@ -201,7 +201,7 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=90)
+        verify_junit(report, minimum=100)
         required = {
             "test_transaction_shared_connection_rejected",
             "test_transaction_physical_boundary[commit]",
@@ -293,6 +293,16 @@ def run_tests(env: dict[str, str]) -> None:
             "test_consent_runtime_denial_and_rls",
             "test_consent_provisioner_rerun",
             "test_consent_migration_cycle",
+            "test_institution_creation_retrieval_and_constraints",
+            "test_institution_lifecycle_retirement_and_concurrency",
+            "test_membership_constraints_and_foreign_keys",
+            "test_membership_multi_institution_and_rejoin_history",
+            "test_membership_lifecycle_activation_timestamp_and_parent_guards",
+            "test_membership_effective_affiliation_and_no_cascade",
+            "test_membership_pagination_filtering_and_rollback",
+            "test_membership_concurrent_creation_and_races",
+            "test_campus_runtime_denial_and_provisioner_rerun",
+            "test_campus_migration_cycle",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")

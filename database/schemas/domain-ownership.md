@@ -109,6 +109,12 @@ Owner: **campus** (source label: campus); Institution identities, not blanket st
 - Requirements: FR-25, FR-28, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_curriculum_subjects`, `post_curriculum_subjects`, `get_campus_institution_id_aggregate`.
 - Review finding: No tenant-admin governance or institution lifecycle is defined; stable slug is not a permission.
 
+Task 005.3D.2 implemented subset (original source details above are retained):
+
+- Status: synthetic private persistence in 0006; zero runtime/PUBLIC grants and no-policy RLS, no FORCE.
+- Approved deviations: active/suspended/retired lifecycle, positive bigint version, created_at/updated_at/retired_at timestamps, bounded name and canonical immutable slug COLLATE C.
+- See [institution deviations](../../docs/engineering/institution-source-deviations.md) and [report](../../docs/engineering/task-005.3D.2-report.md).
+
 ## memberships
 
 Owner: **campus** (source label: campus); Student/coordinator affiliation and cohort. Plan 0006.
@@ -124,6 +130,12 @@ Owner: **campus** (source label: campus); Student/coordinator affiliation and co
 - Migration parents: app_users, institutions.
 - Requirements: FR-25, FR-28, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_curriculum_subjects`, `post_curriculum_subjects`, `get_campus_institution_id_aggregate`.
 - Review finding: No active/revoked/version state; cohort strings and role transitions need a typed contract; membership is not consent.
+
+Task 005.3D.2 implemented subset (original source details above are retained):
+
+- Status: synthetic private persistence in 0006; zero runtime/PUBLIC grants and no-policy RLS, no FORCE.
+- Approved deviations: surrogate UUID PK with partial unique index uq_memberships_nonterminal_pair(institution_id,user_id) WHERE status IN ('pending','active','suspended'); ON DELETE NO ACTION for both FKs; pending/active/suspended/revoked lifecycle; positive bigint version; canonical cohort COLLATE C; student/coordinator roles; preserved initial activated_at across suspension/reinstatement.
+- See [institution deviations](../../docs/engineering/institution-source-deviations.md) and [report](../../docs/engineering/task-005.3D.2-report.md).
 
 ## skills
 
@@ -1020,5 +1032,13 @@ source definitions remain unchanged historical entries. auth_identities is an ap
 addition tracked separately in [approved extensions](approved-extensions.json), outside
 the original 61-table inventory. There is no competing app_users.auth_subject column.
 All four private tables have zero runtime grants and default-deny RLS with no policies.
-Consents and institutions are not implemented. See [source deviations](../../docs/engineering/identity-source-deviations.md)
+Consents and institutions are implemented in subsequent revisions 0005 and 0006 respectively. See [source deviations](../../docs/engineering/identity-source-deviations.md)
 and [implementation report](../../docs/engineering/task-005.3B-report.md).
+
+## Task 005.3D.2 institution and membership implementation
+
+institutions and memberships are implemented in 0006_institution_membership (ten domain
+tables total). Both tables enable RLS with zero policies, no FORCE and zero
+runtime/PUBLIC privileges. Curriculum subjects, dashboards, analytics and operational
+RLS remain deferred. See [institution deviations](../../docs/engineering/institution-source-deviations.md)
+and [implementation report](../../docs/engineering/task-005.3D.2-report.md).

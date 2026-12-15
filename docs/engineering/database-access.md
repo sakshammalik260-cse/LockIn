@@ -73,8 +73,8 @@ SQL parameters are hidden in engine exception rendering. This does not make arbi
 query logging safe for student data; keep SQL echo and credential logging disabled.
 
 `db/base.py` supplies the declarative base and named PK/FK/unique/index/check
-constraints. Check constraints need explicit descriptive names. Eight domain models
-are registered after Task 005.3C.2; no code uses `metadata.create_all()`.
+constraints. Check constraints need explicit descriptive names. Ten domain models
+are registered after Task 005.3D.2; no code uses `metadata.create_all()`.
 
 `get_session` is a FastAPI generator dependency. It yields one request-scoped session,
 rolls back uncommitted work and closes it on success or exception. It never commits
@@ -148,3 +148,13 @@ and [report](task-005.3C.2-report.md). This does not enable a consent API or act
 ## Task 005.3C.3 synthetic authorization boundary
 
 The [authorization contract](../architecture/authorization-foundation.md) adds owner-operated synthetic actor validation, narrow read decisions and an opt-in transaction/pool helper. No production engine, request dependency, grants, policies, roles or migrations are changed. The parent locking flow requires privilege unavailable under the conditional runtime matrix; it remains an operational activation blocker. Disposable fixtures verify the exact column matrix and RLS predicates, then restore the existing fence. Custom settings never authenticate a principal.
+
+## Task 005.3D.2 institution and membership boundary
+
+Revision `0006_institution_membership` adds `institutions` and `memberships`. Both enable
+RLS with zero policies, no `FORCE`, and zero `lockin_app` / `PUBLIC` table, column, or
+guard-function privileges. `lockin.guard_institution()` and `lockin.guard_membership()`
+are `SECURITY INVOKER` with fixed `search_path=pg_catalog,lockin` and enforce canonical
+`app_users -> institutions -> memberships` parent locking. Existing catalog `SELECT`
+remains restricted to `skills`, `graph_versions`, and `skill_edges`. See
+[deviations](institution-source-deviations.md) and [report](task-005.3D.2-report.md).
