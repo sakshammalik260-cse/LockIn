@@ -310,3 +310,7 @@ The isolated gate preserves all 100 prior exact identities and adds eight role-t
 ## Task 005.4.3 content identity inventory
 
 The isolated gate retains all 108 previous PostgreSQL identities and adds 11 exact content identities, minimum 119 passes with zero skips/errors/failures. Coverage includes schema, eight kinds, objectives/maps, version lifecycle, atomic updates/references, concurrent allocation/editing, papers, listing, transactions, permissions and migration consistency. Engineering tests reject substituting unrelated passes for any content identity. All prior 354 unit/engineering cases remain. See [report](task-005.4.3-report.md).
+
+## Task 005.4.4 governance identity inventory
+
+All 119 previous required PostgreSQL identities remain verbatim; 12 governance identities extend the minimum to 131, zero skips/errors/failures. They cover schema, reviewer eligibility, review history, material fingerprints/edit invalidation, asset/assessment contracts, replacement/restoration, reference/graph/license gates, races, learner projection exclusions, transactions, fences and migration consistency. Engineering tests reject missing identities and preserve original domain ownership/import direction. All prior 446 unit/engineering cases remain. See [report](task-005.4.4-report.md).

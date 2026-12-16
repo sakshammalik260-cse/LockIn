@@ -205,7 +205,8 @@
     "grade_and_admit_evidence",
     "review_artifact_and_admit_evidence",
     "confirm_career_switch_and_plan",
-    "erase_account_across_stores"
+    "erase_account_across_stores",
+    "content_governance"
   ],
   "shared_contracts": "immutable ActorContext, DTOs and versioned event envelopes; no ORM imports or user-controlled grading proofs"
 }

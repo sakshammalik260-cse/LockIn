@@ -78,3 +78,7 @@ The developer approved C1-C6 of the [catalog checkpoint](../engineering/task-005
 ## Task 005.4.3 draft catalog authorization (16 December 2026)
 
 Explicit authorization implements C7 direction from the [checkpoint](../engineering/task-005.4.1-checkpoint.md): exactly content_items/content_versions/content_skills, strict eight-kind payloads, graph/objective/map consistency, author provenance, optimistic draft services and isolated tests. All decisions and bounds are recorded in the [report](../engineering/task-005.4.3-report.md). C8 review/approval/publication/rollback, operational activation, private scoring, personalization and providers remain deferred. No material table/ownership/dependency departure was needed.
+
+## Task 005.4.4 bounded C8 authorization (16 December 2026)
+
+The developer authorized 0009's four source tables and internal synthetic review/publication/restoration under C8. [Report](../engineering/task-005.4.4-report.md) finalizes typed keys/rubrics/cases/assets, exact revision/fingerprint binding, active independent reviewer/admin eligibility and synthetic license policy. Original learning/coding ownership is retained with application-level orchestration. Existing global-role mutation denial is preserved. No production authentication/grants, actual grading/execution, uploads, new dependencies or durable audit/outbox are approved.
