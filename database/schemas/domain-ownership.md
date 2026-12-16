@@ -341,6 +341,8 @@ Owner: **catalog** (source label: catalog); Independent reviewer approve/reject 
 - Requirements: FR-05, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_admin_content`, `get_admin_content`, `patch_admin_content_version_id`, `post_admin_content_version_id_review`, `post_admin_content_version_id_publish`, `post_admin_content_version_id_rollback`, `post_admin_content_version_id_submit_review`.
 - Review finding: Independent reviewer check is cross-row; source does not bind immutable reviewed payload hash or prevent subsequent draft edits invalidating approval.
 
+Task 005.4.4 implemented: catalog-owned content_reviews in 0009; original ownership retained. Source details above remain evidence. Typed bounded material, revision/hash-bound governance and runtime/PUBLIC denial are implemented; [report](../../docs/engineering/task-005.4.4-report.md) records actual schema/deviations. No live grading, execution, upload or production publication.
+
 ## assets
 
 Owner: **catalog** (source label: catalog); Licensed object metadata, checksums and media types. Plan 0009.
@@ -356,6 +358,8 @@ Owner: **catalog** (source label: catalog); Licensed object metadata, checksums 
 - Migration parents: content_versions.
 - Requirements: FR-05, FR-06, FR-17, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_content_version_id`, `post_uploads`, `post_admin_content`, `get_admin_content`, `patch_admin_content_version_id`, `post_admin_content_version_id_review`, `post_admin_content_version_id_publish`, `post_admin_content_version_id_rollback`, `post_admin_content_version_id_submit_review`.
 - Review finding: Validate MIME/size/checksum format, quarantine/verified upload state, license and source ownership; no verified-size/status columns in source.
+
+Task 005.4.4 implemented: catalog-owned assets in 0009; original ownership retained. Source details above remain evidence. Typed bounded material, revision/hash-bound governance and runtime/PUBLIC denial are implemented; [report](../../docs/engineering/task-005.4.4-report.md) records actual schema/deviations. No live grading, execution, upload or production publication.
 
 ## question_keys
 
@@ -373,6 +377,8 @@ Owner: **learning** (source label: private); Private version-bound scoring speci
 - Requirements: FR-09, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_attempts`, `get_attempts_attempt_id`, `put_admin_questions_version_id_key`, `post_attempts_attempt_id_hint`.
 - Review finding: Typed immutable scorer schema and private DB grants required; source only revokes PUBLIC, current provisioner would grant app DML.
 
+Task 005.4.4 implemented: learning-owned question_keys in 0009; original ownership retained. Source details above remain evidence. Typed bounded material, revision/hash-bound governance and runtime/PUBLIC denial are implemented; [report](../../docs/engineering/task-005.4.4-report.md) records actual schema/deviations. No live grading, execution, upload or production publication.
+
 ## judge_cases
 
 Owner: **coding** (source label: private); Version-bound visible and hidden judge fixtures. Plan 0009.
@@ -388,6 +394,8 @@ Owner: **coding** (source label: private); Version-bound visible and hidden judg
 - Migration parents: content_versions.
 - Requirements: FR-08, FR-29, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_runs`, `get_runs_run_id`, `delete_runs_run_id`, `put_admin_problems_version_id_cases`.
 - Review finding: Nonnegative ordinal, hidden-case response projection and immutable test-version hash needed; public flag does not authorize reading expected hidden output.
+
+Task 005.4.4 implemented: coding-owned judge_cases in 0009; original ownership retained. Source details above remain evidence. Typed bounded material, revision/hash-bound governance and runtime/PUBLIC denial are implemented; [report](../../docs/engineering/task-005.4.4-report.md) records actual schema/deviations. No live grading, execution, upload or production publication.
 
 ## lesson_progress
 

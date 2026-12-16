@@ -120,6 +120,10 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "content_items",
                 "content_versions",
                 "content_skills",
+                "content_reviews",
+                "assets",
+                "question_keys",
+                "judge_cases",
             }
             indexes = set(
                 connection.scalars(

@@ -201,7 +201,7 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=119)
+        verify_junit(report, minimum=131)
         required = {
             "test_transaction_shared_connection_rejected",
             "test_transaction_physical_boundary[commit]",
@@ -322,6 +322,18 @@ def run_tests(env: dict[str, str]) -> None:
             "test_content_transaction_rollback",
             "test_content_runtime_denial_and_reprovision",
             "test_content_migration_cycle",
+            "test_governance_schema_constraints",
+            "test_governance_reviewer_eligibility",
+            "test_governance_review_lifecycle_and_history",
+            "test_governance_fingerprint_and_edit_invalidation",
+            "test_governance_assets_and_assessments",
+            "test_governance_publication_and_rollback",
+            "test_governance_graph_license_and_reference_gates",
+            "test_governance_concurrent_review_and_publication",
+            "test_governance_learner_projection_exclusions",
+            "test_governance_transactions_and_timeouts",
+            "test_governance_runtime_denial_and_reprovision",
+            "test_governance_migration_cycle",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
