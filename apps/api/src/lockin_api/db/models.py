@@ -2,8 +2,10 @@
 
 from lockin_api.campus.models import Institution, Membership
 from lockin_api.catalog.models import (
+    Asset,
     CareerRole,
     ContentItem,
+    ContentReview,
     ContentSkill,
     ContentVersion,
     GraphVersion,
@@ -17,19 +19,26 @@ from lockin_api.identity.models import AppUser, AuthIdentity, Profile, UserRole
 
 __all__ = [
     "AppUser",
+    "Asset",
     "AuthIdentity",
     "CareerRole",
     "Consent",
     "ContentItem",
+    "ContentReview",
     "ContentSkill",
     "ContentVersion",
     "GraphVersion",
     "Institution",
+    "JudgeCase",
     "Membership",
     "Profile",
+    "QuestionKey",
     "RoleRequirement",
     "RoleVersion",
     "Skill",
     "SkillEdge",
     "UserRole",
 ]
+
+from lockin_api.coding.models import JudgeCase
+from lockin_api.learning.models import QuestionKey

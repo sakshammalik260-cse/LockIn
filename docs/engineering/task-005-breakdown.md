@@ -87,3 +87,7 @@ C1-C6 of [005.4.1](task-005.4.1-checkpoint.md) authorize the three-table 0007 ro
 ## Task 005.4.3 completed draft content scope
 
 0008 implements three catalog content tables, eight typed payload kinds, version-local objectives and atomic internal draft services under the [005.4.1 C7 direction](task-005.4.1-checkpoint.md). [005.4.3 report](task-005.4.3-report.md) records exact contracts, source decisions and actual checks. Recommended next: separately review/authorize 0009 content-governance and private scoring contracts. No publication, student state, personalized engine or provider is included.
+
+## Task 005.4.4 implemented internal governance
+
+0009 implements C8's bounded synthetic review/publication workflow and four source tables, retaining registry ownership and private/public projection separation. [Report](task-005.4.4-report.md) records exact contracts and actual gates. Recommended next: separate architecture review for 0010 durable audit/outbox/idempotency integration; production identity, permissions and activation still require approval. No student grading, runner, upload or provider is included.

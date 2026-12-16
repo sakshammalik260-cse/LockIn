@@ -457,7 +457,7 @@ def update_content_draft(
             raise ContentError("stale_revision")
         if version.revision == MAX_REVISION:
             raise ContentError("revision_exhausted")
-        if version.state != "draft":
+        if version.state not in {"draft", "review", "approved"}:
             raise ContentError("draft_required")
         payload = validate_payload(_item(session, version.item_id).kind, body)
         if str(payload.graph_id) != version.body["graph_id"]:
@@ -471,13 +471,6 @@ def update_content_draft(
             license=license,
             source_url=source_url,
         )
-        if supplied is not None:
-            session.execute(
-                delete(ContentSkill).where(
-                    ContentSkill.content_version_id == version_id
-                )
-            )
-            _insert_skills(session, version_id, taught)
         row = session.scalars(
             update(ContentVersion)
             .where(
@@ -490,12 +483,22 @@ def update_content_draft(
                 license=license,
                 source_url=source_url,
                 revision=expected_revision + 1,
+                state="draft",
+                review_revision=None,
+                review_fingerprint=None,
             )
             .returning(ContentVersion)
             .execution_options(populate_existing=True)
         ).one_or_none()
         if row is None:
             raise ContentError("stale_revision")
+        if supplied is not None:
+            session.execute(
+                delete(ContentSkill).where(
+                    ContentSkill.content_version_id == version_id
+                )
+            )
+            _insert_skills(session, version_id, taught)
         return _record(session, row)
 
 
@@ -515,7 +518,7 @@ def replace_content_skills(
             raise ContentError("stale_revision")
         if version.revision == MAX_REVISION:
             raise ContentError("revision_exhausted")
-        if version.state != "draft":
+        if version.state not in {"draft", "review", "approved"}:
             raise ContentError("draft_required")
         payload = validate_payload(_item(session, version.item_id).kind, version.body)
         _validate_references(
@@ -526,22 +529,27 @@ def replace_content_skills(
             license=version.license,
             source_url=version.source_url,
         )
-        session.execute(
-            delete(ContentSkill).where(ContentSkill.content_version_id == version_id)
-        )
-        _insert_skills(session, version_id, taught)
         row = session.scalars(
             update(ContentVersion)
             .where(
                 ContentVersion.id == version_id,
                 ContentVersion.revision == expected_revision,
             )
-            .values(revision=expected_revision + 1)
+            .values(
+                revision=expected_revision + 1,
+                state="draft",
+                review_revision=None,
+                review_fingerprint=None,
+            )
             .returning(ContentVersion)
             .execution_options(populate_existing=True)
         ).one_or_none()
         if row is None:
             raise ContentError("stale_revision")
+        session.execute(
+            delete(ContentSkill).where(ContentSkill.content_version_id == version_id)
+        )
+        _insert_skills(session, version_id, taught)
         return _record(session, row)
 
 

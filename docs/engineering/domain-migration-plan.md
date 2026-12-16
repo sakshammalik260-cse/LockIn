@@ -1,15 +1,15 @@
 # Incremental domain migration inventory
 
-Task 005.4.3 update, 16 December 2026. Original Task 005.1 planning is retained in Git
+Task 005.4.4 update, 16 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
-  implemented in 0006; role templates are implemented in 0007 and draft content in 0008. Later uncreated labels remain illustrative;
+  implemented in 0006; role templates are implemented in 0007 and draft content in 0008 and internal governance in 0009. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -32,7 +32,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0006 | institutions | institutions, memberships | 0004 | 0005 | implemented |
 | 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | implemented |
 | 0008 | learning_content | content_items, content_versions, content_skills | 0003, 0004 | 0007 | implemented |
-| 0009 | content_governance_scoring | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | proposal |
+| 0009 | content_governance | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | implemented |
 | 0010 | operations_core | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | proposal |
 | 0011 | enrollment_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | proposal |
 | 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | proposal |
@@ -127,16 +127,14 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Required tests: Eleven named content identities plus all 108 prior PostgreSQL identities; minimum 119 passes with no skips. Existing 354 unit/engineering cases retained and extended.
 - Data loss: Dropping populated content loses draft history; separately approve any non-disposable destructive downgrade.
 
-### 0009: content_governance_scoring
+### 0009: content_governance
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-003/004/007: independent reviewers, private scorer grants, safe assets and no public judge activation.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED Task 005.4.4; internal synthetic lifecycle/review/publication/restoration only.
+- Tables/owners: catalog reviews/assets, learning question_keys, coding judge_cases; 20 registered models, head 0009.
+- Contract: exact submission revision and deterministic material fingerprint; independent active existing reviewer/admin; private typed metadata and learner projection exclusions.
+- Security: unchanged fences; zero runtime/PUBLIC table, column or new function grants, no-policy RLS/no FORCE; no production identity or publication.
+- Downgrade: refuse non-draft history; fresh owned synthetic cycles restore frozen 0008 guard/CHECK and preserve vector, prior rows and privileges.
+- Tests: 12 new exact governance identities plus all 119 prior identities, minimum 131 passes/no skips; full prior unit/engineering cases retained. See [report](task-005.4.4-report.md).
 
 ### 0010: operations_core
 

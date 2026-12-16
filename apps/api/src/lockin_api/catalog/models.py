@@ -218,7 +218,14 @@ class ContentVersion(Base):
         UniqueConstraint("item_id", "version"),
         CheckConstraint("version > 0", name="version_positive"),
         CheckConstraint("revision >= 1", name="revision_positive"),
-        CheckConstraint("state = 'draft'", name="draft_only"),
+        CheckConstraint(
+            "state IN ('draft','review','approved','published','retired')",
+            name="state_allowed",
+        ),
+        CheckConstraint(
+            "(state='draft' AND review_revision IS NULL AND review_fingerprint IS NULL) OR (state<>'draft' AND review_revision IS NOT NULL AND review_fingerprint IS NOT NULL AND review_revision BETWEEN 1 AND revision AND review_fingerprint ~ '^[0-9a-f]{64}$')",
+            name="review_binding",
+        ),
         CheckConstraint(
             "char_length(title) BETWEEN 1 AND 200 AND title ~ '[^[:space:]]'",
             name="title_bounded",
@@ -250,6 +257,8 @@ class ContentVersion(Base):
     version: Mapped[int] = mapped_column()
     revision: Mapped[int] = mapped_column(BigInteger, server_default=text("1"))
     title: Mapped[str] = mapped_column(Text)
+    review_revision: Mapped[int | None] = mapped_column(BigInteger)
+    review_fingerprint: Mapped[str | None] = mapped_column(Text)
     body: Mapped[dict[str, Any]] = mapped_column(JSONB)
     source_url: Mapped[str | None] = mapped_column(Text)
     license: Mapped[str] = mapped_column(Text)
@@ -279,3 +288,76 @@ class ContentSkill(Base):
         ForeignKey("lockin.skills.id", ondelete="NO ACTION"), primary_key=True
     )
     weight: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default=text("1"))
+
+
+class ContentReview(Base):
+    """FR-29/NFR-09: append-only decision on an exact submission/material hash."""
+
+    __tablename__ = "content_reviews"
+    __table_args__ = (
+        UniqueConstraint("version_id", "content_revision"),
+        CheckConstraint("content_revision > 0", name="revision_positive"),
+        CheckConstraint("fingerprint ~ '^[0-9a-f]{64}$'", name="fingerprint_valid"),
+        CheckConstraint("decision IN ('approve','reject')", name="decision_allowed"),
+        CheckConstraint("char_length(notes) <= 10000", name="notes_bounded"),
+        Index("ix_content_reviews_reviewer_id", "reviewer_id"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.content_versions.id", ondelete="NO ACTION")
+    )
+    reviewer_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("lockin.app_users.id", ondelete="SET NULL")
+    )
+    content_revision: Mapped[int] = mapped_column(BigInteger)
+    fingerprint: Mapped[str] = mapped_column(Text)
+    decision: Mapped[str] = mapped_column(Text)
+    notes: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Asset(Base):
+    __tablename__ = "assets"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('image','diagram','document','video_reference','attachment')",
+            name="kind_allowed",
+        ),
+        CheckConstraint(
+            "char_length(object_key) BETWEEN 1 AND 512", name="object_key_bounded"
+        ),
+        CheckConstraint(
+            "char_length(mime_type) BETWEEN 1 AND 100", name="mime_bounded"
+        ),
+        CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="checksum_valid"),
+        CheckConstraint(
+            "char_length(license) BETWEEN 1 AND 200 AND license ~ '[^[:space:]]'",
+            name="license_bounded",
+        ),
+        CheckConstraint(
+            "source_identifier IS NULL OR char_length(source_identifier) BETWEEN 1 AND 200",
+            name="source_identifier_bounded",
+        ),
+        CheckConstraint(
+            "source_url IS NULL OR (char_length(source_url) BETWEEN 1 AND 2048 AND source_url ~ '^https://[^[:space:]]+$')",
+            name="source_url_bounded",
+        ),
+        Index("ix_assets_version_id", "version_id"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.content_versions.id", ondelete="NO ACTION")
+    )
+    kind: Mapped[str] = mapped_column(Text)
+    object_key: Mapped[str] = mapped_column(Text, unique=True)
+    mime_type: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(Text)
+    license: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    source_identifier: Mapped[str | None] = mapped_column(Text)

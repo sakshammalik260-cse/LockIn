@@ -128,3 +128,7 @@ requires separate explicit approval. See [report](task-005.3D.2-report.md).
 ## Task 005.4.3 revision 0008
 
 0008_learning_content follows 0007, adding only three content tables and three SECURITY INVOKER guards. Metadata registers 16 domain models; lockin has 17 tables including Alembic history. State is constrained to draft; future publication requires an explicitly reviewed migration. Downgrade removes content_skills/content_versions/content_items and guards only, never vector or the permission fence. Revisions 0001-0007 remain unchanged. See [report](task-005.4.3-report.md).
+
+## Task 005.4.4 revision 0009
+
+0009_content_governance follows 0008, adds four source tables, review revision/fingerprint columns and the content lifecycle extension. It freezes canonical SQL hashing and invoker guards; it does not modify 0001-0008 or career role retirement. Downgrade refuses non-draft history; in a fresh synthetic database it restores the frozen 0008 draft guard/CHECK and removes governance children/bindings only. Vector, prior rows and fences remain. Head 0009, nine revisions, 20 domain models. See [report](task-005.4.4-report.md).

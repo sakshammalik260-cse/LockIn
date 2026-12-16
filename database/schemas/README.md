@@ -142,3 +142,7 @@ Revision 0007 adds exactly career_roles, role_versions and role_requirements; sh
 ## Task 005.4.3 implemented draft content
 
 Revision 0008_learning_content adds exactly content_items, content_versions and content_skills; shared metadata now registers 16 domain models. Bodies use strict versioned educational payloads with version-local objectives and pinned graph IDs. All content remains draft-only, with zero runtime/PUBLIC privileges and no-policy RLS. Source definitions above remain immutable evidence; [implementation decisions and source deviations](../../docs/engineering/task-005.4.3-report.md) describe the actual bounded schema.
+
+## Task 005.4.4 implemented internal governance
+
+0009 adds exactly content_reviews/assets (catalog), question_keys (learning), judge_cases (coding) and extends ContentVersion lifecycle/binding through the new migration. Metadata registers 20 domain models; the database has 21 tables including history. Previous revisions are unchanged. Private material remains runtime/PUBLIC denied with no-policy RLS. See [actual schema, deviations and tests](../../docs/engineering/task-005.4.4-report.md); original source definitions above remain evidence.

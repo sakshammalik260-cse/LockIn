@@ -56,3 +56,7 @@ Catalog now owns CareerRole/RoleVersion/RoleRequirement and internal role servic
 ## Task 005.4.3 implemented draft content slice
 
 Catalog owns ContentItem/ContentVersion/ContentSkill plus strict eight-kind payload models and internal draft services. Learning objectives remain typed version-local JSON rather than new entities. Taught skills, prerequisites and later student estimates stay distinct; existing identity references supply provenance only. No catalog dependency on learner, planning, intelligence or provider implementations is introduced. See [report](../../engineering/task-005.4.3-report.md).
+
+## Task 005.4.4 implemented governance composition
+
+Catalog owns reviews/assets and content state; learning owns private question_keys and coding owns judge_cases. Their narrow write ports are composed by application/workflows/content_governance.py under one transaction. Root catalog imports no dependent-domain implementation. Shared frozen contracts contain metadata only; learner snapshots exclude keys, hidden cases, storage keys and review notes. This adds no grading, execution or evidence source. See [report](../../engineering/task-005.4.4-report.md).

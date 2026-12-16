@@ -34,6 +34,8 @@ flowchart TD
   community --> identity
   operations[operations: dispatcher, audit, quota ports]
   workflows[application workflows] --> learning
+  workflows --> catalog
+  workflows --> coding
   workflows --> intelligence
   workflows --> projects
   workflows --> career
@@ -66,3 +68,5 @@ Root domains `identity`, `catalog` and `operations` do not import dependent doma
 5. Erasure orchestrates revoke/cancel/purge/vendor work across stores with durable retries; it is not a single distributed transaction or blind account CASCADE.
 
 Implementation tests should reject forbidden domain imports and cycles as modules arrive. The present graph was statically checked; no empty module tree was created merely to satisfy the diagram.
+
+Task 005.4.4 implements only the internal content_governance workflow composition across catalog review/state, learning key metadata and coding case metadata. These consumer edges preserve existing table ownership and add no reverse catalog import. See [report](../../engineering/task-005.4.4-report.md).
