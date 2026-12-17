@@ -91,3 +91,14 @@ C1-C6 of [005.4.1](task-005.4.1-checkpoint.md) authorize the three-table 0007 ro
 ## Task 005.4.4 implemented internal governance
 
 0009 implements C8's bounded synthetic review/publication workflow and four source tables, retaining registry ownership and private/public projection separation. [Report](task-005.4.4-report.md) records exact contracts and actual gates. Recommended next: separate architecture review for 0010 durable audit/outbox/idempotency integration; production identity, permissions and activation still require approval. No student grading, runner, upload or provider is included.
+
+## Task 005.4.5 implemented generic roadmaps
+
+The deterministic [catalog roadmap engine](../architecture/catalog-roadmap.md) follows
+checkpoint section 6 without a migration. It projects exact role/graph versions into
+eight semester milestones, adds explicitly selected optional closure, matches eligible
+governed resources and reports exact effort/coverage with stable input fingerprints.
+Read-only database composition requires a consistent catalog snapshot. The
+[report](task-005.4.5-report.md) records tests, synthetic measurements and historical
+replay limitations. Student readiness, adaptive schedules and production activation
+remain deferred. Recommended next: separately reviewed 0010 durable operations.

@@ -1,5 +1,5 @@
 # Intelligence architecture and system inventory
-Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md), [reference Python](../specifications/original/intelligence_reference.py), PRD blocks 65–76 and SDD blocks 48–57. Source Python was AST-parsed and statically reviewed, never imported or executed. No trained model, provider call, measured accuracy or functioning intelligence system exists in this repository.
+Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md), [reference Python](../specifications/original/intelligence_reference.py), PRD blocks 65–76 and SDD blocks 48–57. Source Python was AST-parsed and statically reviewed, never imported or executed. No trained model, provider call, measured accuracy or student-specific intelligence system exists in this repository; the generic catalog roadmap projection below is implemented.
 
 | System | Classification | Data and cold start | Proposed evaluation | Privacy/cost boundary |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md),
 | Student Digital Twin | Statistical projections + deterministic evidence store | Independent events and skill/model versions; unknown without evidence | Replay, calibration, evidence coverage | Minimal consented profile; no ability labels |
 | Bayesian Knowledge Tracing | Statistical | Per-skill evidence; shared priors illustrative | Brier score, calibration, held-out students | No synthetic training or confidence interval claims |
 | Skill dependency graph | Graph-based deterministic | Published reviewed DAG, immutable skill IDs | Cycle rejection, traversal and version tests | No new graph DB required |
-| Adaptive roadmap | Graph-based + deterministic ranking | Role gaps, evidence, effort and preferences; diagnostic for unknown | Prerequisite validity, override/remediation outcomes | Explain reasons; user confirms state changes |
+| Roadmaps | Graph-based deterministic; generic catalog projection implemented in Task 005.4.5; adaptation planned | Generic engine uses pinned catalog templates/resources only; future adaptation needs evidence/preferences | Generic topology/closure, eight semesters, optional selections, ranking and fingerprints tested; adaptation outcomes pending | Read-only catalog snapshots; no mastery or personalized schedule |
 | Career discovery | Deterministic transparent fit | Interests/diagnostic; defer/override allowed | Usefulness and reason accuracy | Avoid aptitude stereotypes |
 | Scheduling | Deterministic greedy; CP-SAT optional | Timezone, free slots, commitments, durations; backlog if infeasible | 100% hard-constraint validity in edge cases | Rest/exams preserved; no LLM writes |
 | Spaced repetition | Deterministic intervals; FSRS later | Independent fresh outcomes; initial 1 day | Retention and workload | Completion alone gives no mastery |
@@ -30,3 +30,8 @@ These 21 inventory rows group systems by responsibility; they are not 21 trained
 Task 005.1 accounting correction: this table previously claimed 21 rows but contained 20. Voice mentorship, already specified in original PRD FR-12 and AI_ML_ARCHITECTURE.md §5, is now explicit as the missing interface responsibility. This corrects the derived inventory count; it neither adds a requirement nor approves a voice provider or implementation.
 
 RAG design: reviewed 400–800-token chunks with approximately 80 overlap; provenance/version/license/checksum; hybrid full-text/vector candidate retrieval, reciprocal rank fusion, optional rerank top six. These are tuning proposals, not validated settings. pgvector(768) must match chosen embedding output and stored model version. Atomic publish/activation, scoped context, validated citation IDs, stop/cancel, usage reserve/reconciliation and static fallback are release prerequisites. Exact Gemini model, embedding model, free/paid quotas and provider SDK compatibility remain DEC-006.
+
+Task 005.4.5: the [generic engine contract](../architecture/catalog-roadmap.md) and
+[implementation report](../engineering/task-005.4.5-report.md) distinguish implemented
+catalog milestones from future evidence-dependent adaptation. No new model, training,
+provider, enrollment, readiness score or scheduling system is activated.
