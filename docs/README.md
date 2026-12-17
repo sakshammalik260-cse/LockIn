@@ -53,3 +53,10 @@ Task 005.4.2 implements the approved [career role template foundation](engineeri
 Task 005.4.3 adds the [draft learning content foundation](engineering/task-005.4.3-report.md) in 0008: exactly three catalog tables, eight strict payload contracts and internal atomic draft services. Objectives remain version-local JSON. Review, publication, learners, recommendations, providers and public APIs remain deferred.
 
 Task 005.4.4 implements the [internal synthetic governance foundation](engineering/task-005.4.4-report.md) in 0009: version-bound review fingerprints, asset metadata, private assessment/case contracts and atomic publication/restoration. Catalog owns reviews/assets, learning owns keys and coding owns cases; an application workflow composes them. Production activation, grading, execution, uploads and durable audit/outbox remain deferred.
+
+Task 005.4.5 implements the [generic catalog roadmap engine](architecture/catalog-roadmap.md):
+immutable pinned inputs, deterministic eight-semester milestones, explicit optional
+closure, eligible resource matching, effort/coverage and read-only catalog loading.
+No migration, student readiness or adaptive scheduling is added. The
+[report](engineering/task-005.4.5-report.md) records actual verification and historical
+resource reconstruction limits.
