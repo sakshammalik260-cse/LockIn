@@ -2,8 +2,10 @@
 
 Task 005.4.5 implements FR-03/04 and the template portion of FR-19, following
 [checkpoint section 6](../engineering/task-005.4.1-checkpoint.md). This is a generic
-career milestone projection. Student readiness, mastery, enrollment, adaptive plans,
-calendar schedules and public endpoints remain unimplemented.
+career milestone projection. Student readiness, mastery, adaptive plans,
+calendar schedules and public endpoints remain outside this engine. Task 005.5B adds
+[owned enrollment/activity composition](student-learning.md) with retained semantic
+inputs; it grants no mastery or current consumption authority.
 
 ## Ownership and interfaces
 

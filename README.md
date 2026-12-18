@@ -5,7 +5,9 @@ contains an engineering foundation: a Next.js starter frontend and a FastAPI API
 with root, health and OpenAPI endpoints, plus local PostgreSQL/pgvector and Valkey
 through Docker Compose. The backend now has validated settings, least-privilege database access, pooled
 Valkey connectivity, readiness checks and an Alembic infrastructure baseline.
-Domain features and the original product schema are not implemented yet.
+Internal synthetic domain foundations are implemented incrementally; public product APIs
+remain unimplemented. The latest [student learning slice](docs/engineering/task-005.5B-report.md)
+adds enrollment and exact-version activity with closed runtime permission fences.
 
 ## Specifications
 

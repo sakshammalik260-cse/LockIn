@@ -247,6 +247,8 @@ Task 005.4.2 implemented subset: catalog-owned role_requirements in revision 000
 
 ## enrollments
 
+IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred. Actual snapshot/pin/lifecycle contract: [approved schema](../../docs/engineering/task-005.5B-schema-proposal.md). Source fields below remain evidence.
+
 Owner: **career** (source label: learning); Versioned student role choices with one active enrollment. Plan 0011.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, active, started_at.
@@ -262,6 +264,8 @@ Owner: **career** (source label: learning); Versioned student role choices with 
 - Review finding: Partial active index prevents two active rows but not stale switch activation; confirmation must lock/compare enrollment and preserve skill history.
 
 ## career_explorations
+
+IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred. Append-only safe preview snapshots; no fit inference or career switching. Source fields below remain evidence.
 
 Owner: **career** (source label: learning); Private interest answers and explainable fit recommendations. Plan 0011.
 
@@ -404,6 +408,8 @@ Owner: **coding** (source label: private); Version-bound visible and hidden judg
 Task 005.4.4 implemented: coding-owned judge_cases in 0009; original ownership retained. Source details above remain evidence. Typed bounded material, revision/hash-bound governance and runtime/PUBLIC denial are implemented; [report](../../docs/engineering/task-005.4.4-report.md) records actual schema/deviations. No live grading, execution, upload or production publication.
 
 ## lesson_progress
+
+IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred. Composite user/version identity, bounded per-kind state, revision and activity counters; see [contract](../../docs/architecture/student-learning.md). Source fields below remain evidence.
 
 Owner: **learning** (source label: learning); Owned lesson activity, separate from assessed mastery. Plan 0011.
 

@@ -882,7 +882,7 @@
   },
   {
     "table": "enrollments",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred",
     "source_domain": "learning",
     "proposed_owning_domain": "career",
     "purpose": "Versioned student role choices with one active enrollment",
@@ -982,11 +982,14 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Partial active index prevents two active rows but not stale switch activation; confirmation must lock/compare enrollment and preserve skill history."
+    "findings_and_proposed_corrections": "Partial active index prevents two active rows but not stale switch activation; confirmation must lock/compare enrollment and preserve skill history. Approved implementation differs from preserved source definitions; see docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_contract_reference": "docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_migration": "0011_learning_progress",
+    "implemented_delete_behavior": "All FKs ON DELETE NO ACTION; reset/erasure and retention policy deferred"
   },
   {
     "table": "career_explorations",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred",
     "source_domain": "learning",
     "proposed_owning_domain": "career",
     "purpose": "Private interest answers and explainable fit recommendations",
@@ -1049,7 +1052,10 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Typed answers/recommendations and algorithm version validation absent; recommendations cannot assert aptitude or auto-enroll."
+    "findings_and_proposed_corrections": "Typed answers/recommendations and algorithm version validation absent; recommendations cannot assert aptitude or auto-enroll. Approved implementation differs from preserved source definitions; see docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_contract_reference": "docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_migration": "0011_learning_progress",
+    "implemented_delete_behavior": "All FKs ON DELETE NO ACTION; reset/erasure and retention policy deferred"
   },
   {
     "table": "content_items",
@@ -1674,7 +1680,7 @@
   },
   {
     "table": "lesson_progress",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred",
     "source_domain": "learning",
     "proposed_owning_domain": "learning",
     "purpose": "Owned lesson activity, separate from assessed mastery",
@@ -1754,7 +1760,10 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "No activity-based mastery; validate published lesson kind and latest status/version concurrency, not arbitrary content."
+    "findings_and_proposed_corrections": "No activity-based mastery; validate published lesson kind and latest status/version concurrency, not arbitrary content. Approved implementation differs from preserved source definitions; see docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_contract_reference": "docs/engineering/task-005.5B-schema-proposal.md; docs/engineering/task-005.5B-report.md; docs/architecture/student-learning.md",
+    "implemented_migration": "0011_learning_progress",
+    "implemented_delete_behavior": "All FKs ON DELETE NO ACTION; reset/erasure and retention policy deferred"
   },
   {
     "table": "attempts",

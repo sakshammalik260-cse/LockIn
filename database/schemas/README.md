@@ -1,7 +1,11 @@
 # Proposed database entity registry and migration review
 
-Task 005.5A adds five operations tables in 0010: 25 registered domain models, 26 tables
-including history. Original 61-table source definitions remain unchanged. See
+Task 005.5B adds exactly enrollments, career_explorations and lesson_progress in 0011:
+28 registered domain models, 29 tables including migration history. See the
+[approved schema](../../docs/engineering/task-005.5B-schema-proposal.md) and
+[report](../../docs/engineering/task-005.5B-report.md).
+
+Task 005.5A added five operations tables in 0010. Original 61-table source definitions remain unchanged. See
 [reconciliation](../../docs/engineering/durable-operations-source-deviations.md) and
 [report](../../docs/engineering/task-005.5A-report.md); runtime activation remains denied.
 

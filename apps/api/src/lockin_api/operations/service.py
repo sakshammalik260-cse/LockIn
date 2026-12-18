@@ -22,15 +22,16 @@ from lockin_api.operations.contracts import (
     MAX_ATTEMPTS,
     MAX_BATCH,
     MAX_LEASE_SECONDS,
+    SYNTHETIC_OPERATIONS,
     USAGE_UNITS,
     AuditMetadata,
     IdempotentOperation,
     Lease,
+    OperationContract,
     OperationsError,
     StrictPayload,
     SyntheticEvent,
     SyntheticJob,
-    SyntheticRequest,
     WorkRecord,
     canonical_name,
     decode_payload,
@@ -413,19 +414,18 @@ def begin_idempotent_operation(
     caller_id: UUID,
     operation: str,
     key: str,
-    request: SyntheticRequest,
+    request: StrictPayload,
     *,
     user_id: UUID | None = None,
+    catalogue: tuple[OperationContract, ...] = SYNTHETIC_OPERATIONS,
 ) -> IdempotentOperation:
     identifier(caller_id)
     identifier(user_id, nullable=True)
     canonical_name(operation)
     canonical_name(key, 128)
-    if operation != "synthetic.command" or (
-        user_id is not None and user_id != caller_id
-    ):
+    if user_id is not None and user_id != caller_id:
         raise OperationsError("operation_scope_invalid")
-    fingerprint = request_fingerprint(request)
+    fingerprint = request_fingerprint(request, operation=operation, catalogue=catalogue)
     where = (
         IdempotencyKey.caller_id == caller_id,
         IdempotencyKey.operation == operation,

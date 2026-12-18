@@ -1,5 +1,11 @@
 # LockIn documentation index and precedence
 
+Task 005.5B implements the approved [student learning foundation](architecture/student-learning.md)
+in 0011: immutable enrollment/preview snapshots and exact content-version activity.
+The [approved schema](engineering/task-005.5B-schema-proposal.md) and
+[report](engineering/task-005.5B-report.md) record D1-D4, source deviations and actual
+verification. Runtime permission fences remain closed; activity is never mastery.
+
 Task 005.5A adds the [durable operations foundation](architecture/durable-operations.md)
 in 0010: five operations tables and internal synthetic lease/outbox/idempotency/audit/
 usage ports. [Source decisions](engineering/durable-operations-source-deviations.md)

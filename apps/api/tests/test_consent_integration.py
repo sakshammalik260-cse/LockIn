@@ -653,10 +653,10 @@ def test_consent_migration_cycle(infrastructure: Infrastructure, engine) -> None
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0010",)
+        ).fetchone() == ("0011",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (26,)
+        ).fetchone() == (29,)
         assert c.execute(
             "SELECT has_table_privilege('lockin_app','lockin.consents','SELECT')"
         ).fetchone() == (False,)

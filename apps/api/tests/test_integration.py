@@ -112,7 +112,7 @@ def test_migration_upgrade_downgrade_repeated_upgrade(
     with infrastructure.migration_connection() as connection:
         assert connection.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0010",)
+        ).fetchone() == ("0011",)
     command.downgrade(config, "base")
     with infrastructure.migration_connection() as connection:
         assert connection.execute(
