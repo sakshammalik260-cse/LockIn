@@ -107,3 +107,7 @@ Read-only database composition requires a consistent catalog snapshot. The
 [report](task-005.4.5-report.md) records tests, synthetic measurements and historical
 replay limitations. Student readiness, adaptive schedules and production activation
 remain deferred. Recommended next: separately reviewed 0010 durable operations.
+
+## Task 005.5C implemented assessment engine
+
+`0012_assessment_engine` (down revision `0011`) implements `attempts` (`learning`) and `code_runs` (`coding`), pure deterministic `Decimal` scoring, atomic submit/grade + `lesson_progress` synchronization, learner-safe feedback without exposing private answer keys, Task `005.5D` mastery handoff DTOs, and a deferred code-execution metadata boundary (`DEC-007`). Untrusted sandbox execution, `0013` evidence/mastery models, public endpoints and LLM grading remain deferred. See [Task 005.5C report](task-005.5C-report.md).

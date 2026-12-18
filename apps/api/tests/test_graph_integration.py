@@ -126,6 +126,8 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "enrollments",
                 "career_explorations",
                 "lesson_progress",
+                "attempts",
+                "code_runs",
                 "judge_cases",
                 "jobs",
                 "outbox",

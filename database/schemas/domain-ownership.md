@@ -427,6 +427,8 @@ Owner: **learning** (source label: learning); Owned lesson activity, separate fr
 
 ## attempts
 
+IMPLEMENTED Task 005.5C in 0012; internal synthetic assessment attempt lifecycle, exact content/review pins, deterministic quiz scoring and atomic progress sync; runtime/PUBLIC denied; AI grading, public endpoints and mastery admission deferred. See [Task 005.5C report](../../docs/engineering/task-005.5C-report.md). Source fields below remain evidence.
+
 Owner: **learning** (source label: learning); Owned answers, grading state, assistance and score. Plan 0012.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, mode, answer, hints_used, independent, state, created_at.
@@ -442,6 +444,8 @@ Owner: **learning** (source label: learning); Owned answers, grading state, assi
 - Review finding: Submit-only states do not model start/hint lifecycle; client mode/independent cannot confer eligibility. Add approved grading/version/terminal invariants.
 
 ## code_runs
+
+IMPLEMENTED Task 005.5C in 0012; coding-owned validated submission metadata, composite `(attempt_id, user_id, version_id)` binding and cancellation boundary; untrusted code execution explicitly deferred/unavailable (`DEC-007`). Source fields below remain evidence.
 
 Owner: **coding** (source label: learning); Owned code source reference, attempt linkage and sanitized terminal verdict. Plan 0012.
 

@@ -1,5 +1,11 @@
 # LockIn documentation index and precedence
 
+Task 005.5C implements the deterministic assessment engine and deferred code-run metadata
+boundary in `0012` (`attempts`, `code_runs`) across `learning`, `coding` and the internal
+application workflow. Runtime permission fences remain closed, untrusted code execution
+remains explicitly unavailable (`DEC-007`), and `0013` mastery estimation remains deferred.
+See the [Task 005.5C report](engineering/task-005.5C-report.md).
+
 Task 005.5B implements the approved [student learning foundation](architecture/student-learning.md)
 in 0011: immutable enrollment/preview snapshots and exact content-version activity.
 The [approved schema](engineering/task-005.5B-schema-proposal.md) and
