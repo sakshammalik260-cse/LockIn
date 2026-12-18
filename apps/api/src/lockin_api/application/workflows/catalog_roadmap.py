@@ -208,7 +208,8 @@ def _resource_rows(session: Session, ids: tuple[UUID, ...]):
             coalesce(v.body->'practice_refs','[]'::jsonb) ||
             coalesce(v.body->'assessment_refs','[]'::jsonb) ||
             coalesce(v.body->'rubric_refs','[]'::jsonb) ||
-            coalesce(v.body->'question_refs','[]'::jsonb)
+            coalesce(v.body->'question_refs','[]'::jsonb) ||
+            coalesce((SELECT scoring_spec->'rubric_refs' FROM lockin.question_keys WHERE version_id=v.id),'[]'::jsonb)
           ) x(value)
         ) SELECT id FROM refs LIMIT :cap
     """),
@@ -230,6 +231,7 @@ def _resource_rows(session: Session, ids: tuple[UUID, ...]):
            AND u.status='active' AND EXISTS(SELECT 1 FROM lockin.user_roles ur
               WHERE ur.user_id=r.reviewer_id AND ur.role IN ('reviewer','admin'))
           ) AS provenance_valid,
+          coalesce((SELECT scoring_spec->'rubric_refs' FROM lockin.question_keys WHERE version_id=v.id),'[]'::jsonb) AS rubric_refs,
           NOT EXISTS(SELECT 1 FROM jsonb_array_elements_text(v.body->'prerequisite_skill_ids') p(id)
             WHERE NOT EXISTS(SELECT 1 FROM lockin.skills s WHERE s.id=CAST(p.id AS uuid))) AS prerequisites_valid
         FROM lockin.content_versions v JOIN lockin.content_items i ON i.id=v.item_id
@@ -252,7 +254,7 @@ def _resource_rows(session: Session, ids: tuple[UUID, ...]):
 def _resources(
     session: Session,
     ids: tuple[UUID, ...],
-    role: RoleSnapshot,
+    role: RoleSnapshot | UUID | None,
     mode: str,
     policy: LicensePolicy,
 ) -> tuple[ResourceSnapshot, ...]:
@@ -318,7 +320,9 @@ def _resources(
                 not isinstance(payload, InterviewPayload) or bool(payload.question_refs)
             )
         )
-        references[identifier] = content_references(payload)
+        references[identifier] = content_references(payload) + tuple(
+            (UUID(v), ("project", "interview")) for v in row["rubric_refs"]
+        )
         snapshots[identifier] = ResourceSnapshot(
             identifier,
             row["item_id"],
@@ -343,7 +347,11 @@ def _resources(
             and s.references_valid
             and s.provenance_valid
             and s.material_fingerprint == s.review_fingerprint
-            and s.graph_id == role.version.graph_id
+            and (
+                role is None
+                or s.graph_id
+                == (role if isinstance(role, UUID) else role.version.graph_id)
+            )
             and s.graph_state in states
             and s.state in {"published", "retired"}
             and s.license in policy.allowed

@@ -6,7 +6,7 @@ services:
       - type: tmpfs
         target: /var/lib/postgresql/data
         tmpfs:
-          size: 536870912
+          size: 2147483648
       - type: bind
         source: ./infrastructure/docker/postgres/init/001-enable-vector.sql
         target: /docker-entrypoint-initdb.d/001-enable-vector.sql

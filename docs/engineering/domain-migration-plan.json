@@ -183,7 +183,7 @@
   },
   {
     "proposed_revision": "0011",
-    "label": "enrollment_progress",
+    "label": "learning_progress",
     "linear_down_revision": "0010",
     "tables_in_create_order": [
       "enrollments",
@@ -195,13 +195,13 @@
       "0007",
       "0008"
     ],
-    "approval_and_activation_gate": "DEC-001/004: active enrollment uniqueness, version preservation, progress has no mastery authority.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "approval_and_activation_gate": "Task 005.5B continuation explicitly approves D1-D4 and exactly three tables; no runtime grants, operational RLS, public API, providers or grading",
+    "status": "IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred",
+    "constraints": "Approved immutable 32 MiB snapshots, one active-or-paused enrollment, append-only exploration, exact version composite activity and 64 KiB typed progress; all FKs NO ACTION; see approved schema proposal",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All 666 prior unit/engineering and 160 PostgreSQL identities preserved; new learning regressions and exact PostgreSQL inventory; actual gates in task-005.5B-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {

@@ -1,15 +1,15 @@
 # Incremental domain migration inventory
 
-Task 005.5A update, 18 December 2026. Original Task 005.1 planning is retained in Git
+Task 005.5B update, 18 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
-  implemented in 0006; role templates are implemented in 0007 and draft content in 0008 and internal governance in 0009, plus durable operations in 0010. Later uncreated labels remain illustrative;
+  implemented in 0006; role templates are implemented in 0007 and draft content in 0008 and internal governance in 0009, plus durable operations in 0010 and approved student learning in 0011. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -34,7 +34,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0008 | learning_content | content_items, content_versions, content_skills | 0003, 0004 | 0007 | implemented |
 | 0009 | content_governance | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | implemented |
 | 0010 | durable_operations | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | implemented synthetic foundation |
-| 0011 | enrollment_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | proposal |
+| 0011 | learning_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | implemented synthetic foundation |
 | 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | proposal |
 | 0013 | evidence_projections | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | proposal |
 | 0014 | revision_reports | revision_states, weekly_reports | 0003, 0004, 0013 | 0013 | proposal |
@@ -147,12 +147,12 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
 - Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
 
-### 0011: enrollment_progress
+### 0011: learning_progress
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-001/004: active enrollment uniqueness, version preservation, progress has no mastery authority.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
+- Status: IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration/activity only; runtime denied; grading/mastery/readiness deferred
+- Approval/activation: Explicit continuation approval D1-D4; [schema and deviations](task-005.5B-schema-proposal.md), [verification report](task-005.5B-report.md). Runtime activation remains denied.
+- Constraints: Approved immutable 32 MiB snapshots, one active-or-paused enrollment, append-only exploration and composite activity with 64 KiB state; all FKs NO ACTION; see approved schema proposal
+- Security: No-policy RLS without FORCE and zero runtime/PUBLIC table/function grants; reprovisioning removes column grants. Operational activation remains deferred.
 - Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
 - Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
 - Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy

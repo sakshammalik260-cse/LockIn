@@ -89,3 +89,27 @@ Explicit authorization implements C7 direction from the [checkpoint](../engineer
 ## Task 005.4.4 bounded C8 authorization (16 December 2026)
 
 The developer authorized 0009's four source tables and internal synthetic review/publication/restoration under C8. [Report](../engineering/task-005.4.4-report.md) finalizes typed keys/rubrics/cases/assets, exact revision/fingerprint binding, active independent reviewer/admin eligibility and synthetic license policy. Original learning/coding ownership is retained with application-level orchestration. Existing global-role mutation denial is preserved. No production authentication/grants, actual grading/execution, uploads, new dependencies or durable audit/outbox are approved.
+
+
+## Task 005.5B explicit continuation approval (18 December 2026)
+
+The developer approved D1-D4 of the [three-table proposal](../engineering/task-005.5B-schema-proposal.md)
+after the historical snapshot checkpoint. Exactly enrollments/career_explorations
+(career) and lesson_progress (learning) are implemented in 0011_learning_progress,
+down revision 0010. This resolves snapshot persistence, one active-or-paused enrollment,
+strict interval activity and factual coverage for this synthetic foundation only.
+
+Implementation clarifications: canonical input JSON is retained as text in the JSONB
+schema-1 envelope so PostgreSQL can verify its SHA-256 without storing a second copy;
+32 MiB is enforced before SQL and by CHECK. UUID/Decimal round trips are exact. Unused
+role labels/timestamps are excluded from semantic inputs. Historical replay requires
+retaining compatible algorithm code and conveys no current media entitlement.
+The combined [lock order](../architecture/student-learning.md) was documented before
+implementation; READ ONLY/REPEATABLE READ capture and READ COMMITTED mutations remain
+separate. Compatible idempotency replays return current owned projections, without
+reapplying changes. Explicit video completion requires complete reported interval
+coverage; playback remains unverified activity. Empty/missing resources never imply
+completion, and shared curriculum never implies mastery. Only two minimal lifecycle
+event types are registered. Runtime grants/policies, authentication, grading, mastery,
+readiness, switching, destructive reset and production privacy activation remain deferred.
+See the [implementation report](../engineering/task-005.5B-report.md) for actual results.

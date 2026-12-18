@@ -297,7 +297,7 @@ def _canonical(value: object) -> object:
     return value
 
 
-def input_fingerprint(inputs: RoadmapInputs) -> str:
+def canonical_input_bytes(inputs: RoadmapInputs) -> bytes:
     """Canonical JSON UTF-8, sorted object keys, compact separators, SHA-256.
 
     Ignore lifecycle timestamps/revision counters; include effective state, exact
@@ -338,11 +338,13 @@ def input_fingerprint(inputs: RoadmapInputs) -> str:
         "resources": resources,
         "allowed_licenses": sorted(inputs.allowed_licenses),
     }
-    return hashlib.sha256(
-        json.dumps(
-            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-        ).encode("utf-8")
-    ).hexdigest()
+    return json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+
+
+def input_fingerprint(inputs: RoadmapInputs) -> str:
+    return hashlib.sha256(canonical_input_bytes(inputs)).hexdigest()
 
 
 def build_roadmap(inputs: RoadmapInputs) -> Roadmap:
