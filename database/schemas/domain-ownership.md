@@ -1,5 +1,11 @@
 # Complete database ownership proposal
 
+Task 005.5A implements operations-owned jobs, outbox, idempotency_keys, audit_events
+and usage_events in 0010. Source constraints below remain evidence; actual contracts
+are in the [reconciliation](../../docs/engineering/durable-operations-source-deviations.md)
+and [report](../../docs/engineering/task-005.5A-report.md). Runtime activation and privacy
+retention remain deferred.
+
 Task 005.1; **pending developer approval**. All 61 original tables retained, each assigned exactly one proposed owner. This is a planning registry, not ORM code, DDL or a migration. Source constraints below describe immutable schema.sql, not the current database. JSON and CSV provide complete machine-readable detail. Existing [source entity registry](README.md) retains exact definitions; do not overwrite it with proposed corrections. See [identity](../../docs/architecture/domain-foundation/identity-privacy.md), [evidence](../../docs/architecture/domain-foundation/evidence-integrity.md), [migration plan](../../docs/engineering/domain-migration-plan.md) and [review decisions](../../docs/architecture/domain-foundation/decision-proposals.md).
 
 | Owner | Tables |

@@ -201,7 +201,7 @@ def run_tests(env: dict[str, str]) -> None:
             ],
             env,
         )
-        verify_junit(report, minimum=141)
+        verify_junit(report, minimum=160)
         required = {
             "test_transaction_shared_connection_rejected",
             "test_transaction_physical_boundary[commit]",
@@ -344,6 +344,25 @@ def run_tests(env: dict[str, str]) -> None:
             "test_roadmap_bounded_queries_and_overflow",
             "test_roadmap_readonly_transaction_and_snapshot",
             "test_roadmap_deterministic_read_and_no_writes",
+            "test_operations_schema_constraints",
+            "test_operations_job_lifecycle_and_renewal",
+            "test_operations_concurrent_job_claims",
+            "test_operations_expired_job_recovery_and_stale_fencing",
+            "test_operations_retry_limits_and_scheduling",
+            "test_operations_job_cancellation",
+            "test_operations_transaction_rollback_and_outbox_atomicity",
+            "test_operations_concurrent_outbox_claims",
+            "test_operations_outbox_duplicate_delivery_and_recovery",
+            "test_operations_outbox_terminal_failure",
+            "test_operations_idempotency_replay_and_conflict",
+            "test_operations_concurrent_idempotency_requests",
+            "test_operations_idempotency_interruption_and_incomplete_commit",
+            "test_operations_idempotency_expiry_and_fencing",
+            "test_operations_audit_append_only_and_metadata",
+            "test_operations_usage_exact_and_duplicate_rejection",
+            "test_operations_bounded_batch_and_deterministic_order",
+            "test_operations_runtime_denial_and_reprovision",
+            "test_operations_migration_cycle",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")

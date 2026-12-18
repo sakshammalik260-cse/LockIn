@@ -89,7 +89,7 @@ def test_content_schema_constraints(owner_engine) -> None:
         author, graph_id, skills = _catalog(s)
         draft = _draft(s, "lesson", author, graph_id, skills[1])
         inspector = inspect(s.connection())
-        assert len(Base.metadata.tables) == 20
+        assert len(Base.metadata.tables) == 25
         assert set(TABLES) <= set(inspector.get_table_names(schema="lockin"))
         assert {
             c["name"]
@@ -662,7 +662,7 @@ def test_content_migration_cycle(infrastructure: Infrastructure, owner_engine) -
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0009",)
+        ).fetchone() == ("0010",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (21,)
+        ).fetchone() == (26,)
