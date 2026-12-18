@@ -1,10 +1,12 @@
 # CI and engineering quality gates
 
-Task 005.5A retains all 141 prior PostgreSQL identities and adds 19 exact operations
-identities, minimum **160 passes with zero failures/errors/skips**. The engineering
-identity gate rejects unrelated replacements. Each operations test uses a fresh database
-inside the runner's owned tmpfs server; no developer database/volume is attached.
-See the [report](task-005.5A-report.md) for execution evidence and fixture clock handling.
+Task 005.5B preserves all 160 prior PostgreSQL identities and adds 36 exact learning
+identities: minimum **196 passes with zero failures/errors/skips**. The engineering
+identity gates reject unrelated replacements. Each operations/learning case uses a
+fresh database inside the owned temporary server; no developer database/volume is attached.
+The PostgreSQL tmpfs ceiling is now 2 GiB (allocated on demand): the expanded suite
+exhausted the former 512 MiB during its first run. Image pins, loopback bindings,
+cleanup and all no-skip gates are preserved. See [execution evidence](task-005.5B-report.md).
 
 ## Architecture and triggers
 

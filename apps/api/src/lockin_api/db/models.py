@@ -1,6 +1,7 @@
 """Explicit, side-effect-free registration of implemented models only."""
 
 from lockin_api.campus.models import Institution, Membership
+from lockin_api.career.models import CareerExploration, Enrollment
 from lockin_api.catalog.models import (
     Asset,
     CareerRole,
@@ -29,17 +30,20 @@ __all__ = [
     "Asset",
     "AuditEvent",
     "AuthIdentity",
+    "CareerExploration",
     "CareerRole",
     "Consent",
     "ContentItem",
     "ContentReview",
     "ContentSkill",
     "ContentVersion",
+    "Enrollment",
     "GraphVersion",
     "IdempotencyKey",
     "Institution",
     "Job",
     "JudgeCase",
+    "LessonProgress",
     "Membership",
     "OutboxEvent",
     "Profile",
@@ -53,4 +57,4 @@ __all__ = [
 ]
 
 from lockin_api.coding.models import JudgeCase
-from lockin_api.learning.models import QuestionKey
+from lockin_api.learning.models import LessonProgress, QuestionKey

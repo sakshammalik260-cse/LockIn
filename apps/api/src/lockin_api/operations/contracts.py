@@ -49,7 +49,13 @@ class AuditMetadata(SyntheticEvent):
 
 
 JOB_TYPES = MappingProxyType({("synthetic.noop", 1): SyntheticJob})
-EVENT_TYPES = MappingProxyType({("synthetic.recorded", 1): SyntheticEvent})
+EVENT_TYPES = MappingProxyType(
+    {
+        ("synthetic.recorded", 1): SyntheticEvent,
+        ("learning.enrollment.created", 1): SyntheticEvent,
+        ("learning.resource.completed", 1): SyntheticEvent,
+    }
+)
 USAGE_UNITS = MappingProxyType(
     {
         "ai_request": "request",
@@ -118,8 +124,34 @@ def decode_payload(
         raise OperationsError("payload_invalid") from None
 
 
-def request_fingerprint(request: SyntheticRequest) -> str:
-    if type(request) is not SyntheticRequest or type(request.schema_version) is not int:
+@dataclass(frozen=True, slots=True)
+class OperationContract:
+    name: str
+    request_model: type[StrictPayload]
+
+
+SYNTHETIC_OPERATIONS = (OperationContract("synthetic.command", SyntheticRequest),)
+
+
+def request_fingerprint(
+    request: StrictPayload,
+    *,
+    operation: str = "synthetic.command",
+    catalogue: tuple[OperationContract, ...] = SYNTHETIC_OPERATIONS,
+) -> str:
+    if (
+        type(catalogue) is not tuple
+        or not 1 <= len(catalogue) <= 32
+        or len({c.name for c in catalogue}) != len(catalogue)
+    ):
+        raise OperationsError("operation_catalogue_invalid")
+    contract = next((c for c in catalogue if c.name == operation), None)
+    if contract is None:
+        raise OperationsError("operation_scope_invalid")
+    if (
+        type(request) is not contract.request_model
+        or type(request.schema_version) is not int
+    ):
         raise OperationsError("request_invalid")
     encoded = json.dumps(
         validated_model(request).model_dump(mode="json"),

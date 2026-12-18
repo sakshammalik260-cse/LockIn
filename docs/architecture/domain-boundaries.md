@@ -27,3 +27,11 @@ SDD block 23 defines proposed logical ownership. No product modules exist yet. O
 | Operations | Jobs/outbox, audit, notifications, entitlements, quotas, billing, monitoring. |
 
 Tables and FK dependencies: [entity registry](../../database/schemas/README.md). Use server-derived actor context across boundaries, avoid exposing ORM entities as browser DTOs, and use atomic transactions/outbox for state changes. External integration clients belong behind scoped backend adapters. Frontend shells share reviewed primitives; hidden tests/provider credentials stay outside the browser bundle.
+
+
+Task 005.5B implements career-owned enrollments and exploration history, learning-owned
+exact-version activity, and application composition for roadmap summaries. Learning has
+no import dependency on career; operations accepts an explicit typed request catalogue.
+The [student learning contract](student-learning.md) defines synthetic ownership, lock
+ordering and current eligibility. This adds no grading, evidence/mastery, public ingress
+or runtime activation.
