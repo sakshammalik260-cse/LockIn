@@ -124,6 +124,11 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "assets",
                 "question_keys",
                 "judge_cases",
+                "jobs",
+                "outbox",
+                "idempotency_keys",
+                "audit_events",
+                "usage_events",
             }
             indexes = set(
                 connection.scalars(

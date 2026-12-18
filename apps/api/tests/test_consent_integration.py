@@ -91,7 +91,7 @@ def test_consent_schema_constraints(engine) -> None:
         {"p": "unknown"},
         {"v": ""},
         {"v": "a" * 65},
-        {"v": "Ã©"},
+        {"v": "ÃƒÂ©"},
         {"v": "v1\n"},
         {"e": -1},
         {"e": None},
@@ -653,10 +653,10 @@ def test_consent_migration_cycle(infrastructure: Infrastructure, engine) -> None
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0009",)
+        ).fetchone() == ("0010",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (21,)
+        ).fetchone() == (26,)
         assert c.execute(
             "SELECT has_table_privilege('lockin_app','lockin.consents','SELECT')"
         ).fetchone() == (False,)

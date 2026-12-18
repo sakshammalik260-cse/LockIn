@@ -4770,7 +4770,7 @@
   },
   {
     "table": "jobs",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
     "source_domain": "ops",
     "proposed_owning_domain": "operations",
     "purpose": "Owned or privileged background work with leases and sanitized results",
@@ -4867,11 +4867,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Nonnegative attempts, lease ownership/fencing, terminal/cancel compare-and-swap and owned result projection missing; payload cannot carry arbitrary executable instructions."
+    "findings_and_proposed_corrections": "Nonnegative attempts, lease ownership/fencing, terminal/cancel compare-and-swap and owned result projection missing; payload cannot carry arbitrary executable instructions.; implemented definitions differ from preserved source fields; see docs/engineering/durable-operations-source-deviations.md and task-005.5A-report.md"
   },
   {
     "table": "outbox",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
     "source_domain": "ops",
     "proposed_owning_domain": "operations",
     "purpose": "Transactional reference-only at-least-once event delivery",
@@ -4959,11 +4959,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "aggregate_id is polymorphic and delivery lacks consumer-level dedupe/dead-letter state; define typed versioned events and atomic source write."
+    "findings_and_proposed_corrections": "aggregate_id is polymorphic and delivery lacks consumer-level dedupe/dead-letter state; define typed versioned events and atomic source write.; implemented definitions differ from preserved source fields; see docs/engineering/durable-operations-source-deviations.md and task-005.5A-report.md"
   },
   {
     "table": "idempotency_keys",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
     "source_domain": "ops",
     "proposed_owning_domain": "operations",
     "purpose": "Actor/method/route/request-hash mutation replay protection",
@@ -5056,11 +5056,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "route must canonically include HTTP method + normalized route and actor; define 24h proposal, in-flight serialization/hash mismatch and response redaction."
+    "findings_and_proposed_corrections": "route must canonically include HTTP method + normalized route and actor; define 24h proposal, in-flight serialization/hash mismatch and response redaction.; implemented definitions differ from preserved source fields; see docs/engineering/durable-operations-source-deviations.md and task-005.5A-report.md"
   },
   {
     "table": "audit_events",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
     "source_domain": "ops",
     "proposed_owning_domain": "operations",
     "purpose": "Privileged append-only minimal security/content/admin activity trail",
@@ -5140,7 +5140,7 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "target_id polymorphic and JSON may leak PII; approve append-only writer, trusted request metadata and redaction/erasure exception policy."
+    "findings_and_proposed_corrections": "target_id polymorphic and JSON may leak PII; approve append-only writer, trusted request metadata and redaction/erasure exception policy.; implemented definitions differ from preserved source fields; see docs/engineering/durable-operations-source-deviations.md and task-005.5A-report.md"
   },
   {
     "table": "provider_events",
@@ -5187,7 +5187,7 @@
   },
   {
     "table": "usage_events",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
     "source_domain": "ops",
     "proposed_owning_domain": "operations",
     "purpose": "Provider usage/cost accounting and proposed reservation reconciliation",
@@ -5274,6 +5274,6 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Token counters lack nonnegative CHECKs; cost reservation/reconciliation states, timeout refunds and global/user budget locking absent. No AI call until budget gate designed."
+    "findings_and_proposed_corrections": "Token counters lack nonnegative CHECKs; cost reservation/reconciliation states, timeout refunds and global/user budget locking absent. No AI call until budget gate designed.; implemented definitions differ from preserved source fields; see docs/engineering/durable-operations-source-deviations.md and task-005.5A-report.md"
   }
 ]

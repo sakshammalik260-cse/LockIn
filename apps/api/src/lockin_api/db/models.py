@@ -16,10 +16,18 @@ from lockin_api.catalog.models import (
 )
 from lockin_api.consent.models import Consent
 from lockin_api.identity.models import AppUser, AuthIdentity, Profile, UserRole
+from lockin_api.operations.models import (
+    AuditEvent,
+    IdempotencyKey,
+    Job,
+    OutboxEvent,
+    UsageEvent,
+)
 
 __all__ = [
     "AppUser",
     "Asset",
+    "AuditEvent",
     "AuthIdentity",
     "CareerRole",
     "Consent",
@@ -28,15 +36,19 @@ __all__ = [
     "ContentSkill",
     "ContentVersion",
     "GraphVersion",
+    "IdempotencyKey",
     "Institution",
+    "Job",
     "JudgeCase",
     "Membership",
+    "OutboxEvent",
     "Profile",
     "QuestionKey",
     "RoleRequirement",
     "RoleVersion",
     "Skill",
     "SkillEdge",
+    "UsageEvent",
     "UserRole",
 ]
 

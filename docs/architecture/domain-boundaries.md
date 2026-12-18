@@ -1,5 +1,10 @@
 # Domain boundaries
 
+Task 005.5A: the root operations module owns the five-table
+[durable foundation](durable-operations.md). Typed ports compose with caller-owned
+transactions. Future handlers belong in composition; no production worker, provider
+or student workflow is activated.
+
 Task 005.4.5: catalog owns the pure [generic roadmap projection](catalog-roadmap.md)
 and immutable contracts; application/workflows owns bounded read-only composition
 with governance provenance. Career/planning/intelligence consume snapshots without

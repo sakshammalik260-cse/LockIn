@@ -1,4 +1,9 @@
 # LockIn documentation index and precedence
+
+Task 005.5A adds the [durable operations foundation](architecture/durable-operations.md)
+in 0010: five operations tables and internal synthetic lease/outbox/idempotency/audit/
+usage ports. [Source decisions](engineering/durable-operations-source-deviations.md)
+and [verification](engineering/task-005.5A-report.md) delimit scope; runtime remains denied.
 Task 004 integration, 1 December 2026. Documentation is reviewable; planned product behavior is not implemented. Maintainer responsibilities below identify document stewardship, not assignments to individual developers.
 
 ## Authority

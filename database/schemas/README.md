@@ -1,5 +1,10 @@
 # Proposed database entity registry and migration review
 
+Task 005.5A adds five operations tables in 0010: 25 registered domain models, 26 tables
+including history. Original 61-table source definitions remain unchanged. See
+[reconciliation](../../docs/engineering/durable-operations-source-deviations.md) and
+[report](../../docs/engineering/task-005.5A-report.md); runtime activation remains denied.
+
 Task 005.1 follow-up: [complete domain ownership proposal](domain-ownership.md), [machine JSON](domain-ownership.json) and [CSV](domain-ownership.csv) add per-table keys/cardinality/access/retention/requirements/API mappings and migration dependencies. Source definitions below remain unchanged evidence; proposed ownership/corrections require developer approval. See the [incremental plan](../../docs/engineering/domain-migration-plan.md) before any future model or revision.
 
 61 CREATE TABLE statements parsed from immutable schema.sql; zero domain migrations are created. [Machine registry](entity-registry.json) retains full definitions (all columns, PK/FK/check/unique constraints), explicit indexes, ownership/isolation/lifecycle fields and parent dependencies. The source SQL is never executed. DATABASE.md lists the same table names; ERs are partial projections, not authoritative full schema.
