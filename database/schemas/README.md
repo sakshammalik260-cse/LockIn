@@ -1,5 +1,9 @@
 # Proposed database entity registry and migration review
 
+Task 005.5C adds `attempts` (learning) and `code_runs` (coding) in `0012`:
+30 registered domain models, 31 tables including migration history. See the
+[Task 005.5C report](../../docs/engineering/task-005.5C-report.md).
+
 Task 005.5B adds exactly enrollments, career_explorations and lesson_progress in 0011:
 28 registered domain models, 29 tables including migration history. See the
 [approved schema](../../docs/engineering/task-005.5B-schema-proposal.md) and

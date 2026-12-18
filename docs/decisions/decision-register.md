@@ -113,3 +113,16 @@ completion, and shared curriculum never implies mastery. Only two minimal lifecy
 event types are registered. Runtime grants/policies, authentication, grading, mastery,
 readiness, switching, destructive reset and production privacy activation remain deferred.
 See the [implementation report](../engineering/task-005.5B-report.md) for actual results.
+
+## Task 005.5C assessment engine foundation (18 December 2026)
+
+Task 005.5C implements the two-table `0012_assessment_engine` slice (`lockin.attempts`
+owned by `learning` and `lockin.code_runs` owned by `coding`), down revision `0011`,
+with 30 registered domain models and no additional tables. Deterministic scoring uses
+exact Python `Decimal` (`ROUND_HALF_EVEN` to 6 places), strict answer validation and
+persisted `question_keys.AnswerSpec` (`exact` / `alternatives` on `question_id="main"`).
+Explicit persisted multi-question assessments, MCQ option lists, numerical tolerances,
+partial-credit policies, negative marking and feedback-release timing policies are not
+in the existing `AnswerSpec`/`AssessmentPayload` schemas and remain open contract gaps
+requiring future developer approval. Code execution remains explicitly unavailable
+(`DEC-007`). See the [Task 005.5C report](../engineering/task-005.5C-report.md).

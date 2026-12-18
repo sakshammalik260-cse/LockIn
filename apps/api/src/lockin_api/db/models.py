@@ -28,10 +28,12 @@ from lockin_api.operations.models import (
 __all__ = [
     "AppUser",
     "Asset",
+    "Attempt",
     "AuditEvent",
     "AuthIdentity",
     "CareerExploration",
     "CareerRole",
+    "CodeRun",
     "Consent",
     "ContentItem",
     "ContentReview",
@@ -56,5 +58,5 @@ __all__ = [
     "UserRole",
 ]
 
-from lockin_api.coding.models import JudgeCase
-from lockin_api.learning.models import LessonProgress, QuestionKey
+from lockin_api.coding.models import CodeRun, JudgeCase
+from lockin_api.learning.models import Attempt, LessonProgress, QuestionKey

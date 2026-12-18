@@ -216,13 +216,13 @@
       "0004",
       "0008"
     ],
-    "approval_and_activation_gate": "DEC-004/005/007: freeze start/hint/submit/terminal states, ownership composites, job binding and private case access.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "approval_and_activation_gate": "Task 005.5C implements deterministic assessment engine and deferred code-run boundary across attempts and code_runs; no runtime grants, operational RLS, public API, untrusted code execution or mastery projection",
+    "status": "IMPLEMENTED Task 005.5C in 0012; synthetic deterministic quiz scoring, immutable attempt provenance and deferred code-run metadata only; runtime denied; sandbox execution and mastery admission deferred",
+    "constraints": "Approved attempt lifecycle, revision CAS, pinned content_fingerprint/review_revision, 64 KiB JSONB envelopes, NUMERIC(12,6) scoring precision, composite owner/version attempt FK on code_runs; all FKs NO ACTION",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All 775 prior unit/engineering and 196 PostgreSQL identities preserved; new scoring/assessment unit and PostgreSQL integration regressions added; actual gates in task-005.5C-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {
