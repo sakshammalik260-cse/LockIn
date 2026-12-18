@@ -5,7 +5,7 @@ history. This current inventory separates executed implementation from future pr
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning, 0012 assessment engine. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
@@ -35,7 +35,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0009 | content_governance | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | implemented |
 | 0010 | durable_operations | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | implemented synthetic foundation |
 | 0011 | learning_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | implemented synthetic foundation |
-| 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | proposal |
+| 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | implemented synthetic foundation |
 | 0013 | evidence_projections | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | proposal |
 | 0014 | revision_reports | revision_states, weekly_reports | 0003, 0004, 0013 | 0013 | proposal |
 | 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | proposal |
@@ -160,10 +160,10 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0012: assessment_runs
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-004/005/007: freeze start/hint/submit/terminal states, ownership composites, job binding and private case access.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
+- Status: IMPLEMENTED Task 005.5C in 0012; deterministic quiz scoring, immutable graded provenance, atomic learning-progress sync and deferred code-run metadata boundary; runtime denied; untrusted code execution, public APIs and mastery estimation deferred
+- Approval/activation: Task 005.5C authorization across `attempts` and `code_runs` in `0012_assessment_engine`, down revision `0011`. See [Task 005.5C report](task-005.5C-report.md).
+- Constraints: `in_progress -> submitted -> graded/failed` and `in_progress -> cancelled` guards, CAS `revision >= 1`, immutable `content_fingerprint`/`content_review_revision` pins, 64 KiB JSONB envelopes, exact `NUMERIC(12,6)` points/score, server-derived `independent`, composite FK `(attempt_id, user_id, version_id)` on `code_runs`, all FKs `NO ACTION`.
+- Security: No-policy RLS without FORCE and zero runtime/PUBLIC table, column or function grants. Operational activation and untrusted sandbox runner remain denied (`DEC-007`).
 - Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
 - Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
 - Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
