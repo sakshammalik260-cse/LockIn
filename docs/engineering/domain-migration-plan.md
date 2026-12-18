@@ -1,15 +1,15 @@
 # Incremental domain migration inventory
 
-Task 005.4.4 update, 16 December 2026. Original Task 005.1 planning is retained in Git
+Task 005.5A update, 18 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
-  implemented in 0006; role templates are implemented in 0007 and draft content in 0008 and internal governance in 0009. Later uncreated labels remain illustrative;
+  implemented in 0006; role templates are implemented in 0007 and draft content in 0008 and internal governance in 0009, plus durable operations in 0010. Later uncreated labels remain illustrative;
   these numbers, tables and activation decisions remain unapproved proposals.
 - Use one linear head. Models share Base/lockin metadata and explicit registration;
   revisions contain frozen SQL. No startup migrations, reference SQL execution or create_all.
@@ -33,7 +33,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0007 | role_templates | career_roles, role_versions, role_requirements | 0003 | 0006 | implemented |
 | 0008 | learning_content | content_items, content_versions, content_skills | 0003, 0004 | 0007 | implemented |
 | 0009 | content_governance | content_reviews, assets, question_keys, judge_cases | 0004, 0008 | 0008 | implemented |
-| 0010 | operations_core | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | proposal |
+| 0010 | durable_operations | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | implemented synthetic foundation |
 | 0011 | enrollment_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | proposal |
 | 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | proposal |
 | 0013 | evidence_projections | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | proposal |
@@ -326,3 +326,8 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 ## Task 005.4.2 implemented 0007
 
 Three catalog-owned role tables, approved C1-C6; 13 domain models and head 0007. Prior revisions are unchanged. Synthetic structural publication and internal snapshots only; content 0008/0009, real review/audit, student enrollment and personalization remain deferred. See [report](task-005.4.2-report.md).
+
+Task 005.5A: [source decisions](durable-operations-source-deviations.md),
+[architecture](../architecture/durable-operations.md) and [verification report](task-005.5A-report.md)
+record exact lease/retry/idempotency/ledger contracts. No runtime grant, provider,
+production worker, product integration or privacy-retention activation is implied.

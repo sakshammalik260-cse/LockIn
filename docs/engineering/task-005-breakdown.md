@@ -1,5 +1,10 @@
 # Task 005 implementation breakdown proposal
 
+Task 005.5A implements the [durable operations foundation](../architecture/durable-operations.md)
+in 0010 with five planned tables. [Report](task-005.5A-report.md) records actual
+verification, source decisions and boundaries. Production workers, product integration,
+providers and retention remain deferred; future activation requires separate review.
+
 All slices require developer approval. This is sequencing, not authority to code, migrate, assign people or provision services. Original 30 FR/9 NFR/116 trace entries remain; source P1/P2 functions are not deleted or silently committed to the 90-day deadline.
 
 ## Exact recommended Task 005.2

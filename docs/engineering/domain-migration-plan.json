@@ -160,7 +160,7 @@
   },
   {
     "proposed_revision": "0010",
-    "label": "operations_core",
+    "label": "durable_operations",
     "linear_down_revision": "0009",
     "tables_in_create_order": [
       "jobs",
@@ -172,13 +172,13 @@
     "physical_parent_revisions": [
       "0004"
     ],
-    "approval_and_activation_gate": "DEC-003/005/006: typed minimal payloads, idempotency method scope, quotas/reservations and scrubbed audit retention.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
-    "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
+    "approval_and_activation_gate": "Task 005.5A explicitly authorizes exactly five operations tables and internal synthetic services; no production activation, privacy retention, quotas, provider_events or notifications",
+    "status": "IMPLEMENTED Task 005.5A in 0010; internal synthetic durable operations only; runtime denied; production workers, retention and product workflows deferred",
+    "constraints": "Source reconciliation documented before implementation in durable-operations-source-deviations.md; strict versioned payloads, guarded leases/terminal states, atomic idempotency, append-only audit/usage, exact finite numeric bounds",
+    "security": "NO ACTION identity references; all five tables RLS enabled/no policies/no FORCE and zero runtime/PUBLIC privileges; four invoker guard functions; existing permission fence retained",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All 584 prior unit/engineering cases and 141 required PostgreSQL identities preserved; 19 new exact operations PostgreSQL identities; see task-005.5A-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {

@@ -1,5 +1,11 @@
 # CI and engineering quality gates
 
+Task 005.5A retains all 141 prior PostgreSQL identities and adds 19 exact operations
+identities, minimum **160 passes with zero failures/errors/skips**. The engineering
+identity gate rejects unrelated replacements. Each operations test uses a fresh database
+inside the runner's owned tmpfs server; no developer database/volume is attached.
+See the [report](task-005.5A-report.md) for execution evidence and fixture clock handling.
+
 ## Architecture and triggers
 
 Four GitHub Actions workflows run on Ubuntu 24.04 hosted runners:
