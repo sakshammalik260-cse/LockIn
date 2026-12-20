@@ -17,6 +17,7 @@ from lockin_api.catalog.models import (
 )
 from lockin_api.consent.models import Consent
 from lockin_api.identity.models import AppUser, AuthIdentity, Profile, UserRole
+from lockin_api.intelligence.models import EvidenceEvent, ModelVersion, SkillEstimate
 from lockin_api.operations.models import (
     AuditEvent,
     IdempotencyKey,
@@ -40,6 +41,7 @@ __all__ = [
     "ContentSkill",
     "ContentVersion",
     "Enrollment",
+    "EvidenceEvent",
     "GraphVersion",
     "IdempotencyKey",
     "Institution",
@@ -47,6 +49,7 @@ __all__ = [
     "JudgeCase",
     "LessonProgress",
     "Membership",
+    "ModelVersion",
     "OutboxEvent",
     "Profile",
     "QuestionKey",
@@ -54,6 +57,7 @@ __all__ = [
     "RoleVersion",
     "Skill",
     "SkillEdge",
+    "SkillEstimate",
     "UsageEvent",
     "UserRole",
 ]

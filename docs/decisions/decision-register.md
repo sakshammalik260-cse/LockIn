@@ -126,3 +126,16 @@ partial-credit policies, negative marking and feedback-release timing policies a
 in the existing `AnswerSpec`/`AssessmentPayload` schemas and remain open contract gaps
 requiring future developer approval. Code execution remains explicitly unavailable
 (`DEC-007`). See the [Task 005.5C report](../engineering/task-005.5C-report.md).
+
+## Task 005.5D D1-D5 explicit implementation approval (21 December 2026)
+
+The developer approved D1-D5 of the [three-table schema contract](../engineering/task-005.5D-schema-proposal.md)
+and clarified first committed admission versus earliest observation, compatible replay
+after retirement, immutable canonical configurations, no-op revisions, assisted/mode
+exclusion, quantization boundaries, explicit historical time axes and atomic grading
+versus backfill. Exactly 0013 adds three intelligence-owned tables with preserved
+permission fences and no fourth table or dependency. [Architecture](../architecture/evidence-mastery.md)
+defines the implemented contracts; the [report](../engineering/task-005.5D-report.md)
+records actual verification. This resolves the approved statistical/persistence subset
+of DEC-004/005/006 only. Production calibration/activation, richer question attribution,
+providers, privacy activation, readiness and adaptive scheduling remain deferred.

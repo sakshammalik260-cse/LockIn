@@ -111,3 +111,14 @@ remain deferred. Recommended next: separately reviewed 0010 durable operations.
 ## Task 005.5C implemented assessment engine
 
 `0012_assessment_engine` (down revision `0011`) implements `attempts` (`learning`) and `code_runs` (`coding`), pure deterministic `Decimal` scoring, atomic submit/grade + `lesson_progress` synchronization, learner-safe feedback without exposing private answer keys, Task `005.5D` mastery handoff DTOs, and a deferred code-execution metadata boundary (`DEC-007`). Untrusted sandbox execution, `0013` evidence/mastery models, public endpoints and LLM grading remain deferred. See [Task 005.5C report](task-005.5C-report.md).
+
+## Task 005.5D implemented evidence and synthetic mastery
+
+Under explicit D1-D5 approval, 0013 adds exactly model_versions, evidence_events and
+skill_estimates (intelligence): authoritative validated singleton observations,
+immutable synthetic BKT configuration, bounded deterministic replay and versioned
+projections. Grading composition/backfill and read-only enrollment-roadmap projection
+preserve domain boundaries. No public API, provider, calibrated confidence/readiness
+score, career switch or scheduling. See [architecture](../architecture/evidence-mastery.md)
+and [verification report](task-005.5D-report.md). Next: review evidence lifecycle and
+long-history policy, followed by separately approved 0014 revision/report contracts.

@@ -1,11 +1,17 @@
 # Incremental domain migration inventory
 
+Task 005.5D implements **0013_evidence_mastery**, down revision 0012, under the
+[approved D1-D5 contract](task-005.5D-schema-proposal.md). Exactly the three assigned
+intelligence tables are implemented; thirteen linear revisions, single head 0013.
+See the [architecture](../architecture/evidence-mastery.md) and [execution report](task-005.5D-report.md).
+No developer database migration or production activation was performed.
+
 Task 005.5B update, 18 December 2026. Original Task 005.1 planning is retained in Git
 history. This current inventory separates executed implementation from future proposals.
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning, 0012 assessment engine. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning, 0012 assessment engine, 0013 evidence/mastery. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
@@ -36,7 +42,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0010 | durable_operations | jobs, outbox, idempotency_keys, audit_events, usage_events | 0004 | 0009 | implemented synthetic foundation |
 | 0011 | learning_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | implemented synthetic foundation |
 | 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | implemented synthetic foundation |
-| 0013 | evidence_projections | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | proposal |
+| 0013 | evidence_mastery | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | implemented approved synthetic foundation |
 | 0014 | revision_reports | revision_states, weekly_reports | 0003, 0004, 0013 | 0013 | proposal |
 | 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | proposal |
 | 0016 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0015 | proposal |
@@ -169,16 +175,21 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
 - Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
 
-### 0013: evidence_projections
+### 0013: evidence_mastery
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-004/006: approve source provenance, stable-item admission, replay locking, numeric precision and model versions.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED under Task 005.5D D1-D5 explicit approval.
+- Tables/owner: model_versions, evidence_events, skill_estimates / intelligence only.
+- Constraints: exact source ownership/provenance, append-only accepted evidence,
+  immutable synthetic BKT config, canonical fingerprints, Decimal scale 18, revisions
+  and bounded replay; [final contract](../architecture/evidence-mastery.md).
+- Security: no-policy RLS/no FORCE; zero runtime/PUBLIC table/column/function/sequence
+  privileges; invoker guards; no operational activation.
+- Upgrade/downgrade: isolated disposable fixtures only; preserve 0001-0012 and vector;
+  populated production downgrade/retention requires separate approval.
+- Verification: preserve 813 unit/engineering and 207 exact PostgreSQL identities;
+  extended mastery/scientific/concurrency/bounds/permissions coverage in the [report](task-005.5D-report.md).
+- Data loss: dropping these tables erases accepted evidence/model history; no such
+  developer database operation is authorized or performed.
 
 ### 0014: revision_reports
 

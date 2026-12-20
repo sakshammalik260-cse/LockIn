@@ -710,6 +710,46 @@ def grade_assessment(
         raise AssessmentError("persistence_conflict") from None
 
 
+def _submit_and_grade_locked(
+    scope: StudentScope,
+    row,
+    envelope: SubmissionEnvelope | None,
+    expected_revision: int,
+) -> AttemptResultRecord:
+    """Shared caller-locked grade core; application composition owns idempotency."""
+    session = _require(scope)
+    version, item, fp = _require_eligible(scope, row.version_id)
+    if (
+        fp != row.content_fingerprint
+        or version.review_revision != row.content_review_revision
+    ):
+        raise AssessmentError("attempt_content_pin_mismatch")
+    if item.kind != "quiz":
+        code_runs.assert_execution_unsupported()
+    effective = envelope if envelope is not None else decode_submission(row.answer)
+    ctx = _load_quiz_context(
+        session, row.version_id, expected_fingerprint=row.content_fingerprint
+    )
+    validate_submission_against_spec(ctx.spec, effective)
+    submitted = assessments._submit_attempt(
+        session,
+        row,
+        expected_revision=expected_revision,
+        envelope=envelope,
+    )
+    ops.append_outbox_event(
+        session,
+        "assessment.attempt.submitted",
+        SyntheticEvent(
+            schema_version=1, operation_id=submitted.id, outcome="succeeded"
+        ),
+        user_id=scope.actor.user_id,
+        aggregate_id=submitted.id,
+    )
+    result = _perform_grading(scope, submitted, expected_revision=submitted.revision)
+    return result
+
+
 def submit_and_grade_assessment(
     scope: StudentScope,
     attempt_id: UUID,
@@ -746,40 +786,8 @@ def submit_and_grade_assessment(
             row = assessments._owned_attempt(
                 session, scope.actor.user_id, attempt_id, lock=True
             )
-            version, item, fp = _require_eligible(scope, row.version_id)
-            if (
-                fp != row.content_fingerprint
-                or version.review_revision != row.content_review_revision
-            ):
-                raise AssessmentError("attempt_content_pin_mismatch")
-            if item.kind != "quiz":
-                code_runs.assert_execution_unsupported()
-            effective = (
-                envelope if envelope is not None else decode_submission(row.answer)
-            )
-            ctx = _load_quiz_context(
-                session, row.version_id, expected_fingerprint=row.content_fingerprint
-            )
-            validate_submission_against_spec(ctx.spec, effective)
-            submitted = assessments._submit_attempt(
-                session,
-                row,
-                expected_revision=expected_revision,
-                envelope=envelope,
-            )
-            ops.append_outbox_event(
-                session,
-                "assessment.attempt.submitted",
-                SyntheticEvent(
-                    schema_version=1, operation_id=submitted.id, outcome="succeeded"
-                ),
-                user_id=scope.actor.user_id,
-                aggregate_id=submitted.id,
-            )
-            result = _perform_grading(
-                scope, submitted, expected_revision=submitted.revision
-            )
-            ops.complete_idempotent_operation(session, operation, submitted.id)
+            result = _submit_and_grade_locked(scope, row, envelope, expected_revision)
+            ops.complete_idempotent_operation(session, operation, result.attempt_id)
             return result
     except OperationsError as error:
         raise AssessmentError(error.code) from None

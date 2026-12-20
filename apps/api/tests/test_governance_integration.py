@@ -145,7 +145,7 @@ def test_governance_schema_constraints(owner_engine) -> None:
         reviewer = _reviewer(s)
         author, graph_id, skills = _catalog(s)
         draft = _quiz(s, author, graph_id, skills[1])
-        assert len(Base.metadata.tables) == 30
+        assert len(Base.metadata.tables) == 33
         inspector = inspect(s.connection())
         assert set(TABLES) <= set(inspector.get_table_names(schema="lockin"))
         for table, columns in {
@@ -785,10 +785,10 @@ def test_governance_migration_cycle(infrastructure: Infrastructure) -> None:
         with fresh.migration_connection() as con:
             assert con.execute(
                 "SELECT version_num FROM lockin.alembic_version"
-            ).fetchone() == ("0012",)
+            ).fetchone() == ("0013",)
             assert con.execute(
                 "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-            ).fetchone() == (31,)
+            ).fetchone() == (34,)
     finally:
         engine.dispose()
         fixture.close()
