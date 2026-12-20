@@ -1,5 +1,13 @@
 # Proposed database entity registry and migration review
 
+Task 005.5D adds exactly model_versions, evidence_events and skill_estimates, all
+intelligence-owned, in approved `0013_evidence_mastery`: **33 domain models**,
+**34 tables including migration history**. Source definitions below remain preserved
+evidence; the [approved contract](../../docs/engineering/task-005.5D-schema-proposal.md),
+[architecture](../../docs/architecture/evidence-mastery.md) and
+[report](../../docs/engineering/task-005.5D-report.md) describe implemented deviations.
+Runtime access remains denied; no extra table, provider or public API.
+
 Task 005.5C adds `attempts` (learning) and `code_runs` (coding) in `0012`:
 30 registered domain models, 31 tables including migration history. See the
 [Task 005.5C report](../../docs/engineering/task-005.5C-report.md).

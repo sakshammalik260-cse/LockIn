@@ -6,8 +6,10 @@ with root, health and OpenAPI endpoints, plus local PostgreSQL/pgvector and Valk
 through Docker Compose. The backend now has validated settings, least-privilege database access, pooled
 Valkey connectivity, readiness checks and an Alembic infrastructure baseline.
 Internal synthetic domain foundations are implemented incrementally; public product APIs
-remain unimplemented. The latest [student learning slice](docs/engineering/task-005.5B-report.md)
-adds enrollment and exact-version activity with closed runtime permission fences.
+remain unimplemented. The latest [evidence/mastery slice](docs/engineering/task-005.5D-report.md)
+adds authoritative assessment evidence and immutable synthetic BKT estimates with closed
+runtime permission fences. These parameters are uncalibrated; no production AI provider
+or student readiness score is activated.
 
 ## Specifications
 

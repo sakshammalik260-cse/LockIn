@@ -252,11 +252,11 @@ IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration
 Owner: **career** (source label: learning); Versioned student role choices with one active enrollment. Plan 0011.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, active, started_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id â†’ role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: None in source.
 - Source indexes: one_active_enrollment WHERE active
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, role_versions.
@@ -414,7 +414,7 @@ IMPLEMENTED Task 005.5B in 0011; approved D1-D4 synthetic enrollment/exploration
 Owner: **learning** (source label: learning); Owned lesson activity, separate from assessed mastery. Plan 0011.
 
 - PK: `user_id, version_id`. NOT NULL/PK columns: user_id, version_id, status, updated_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id â†’ content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `status IN ('started','completed')`
 - Source indexes: Only PK/UNIQUE implied indexes.
@@ -432,7 +432,7 @@ IMPLEMENTED Task 005.5C in 0012; internal synthetic assessment attempt lifecycle
 Owner: **learning** (source label: learning); Owned answers, grading state, assistance and score. Plan 0012.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, mode, answer, hints_used, independent, state, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id â†’ content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `mode IN ('practice','diagnostic','independent','revision')`; `hints_used>=0`; `state IN ('queued','graded','failed')`; `score BETWEEN 0 AND 1`
 - Source indexes: attempts_user_time
@@ -450,11 +450,11 @@ IMPLEMENTED Task 005.5C in 0012; coding-owned validated submission metadata, com
 Owner: **coding** (source label: learning); Owned code source reference, attempt linkage and sanitized terminal verdict. Plan 0012.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, mode, language, source_key, state, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id → attempts(id); child -> 0..1 parent; parent -> 0..1 child; CASCADE
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id â†’ content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id â†’ attempts(id); child -> 0..1 parent; parent -> 0..1 child; CASCADE
 - UNIQUE: attempt_id
 - CHECK: `mode IN ('custom','sample','submit')`; `state IN ('queued','running','succeeded','failed','cancelled')`
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Source proposal: code blobs 30 days unless saved; row/evidence provenance retention separately approved. Delete blob before dropping its reference; account erasure must not leave source objects. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, attempts, content_versions.
@@ -463,14 +463,21 @@ Owner: **coding** (source label: learning); Owned code source reference, attempt
 
 ## evidence_events
 
+Task 005.5D implements the [approved D1-D5 reconciliation](../../docs/engineering/task-005.5D-schema-proposal.md)
+for this table, model_versions and skill_estimates in 0013. These three tables are
+intelligence-owned with closed runtime access. [Architecture](../../docs/architecture/evidence-mastery.md)
+and [report](../../docs/engineering/task-005.5D-report.md) describe the actual added
+fields/constraints and verification. The original source inventory below is retained
+as historical evidence, not a replacement for the approved implemented schema.
+
 Owner: **intelligence** (source label: learning); Canonical accepted independent evidence and source deduplication. Plan 0013.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, skill_id, source_type, source_id, correct, independent, occurred_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id → attempts(id); child -> 0..1 parent; parent -> 0..N children; CASCADE; item_id → content_items(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id â†’ skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); attempt_id â†’ attempts(id); child -> 0..1 parent; parent -> 0..N children; CASCADE; item_id â†’ content_items(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: user_id,skill_id,source_type,source_id
 - CHECK: `source_type IN ('assessment','judge','project_review')`
 - Source indexes: one_independent_item WHERE independent AND item_id IS NOT NULL; evidence_replay
-- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; attempt_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; item_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; attempt_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; item_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, attempts, content_items, skills.
@@ -498,11 +505,11 @@ Owner: **intelligence** (source label: intelligence); Immutable algorithm/prompt
 Owner: **intelligence** (source label: intelligence); Rebuildable per-student/skill/model mastery projections. Plan 0013.
 
 - PK: `user_id, skill_id, model_id`. NOT NULL/PK columns: user_id, skill_id, model_id, evidence_count, distinct_items, last_event_seq, updated_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id → model_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id â†’ skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id â†’ model_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `probability BETWEEN 0 AND 1`; `evidence_count>=0`; `distinct_items>=0`
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; model_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; model_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, model_versions, skills.
@@ -514,11 +521,11 @@ Owner: **intelligence** (source label: intelligence); Rebuildable per-student/sk
 Owner: **intelligence** (source label: intelligence); Versioned review interval/due projection from accepted evidence. Plan 0014.
 
 - PK: `user_id, skill_id`. NOT NULL/PK columns: user_id, skill_id, due_at, interval_days, algorithm_version.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); last_event_id → evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id â†’ skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); last_event_id â†’ evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `interval_days>=1`
 - Source indexes: revision_due
-- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; last_event_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; last_event_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, evidence_events, skills.
@@ -562,7 +569,7 @@ Owner: **planning** (source label: planning); Owned fixed class/exam/rest/deadli
 Owner: **planning** (source label: planning); Immutable candidate/active/superseded plan snapshots. Plan 0015.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, enrollment_id, graph_id, version, state, reason, input_hash, unscheduled_skill_ids, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; enrollment_id → enrollments(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; graph_id → graph_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id → model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; enrollment_id â†’ enrollments(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; graph_id â†’ graph_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default); model_id â†’ model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: user_id,version
 - CHECK: `state IN ('draft','active','superseded')`
 - Source indexes: one_active_plan WHERE state='active'
@@ -582,7 +589,7 @@ Owner: **planning** (source label: planning); Version-bound scheduled actions wi
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `state IN ('pending','done','skipped')`; `starts_at<ends_at`
 - Source indexes: plans_tasks_time
-- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: skill_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; global reviewed reference; owner service/reviewer capability writes; published projection only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: content_versions, plan_versions, skills.
@@ -594,7 +601,7 @@ Owner: **planning** (source label: planning); Version-bound scheduled actions wi
 Owner: **intelligence** (source label: intelligence); Private week/model/revision score breakdown and coverage. Plan 0014.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, week_start, revision, breakdown, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; model_id → model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; model_id â†’ model_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: user_id,week_start,revision
 - CHECK: `score BETWEEN 0 AND 100`
 - Source indexes: Only PK/UNIQUE implied indexes.
@@ -674,11 +681,11 @@ Owner: **mentor** (source label: mentor); Private conversation text, citations a
 Owner: **career** (source label: career); Expiring owner-bound target-role/input-hash previews. Plan 0017.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, input_hash, result, expires_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id â†’ role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: None in source.
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, role_versions.
@@ -706,11 +713,11 @@ Owner: **retrieval** (source label: mentor); Licensed content-version chunks and
 Owner: **projects** (source label: career); Owned selected project template and workspace state. Plan 0018.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, version_id, state, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id → content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id â†’ content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: None in source.
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, content_versions.
@@ -770,11 +777,11 @@ Owner: **integrations** (source label: career); User-selected provider repositor
 Owner: **career** (source label: career); Private technical/HR rubric feedback and transcript reference. Plan 0021.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, kind, state, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id → role_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id â†’ role_versions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `kind IN ('technical','hr')`
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; role_version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, role_versions.
@@ -802,7 +809,7 @@ Owner: **career** (source label: career); Curated permitted opportunity metadata
 Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0021.
 
 - PK: `user_id, opportunity_id`. NOT NULL/PK columns: user_id, opportunity_id.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; opportunity_id → opportunities(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; opportunity_id â†’ opportunities(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: None in source.
 - Source indexes: Only PK/UNIQUE implied indexes.
@@ -818,11 +825,11 @@ Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0021
 Owner: **projects** (source label: career); Owned provenance-labelled evidence/project presentation. Plan 0019.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, title, description, visibility, provenance.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; evidence_id → evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL; project_artifact_id → project_artifacts(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
+- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; evidence_id â†’ evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL; project_artifact_id â†’ project_artifacts(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
 - UNIQUE: None beyond primary key; see partial unique indexes.
 - CHECK: `visibility IN ('private','shared')`; `provenance IN ('self_reported','reviewed','assessed')`
 - Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; evidence_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; project_artifact_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
+- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; evidence_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; project_artifact_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
 - Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
 - Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users, evidence_events, project_artifacts.

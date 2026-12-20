@@ -1,4 +1,12 @@
 # Knowledge tracing and derived algorithms
+
+Task 005.5D implements the approved synthetic BKT/evidence subset in the
+[architecture](../architecture/evidence-mastery.md) and
+[report](../engineering/task-005.5D-report.md). It uses exact closed-interval Decimal
+parameters, precision 50/half-even, 18-place per-observation quantization, singleton
+skill admission and explicit unknown/excluded/pending states. Threshold classifiers,
+confidence intervals, readiness, adaptation and revision algorithms below remain
+proposals. Finite-precision absorption at p=1 is documented; no calibration claim.
 Source AI_ML_ARCHITECTURE.md §§2–4; reference functions are illustrative and unexecuted.
 
 BKT defaults p=.30, transition=.10, slip=.10, guess=.20 are uncalibrated. Correct posterior = p(1−s)/(p(1−s)+(1−p)g); incorrect posterior = ps/(ps+(1−p)(1−g)); next p = posterior+(1−posterior)t. Source worked example: correct ≈.6927, then incorrect ≈.2978. Do not claim these values estimate a real student accurately.

@@ -56,6 +56,8 @@ EVENT_TYPES = MappingProxyType(
         ("learning.resource.completed", 1): SyntheticEvent,
         ("assessment.attempt.submitted", 1): SyntheticEvent,
         ("assessment.attempt.graded", 1): SyntheticEvent,
+        ("mastery.evidence.recorded", 1): SyntheticEvent,
+        ("mastery.estimate.updated", 1): SyntheticEvent,
     }
 )
 USAGE_UNITS = MappingProxyType(
