@@ -1,6 +1,15 @@
 # Authoritative evidence and mastery proposal
 
-Status: **DEC-004/005/006 pending approval**. FR-08–19,20,21,26,27; NFR-01,03,04,08. Source learning labels for evidence_events conflict with the SDD intelligence owner; recommend **intelligence** as sole canonical evidence/projection owner. Source owners retain raw activity/grade/review records; application workflows validate and coordinate admission. This is not a new implementation or score calibration result.
+Task 005.5D now implements the explicitly approved D1-D5 subset in
+[the evidence/mastery architecture](../evidence-mastery.md): exactly three tables,
+source-validated singleton quiz admission, immutable synthetic BKT configurations,
+bounded replay and learner-safe projections. The [approved schema](../../engineering/task-005.5D-schema-proposal.md)
+and [report](../../engineering/task-005.5D-report.md) delimit the implementation.
+The historical proposals below remain future directions for other source adapters,
+production grants, corrections, retention and model promotion. Assessment lifecycle
+and grade provenance arrived in 0012; evidence/mastery persistence arrived in 0013.
+
+Status: **historical broader proposal; Task 005.5D subset explicitly approved and implemented**. FR-08â€“19,20,21,26,27; NFR-01,03,04,08. Source learning labels for evidence_events conflict with the SDD intelligence owner; recommend **intelligence** as sole canonical evidence/projection owner. Source owners retain raw activity/grade/review records; application workflows validate and coordinate admission. This is not a new implementation or score calibration result.
 
 | Information | Authoritative owner / permitted meaning |
 |---|---|

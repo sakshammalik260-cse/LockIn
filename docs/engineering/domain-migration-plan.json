@@ -227,7 +227,7 @@
   },
   {
     "proposed_revision": "0013",
-    "label": "evidence_projections",
+    "label": "evidence_mastery",
     "linear_down_revision": "0012",
     "tables_in_create_order": [
       "model_versions",
@@ -240,13 +240,13 @@
       "0008",
       "0012"
     ],
-    "approval_and_activation_gate": "DEC-004/006: approve source provenance, stable-item admission, replay locking, numeric precision and model versions.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "approval_and_activation_gate": "D1-D5 explicitly approved; runtime grants, public APIs, providers and production calibration remain deferred",
+    "status": "IMPLEMENTED approved synthetic foundation under Task 005.5D D1-D5",
+    "constraints": "Exactly three intelligence-owned tables; source-validated append-only evidence, immutable canonical synthetic BKT configurations, bounded Decimal estimates with revision/checkpoint/fingerprint guards; all FKs NO ACTION",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
-    "verification_tests": "T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy",
+    "verification_tests": "All 813 prior unit/engineering and 207 PostgreSQL identities preserved; exact mastery identity inventory and scientific/source/concurrency/bound regression coverage; actual execution in task-005.5D-report.md",
     "data_loss_risk": "Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration."
   },
   {

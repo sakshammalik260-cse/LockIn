@@ -1,9 +1,15 @@
 # LockIn documentation index and precedence
 
+Task 005.5D implements the approved [evidence and synthetic mastery foundation](architecture/evidence-mastery.md)
+in exactly three intelligence-owned 0013 tables. The [approved D1-D5 contract](engineering/task-005.5D-schema-proposal.md)
+and [execution report](engineering/task-005.5D-report.md) distinguish authoritative
+observations, model estimates and uncalibrated synthetic parameters. Runtime fences
+remain closed; no public API, provider, readiness score or scheduling is activated.
+
 Task 005.5C implements the deterministic assessment engine and deferred code-run metadata
 boundary in `0012` (`attempts`, `code_runs`) across `learning`, `coding` and the internal
 application workflow. Runtime permission fences remain closed, untrusted code execution
-remains explicitly unavailable (`DEC-007`), and `0013` mastery estimation remains deferred.
+remains explicitly unavailable (`DEC-007`), and 0013 consumes its persisted mastery handoff through application composition.
 See the [Task 005.5C report](engineering/task-005.5C-report.md).
 
 Task 005.5B implements the approved [student learning foundation](architecture/student-learning.md)
