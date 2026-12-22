@@ -37,5 +37,42 @@
       "NFR-03"
     ],
     "tests": "test_identity_integration.py; persistence only, no token/provider guarantees"
+  },
+  {
+    "table": "revision_history",
+    "source_inventory": "APPROVED EXTENSION; not one of the 61 original tables",
+    "approval": "Task 005.6A explicit continuation R1-R6",
+    "owning_domain": "intelligence",
+    "migration": "0014",
+    "primary_key": [
+      "id"
+    ],
+    "unique_constraints": [
+      [
+        "user_id",
+        "skill_id",
+        "revision"
+      ],
+      [
+        "user_id",
+        "command_id"
+      ]
+    ],
+    "relationships": [
+      "owned revision_states(user_id,skill_id)",
+      "accepted independent evidence_events(id) for initialization/review"
+    ],
+    "lifecycle": "append-only authoritative scheduling transitions, maximum 1000 per student/skill; deferred equality with current schedule; exact immutable config and before/after snapshots",
+    "runtime_permissions": "none; no-policy RLS, no FORCE, zero PUBLIC/runtime table/column/function grants",
+    "retention": "unresolved; no erase/purge/archival activation",
+    "requirements": [
+      "FR-14",
+      "FR-15",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "tests": "test_revision.py and test_revision_integration.py; actual verification in task-005.6A-report.md"
   }
 ]
