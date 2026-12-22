@@ -1,9 +1,10 @@
 # Incremental domain migration inventory
 
-Task 005.5D implements **0013_evidence_mastery**, down revision 0012, under the
-[approved D1-D5 contract](task-005.5D-schema-proposal.md). Exactly the three assigned
-intelligence tables are implemented; thirteen linear revisions, single head 0013.
-See the [architecture](../architecture/evidence-mastery.md) and [execution report](task-005.5D-report.md).
+Task 005.6A implements **0014_revision_reports**, down revision 0013, under the
+[approved R1-R6 contract](task-005.6A-schema-proposal.md). Exactly three intelligence
+tables are implemented (revision_states, the approved additional revision_history,
+weekly_reports); fourteen linear revisions, single head 0014.
+See the [architecture](../architecture/revision-engine.md) and [execution report](task-005.6A-report.md).
 No developer database migration or production activation was performed.
 
 Task 005.5B update, 18 December 2026. Original Task 005.1 planning is retained in Git
@@ -193,14 +194,22 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0014: revision_reports
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-001/004/006: evidence/skill owner binding, local week, sparse-score policy and immutable report revisions.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED under Task 005.6A R1-R6 explicit approval ([proposal](task-005.6A-schema-proposal.md)).
+- Tables/owner: revision_states, revision_history (approved additional table),
+  weekly_reports / intelligence only; down revision 0013.
+- Constraints: composite schedule identity, positive bounded revisions, permanent
+  scoped command identity and canonical fingerprints, immutable before/after and
+  configuration snapshots, append-only history with deferred projection equality,
+  exact evidence ownership/eligibility, factual append-only reports with null
+  score/model_id; [final contract](../architecture/revision-engine.md).
+- Security: no-policy RLS/no FORCE; zero runtime/PUBLIC table/column/function
+  privileges; invoker guards; reprovisioning revokes accidental grants.
+- Upgrade/downgrade: isolated disposable fixtures only; 0013 downgrade/upgrade cycle
+  preserves accepted evidence and the vector extension; 0001-0013 unchanged.
+- Verification: preserve 899 unit/engineering and 233 exact PostgreSQL identities;
+  266 required PostgreSQL identities in total; actual results in the [report](task-005.6A-report.md).
+- Data loss: dropping these tables erases scheduling history and reports; no such
+  developer database operation is authorized or performed.
 
 ### 0015: planning
 

@@ -1,5 +1,13 @@
 # Complete database ownership proposal
 
+Task 005.6A implements revision_states and weekly_reports plus the explicitly
+approved additional Intelligence-owned revision_history in 0014 under
+[R1-R6](../../docs/engineering/task-005.6A-schema-proposal.md); see the
+[architecture](../../docs/architecture/revision-engine.md) and
+[report](../../docs/engineering/task-005.6A-report.md). revision_history is recorded
+in approved-extensions.json and is not one of the 61 original tables; the original
+source definitions below remain unchanged as evidence.
+
 Task 005.5A implements operations-owned jobs, outbox, idempotency_keys, audit_events
 and usage_events in 0010. Source constraints below remain evidence; actual contracts
 are in the [reconciliation](../../docs/engineering/durable-operations-source-deviations.md)

@@ -419,10 +419,10 @@ def test_identity_migration_cycle(infrastructure: Infrastructure) -> None:
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0013",)
+        ).fetchone() == ("0014",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (34,)
+        ).fetchone() == (37,)
         assert c.execute(
             "SELECT count(*) FROM lockin.skills WHERE id=%s", (marker[0],)
         ).fetchone() == (1,)

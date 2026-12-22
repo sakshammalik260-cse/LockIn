@@ -1,5 +1,13 @@
 # LockIn documentation index and precedence
 
+Task 005.6A implements the approved [revision engine and factual weekly reports](architecture/revision-engine.md)
+in 0014 under explicit R1-R6 approval of the [schema proposal](engineering/task-005.6A-schema-proposal.md).
+Intelligence owns exactly three new tables (revision_states, revision_history,
+weekly_reports); 36 models and single head 0014. The [report](engineering/task-005.6A-report.md)
+records actual verification, benchmarks and the agent handover checkpoint.
+Repeated-recall outcomes, retention modelling, full performance scoring, adaptive
+planning and production activation remain deferred.
+
 Task 005.5D implements the approved [evidence and synthetic mastery foundation](architecture/evidence-mastery.md)
 in exactly three intelligence-owned 0013 tables. The [approved D1-D5 contract](engineering/task-005.5D-schema-proposal.md)
 and [execution report](engineering/task-005.5D-report.md) distinguish authoritative

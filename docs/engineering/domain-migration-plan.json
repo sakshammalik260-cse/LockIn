@@ -255,6 +255,7 @@
     "linear_down_revision": "0013",
     "tables_in_create_order": [
       "revision_states",
+      "revision_history",
       "weekly_reports"
     ],
     "physical_parent_revisions": [
@@ -262,9 +263,9 @@
       "0004",
       "0013"
     ],
-    "approval_and_activation_gate": "DEC-001/004/006: evidence/skill owner binding, local week, sparse-score policy and immutable report revisions.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "approval_and_activation_gate": "Task 005.6A continuation explicitly approves R1-R6 and the third revision_history table; production activation, repeated-recall outcomes, retention and scoring deferred",
+    "status": "IMPLEMENTED Task 005.6A R1-R6 explicitly approved; synthetic foundation; runtime denied",
+    "constraints": "Approved source reconciliation: immutable transition journal/configuration/snapshots, deferred projection equality, source ownership, permanent scoped commands, factual append-only reports; see task-005.6A-schema-proposal.md and 0014_revision_reports.py",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",
