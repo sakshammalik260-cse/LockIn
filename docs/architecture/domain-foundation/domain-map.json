@@ -97,6 +97,7 @@
         "model_versions",
         "skill_estimates",
         "revision_states",
+        "revision_history",
         "weekly_reports"
       ],
       "responsibility": "Sole proposed canonical evidence/projection owner; BKT, revision due policy, readiness and reports. Accept only internally verified source proofs and expose versioned read projections."

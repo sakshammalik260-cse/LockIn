@@ -139,3 +139,23 @@ defines the implemented contracts; the [report](../engineering/task-005.5D-repor
 records actual verification. This resolves the approved statistical/persistence subset
 of DEC-004/005/006 only. Production calibration/activation, richer question attribution,
 providers, privacy activation, readiness and adaptive scheduling remain deferred.
+
+## Task 005.6A R1-R6 explicit implementation approval (23 December 2026)
+
+The 22 December checkpoint stopped under task sections 2/14 because source
+revision_states lacked immutable history, exact configuration, CAS and durable
+command identity. The developer then explicitly approved R1-R6 of the
+[proposal](../engineering/task-005.6A-schema-proposal.md) with clarifications:
+exactly three Intelligence-owned tables in 0014, including the additional
+revision_history (a documented deviation from the source schema); the uncalibrated
+revision-doubling-v1 baseline (1/1/30/x2/reset 1); initialization from accepted
+independent evidence only; conservative fresh-item review eligibility with D1-D5
+preserved; early/late/historical/reschedule temporal policies; separate per-student
+scheduling and reporting command namespaces; factual live queues; unavailable
+retention; read-only roadmap composition; and immutable factual weekly reports with
+null score/model_id. The [architecture](../architecture/revision-engine.md) defines
+the implemented contract; the [report](../engineering/task-005.6A-report.md) records
+actual verification. This resolves the approved revision/reporting subset of
+DEC-001/004/005/006 only. Repeated-recall outcomes (a future revision-specific
+outcome contract), retention modelling, full FR-15 scoring, adaptive planning,
+providers and production activation remain deferred and unapproved.

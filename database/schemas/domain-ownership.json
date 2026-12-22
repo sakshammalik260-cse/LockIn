@@ -2329,7 +2329,7 @@
   },
   {
     "table": "revision_states",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.6A R1-R6 approved synthetic foundation in 0014; runtime denied; original source constraints below retained as evidence",
     "source_domain": "intelligence",
     "proposed_owning_domain": "intelligence",
     "purpose": "Versioned review interval/due projection from accepted evidence",
@@ -2440,7 +2440,7 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "last_event_id must match user and skill; due interval/version is derived, rescheduling must not generate mastery evidence."
+    "findings_and_proposed_corrections": "last_event_id must match user and skill; due interval/version is derived, rescheduling must not generate mastery evidence. Approved reconciliation: 0014_revision_reports and docs/architecture/revision-engine.md. Additional Intelligence-owned revision_history is recorded in approved-extensions.json; no original table definition is replaced."
   },
   {
     "table": "availability",
@@ -2869,7 +2869,7 @@
   },
   {
     "table": "weekly_reports",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.6A R1-R6 approved synthetic foundation in 0014; runtime denied; original source constraints below retained as evidence",
     "source_domain": "intelligence",
     "proposed_owning_domain": "intelligence",
     "purpose": "Private week/model/revision score breakdown and coverage",
@@ -2958,7 +2958,7 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Positive revision/local Monday week and model/coverage comparability absent; source scoring field is guidance, never ranking."
+    "findings_and_proposed_corrections": "Positive revision/local Monday week and model/coverage comparability absent; source scoring field is guidance, never ranking. Approved reconciliation: 0014_revision_reports and docs/architecture/revision-engine.md. Additional Intelligence-owned revision_history is recorded in approved-extensions.json; no original table definition is replaced."
   },
   {
     "table": "curriculum_subjects",
