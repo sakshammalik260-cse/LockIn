@@ -17,10 +17,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  integration:
-    name: Infrastructure integration
+  integration-batch:
+    name: Infrastructure integration (${{ matrix.batch }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # Must equal scripts/integration.py BATCHES; each job re-proves the exact partition.
+      matrix:
+        batch: [intelligence, learning, platform, planning]
     steps:
       - name: Check out source without retained credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -42,7 +47,9 @@ jobs:
       - name: Synchronize locked backend dependencies
         run: uv sync --locked --package lockin-api
       - name: Verify isolated PostgreSQL, pgvector, Valkey, migrations and readiness
-        run: uv run --locked --package lockin-api python -m scripts.integration isolated
+        env:
+          INTEGRATION_BATCH: ${{ matrix.batch }}
+        run: uv run --locked --package lockin-api python -m scripts.integration isolated --batch "$INTEGRATION_BATCH"
       - name: Always clean up only owned temporary infrastructure
         if: always()
         run: uv run --no-project --python 3.12.16 python -m scripts.integration cleanup
@@ -50,8 +57,29 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: infrastructure-test-report
+          name: infrastructure-test-report-${{ matrix.batch }}
           retention-days: 7
           if-no-files-found: ignore
           path: |
-            reports/integration.xml
+            reports/integration-${{ matrix.batch }}.xml
+
+  integration:
+    # Stable aggregate status check: keeps the original required-check name and
+    # succeeds only when every matrix batch succeeded. always() prevents a skipped
+    # (and therefore non-blocking) aggregate when a batch fails or is cancelled.
+    name: Infrastructure integration
+    needs: integration-batch
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require every integration batch to succeed
+        env:
+          BATCH_RESULT: ${{ needs.integration-batch.result }}
+        run: |
+          if [ "$BATCH_RESULT" != "success" ]; then
+            echo "Integration batches did not all succeed: $BATCH_RESULT"
+            exit 1
+          fi
+          echo "All integration batches succeeded"

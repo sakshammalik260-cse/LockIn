@@ -122,3 +122,34 @@ preserve domain boundaries. No public API, provider, calibrated confidence/readi
 score, career switch or scheduling. See [architecture](../architecture/evidence-mastery.md)
 and [verification report](task-005.5D-report.md). Next: review evidence lifecycle and
 long-history policy, followed by separately approved 0014 revision/report contracts.
+
+## Task 005.6A implemented revision scheduling and factual weekly reports
+
+Under explicit R1-R6 approval, 0014 (down revision 0013) adds revision_states,
+the approved additional append-only revision_history and weekly_reports
+(intelligence). Deterministic revision-doubling-v1 scheduling, deferred
+projection/history equality, permanent per-student command namespaces and
+immutable factual report revisions (score/model_id null). Repeated recall,
+retention modelling, full FR-15 scoring and reports whose breakdown exceeds
+1 MiB remain deferred. See [architecture](../architecture/revision-engine.md)
+and [verification report](task-005.6A-report.md).
+
+## Task 005.7A implemented planning, corrective roadmap and timetable
+
+Under explicit P1-P8/A1-A8 approval and final authorization:
+
+- **Migration:** 0015 (down revision 0014) adds availability, commitments,
+  plan_versions and plan_tasks (planning).
+- **CI:** Phase A first split the integration gate into four deterministic isolated
+  batches (intelligence, learning, platform, planning). It has an exact-union check
+  and a stable aggregate "Infrastructure integration" check.
+- **Scheduler:** deterministic, uncalibrated `planning-greedy-v1`.
+- **Candidates and confirmation:** immutable candidates; CAS confirmation with
+  independent revalidation and explicit stale reasons; corrective prerequisite tasks
+  with derived provenance.
+- **Never:** task completion never awards mastery.
+- **Deferred:** career-switch preview, public endpoints, runtime grants, recurrence,
+  notifications, calibrated priorities and solvers.
+
+See [architecture](../architecture/planning-engine.md) and the
+[verification report](task-005.7A-report.md).

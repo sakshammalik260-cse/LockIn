@@ -322,3 +322,57 @@ The isolated gate retains all 108 previous PostgreSQL identities and adds 11 exa
 ## Task 005.4.4 governance identity inventory
 
 All 119 previous required PostgreSQL identities remain verbatim; 12 governance identities extend the minimum to 131, zero skips/errors/failures. They cover schema, reviewer eligibility, review history, material fingerprints/edit invalidation, asset/assessment contracts, replacement/restoration, reference/graph/license gates, races, learner projection exclusions, transactions, fences and migration consistency. Engineering tests reject missing identities and preserve original domain ownership/import direction. All prior 446 unit/engineering cases remain. See [report](task-005.4.4-report.md).
+
+## Task 005.7A batched integration gate and planning inventory
+
+**Why batches:** the full PostgreSQL gate approached the fixed 600 s per-subprocess
+timeout, so `integration.yml` now runs whole test modules in deterministic batches:
+
+| Batch | Modules |
+| --- | --- |
+| `intelligence` | mastery, revision |
+| `learning` | student learning, assessment, governance, roadmap, content, roles |
+| `platform` | authorization, operations, graph, infrastructure, consent, campus, identity |
+| `planning` | planning |
+
+**How the partition is checked:**
+
+- `scripts/integration.py` collects the real `-m integration` inventory and checks the
+  partition before any batch runs.
+- It rejects:
+  - unassigned, duplicate or empty assignments;
+  - modules without collected tests;
+  - duplicate node identities;
+  - any union that differs from the collection;
+  - required names missing from the collection.
+- `python -m scripts.integration verify-partition` prints the partition.
+
+**How a batch runs:**
+
+- Each batch is a fresh isolated `lockin-ci-<uuid>` project with its own provisioning,
+  migrations, smoke checks and cleanup.
+- Each batch writes `reports/integration-<batch>.xml`. That report must equal the
+  batch's expected inventory exactly and contain that batch's required names.
+- The 600 s per-subprocess timeout and the 15-minute job limit are unchanged.
+
+**Workflow:** a matrix job "Infrastructure integration (`<batch>`)" runs with
+`fail-fast: false`. An aggregate job keeps the original required-check name,
+**Infrastructure integration**. It runs `if: always()` with `permissions: {}` and
+succeeds only if every matrix job succeeded. Actions stay pinned to reviewed SHAs.
+The batch name reaches the shell only through an environment variable. There is no
+`pull_request_target`.
+
+**Locally:** `pnpm run test:integration` runs every batch sequentially, merges the
+reports into `reports/integration.xml` (all reports must be present, and the merged
+set must equal the collection) and writes `reports/integration-timings.json`.
+
+**Inventory:** the gate preserves all 266 prior identities and adds 23 planning
+identities, so at least 289 real PostgreSQL passes are required, with zero
+skips, errors or failures. Measured batch durations are in the
+[Task 005.7A report](task-005.7A-report.md).
+
+**Branch protection:** this task changed no remote setting. Because the aggregate
+check keeps the old name, an existing required check "Infrastructure integration"
+continues to gate merges. The per-batch check names are new; the repository owner
+should confirm the required-check list on `main` and `develop` after the first
+remote run.

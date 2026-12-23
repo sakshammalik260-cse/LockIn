@@ -1,5 +1,12 @@
 # Incremental domain migration inventory
 
+Task 005.7A implements **0015_planning**, down revision 0014, under the approved
+[P1-P8/A1-A8 contract](task-005.7A-schema-proposal.md). Exactly four planning tables
+are implemented (availability, commitments, plan_versions, plan_tasks); 40 models,
+41 tables including alembic_version, fifteen linear revisions, single head 0015.
+See the [architecture](../architecture/planning-engine.md) and [execution report](task-005.7A-report.md).
+No developer database migration or production activation was performed.
+
 Task 005.6A implements **0014_revision_reports**, down revision 0013, under the
 [approved R1-R6 contract](task-005.6A-schema-proposal.md). Exactly three intelligence
 tables are implemented (revision_states, the approved additional revision_history,
@@ -44,8 +51,8 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0011 | learning_progress | enrollments, career_explorations, lesson_progress | 0004, 0007, 0008 | 0010 | implemented synthetic foundation |
 | 0012 | assessment_runs | attempts, code_runs | 0004, 0008 | 0011 | implemented synthetic foundation |
 | 0013 | evidence_mastery | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | implemented approved synthetic foundation |
-| 0014 | revision_reports | revision_states, weekly_reports | 0003, 0004, 0013 | 0013 | proposal |
-| 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | proposal |
+| 0014 | revision_reports | revision_states, revision_history, weekly_reports | 0003, 0004, 0013 | 0013 | implemented approved synthetic foundation |
+| 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | implemented approved synthetic foundation |
 | 0016 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0015 | proposal |
 | 0017 | career_switch | switch_previews | 0004, 0007 | 0016 | proposal |
 | 0018 | projects | project_enrollments, project_artifacts | 0004, 0008 | 0017 | proposal |
@@ -213,14 +220,26 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0015: planning
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-004/005: compare-and-swap, enrollment owner, nonoverlap, timezone/DST, array-reference policy and availability revision ownership.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED under Task 005.7A P1-P8/A1-A8 explicit approval ([proposal](task-005.7A-schema-proposal.md)).
+- Tables/owner: availability, commitments, plan_versions, plan_tasks / planning only;
+  down revision 0014; physical parents skills (0003), app_users/profiles (0004),
+  content_versions (0008), enrollments (0011), model_versions (0013).
+- Constraints: 15-minute aligned half-open availability with identity-owned revision
+  and deferred structural consistency; immutable commitments (14-day span, zero-length
+  deadline markers); immutable plan versions with one active plan per student, sealed
+  task sets (task_count <= 896), canonical input hash, enrollment/graph/prior-plan
+  ownership, backlog membership/uniqueness, deferred completeness/overlap/hard-block/
+  prerequisite-order checks; task status pending -> done/skipped on the active plan only;
+  [final contract](../architecture/planning-engine.md).
+- Security: no-policy RLS/no FORCE; zero runtime/PUBLIC table/column/function
+  privileges; invoker guards; reprovisioning revokes accidental grants.
+- Upgrade/downgrade: isolated disposable fixtures only; 0014 downgrade/upgrade cycle
+  preserves revision, evidence, operations and profile availability revisions and
+  the vector extension; 0001-0014 unchanged.
+- Verification: preserve 997 unit/engineering and 266 PostgreSQL identities; 289
+  required PostgreSQL identities in total; actual results in the [report](task-005.7A-report.md).
+- Data loss: dropping these tables erases plan history; no such developer database
+  operation is authorized or performed. Plan history growth is unbounded (documented).
 
 ### 0016: curriculum
 
