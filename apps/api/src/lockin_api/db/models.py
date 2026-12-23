@@ -30,6 +30,12 @@ from lockin_api.operations.models import (
     OutboxEvent,
     UsageEvent,
 )
+from lockin_api.planning.models import (
+    Availability,
+    Commitment,
+    PlanTask,
+    PlanVersion,
+)
 
 __all__ = [
     "AppUser",
@@ -37,9 +43,11 @@ __all__ = [
     "Attempt",
     "AuditEvent",
     "AuthIdentity",
+    "Availability",
     "CareerExploration",
     "CareerRole",
     "CodeRun",
+    "Commitment",
     "Consent",
     "ContentItem",
     "ContentReview",
@@ -56,6 +64,8 @@ __all__ = [
     "Membership",
     "ModelVersion",
     "OutboxEvent",
+    "PlanTask",
+    "PlanVersion",
     "Profile",
     "QuestionKey",
     "RevisionHistory",

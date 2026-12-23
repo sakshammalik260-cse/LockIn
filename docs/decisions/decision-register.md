@@ -159,3 +159,61 @@ actual verification. This resolves the approved revision/reporting subset of
 DEC-001/004/005/006 only. Repeated-recall outcomes (a future revision-specific
 outcome contract), retention modelling, full FR-15 scoring, adaptive planning,
 providers and production activation remain deferred and unapproved.
+
+## Task 005.7A P1-P8/A1-A8 explicit implementation approval (23 December 2026)
+
+The 23 December checkpoint stopped before persistence. P1-P8 had been approved, so
+it asked for approval of A1-A8 in the [proposal](../engineering/task-005.7A-schema-proposal.md).
+The developer approved A1-A8 with clarifications and then gave a final
+authorization, which also resolved the prerequisite-priority policy.
+
+What was approved:
+
+- **CI (A1):** deterministic CI integration batching with an exact-union check, a
+  parallel `fail-fast: false` matrix and a stable aggregate check named
+  "Infrastructure integration". The four batches are intelligence, learning, platform
+  and planning.
+- **Schema (A2):** exactly four Planning-owned tables in `0015_planning`.
+- **Availability (A3):**
+  - integer-minute, 15-minute aligned, half-open availability;
+  - atomic cross-midnight normalization;
+  - an identity-owned `availability_revision` CAS;
+  - completeness enforced by the service and structure by the database.
+- **Commitments (A4):** immutable commitments with zero-length deadline markers, a
+  14-day span and union blocking. Recurrence is deferred.
+- **Ownership (A5):** trigger-based enrollment and graph ownership; enrollment
+  constraints are unchanged.
+- **Confirmation (A6):**
+  - independent revalidation at confirmation against authoritative inputs, with
+    explicit stale reasons (`prior_changed`, `elapsed`, `inputs_changed`);
+  - a ceiling of 896 tasks;
+  - the 1 MiB input bound preserved.
+- **Priority (A7):**
+  - the synthetic, uncalibrated `0.40/0.25/0.20/0.15` priority;
+  - Decimal arithmetic;
+  - tie-break precedence: preference before UUID;
+  - unknown mastery stays unknown.
+- **Retention (A8):** immutable history, with unbounded growth documented as a
+  production limitation.
+
+Prerequisite-priority resolution: the catalog roadmap contract is authoritative.
+
+- The universe is the mandatory requirements, plus the selected optional
+  requirements, plus the prerequisite closure.
+- Every prerequisite has an explicit requirement row giving target, weight, semester
+  and effort.
+- Missing metadata returns `enrollment_invalid`.
+- Denominators are positive because they come from that universe.
+
+The [architecture](../architecture/planning-engine.md) defines the implemented
+contract; the [report](../engineering/task-005.7A-report.md) records actual
+verification. This resolves the approved planning subset of DEC-001/004/005 only.
+
+Still deferred and unapproved:
+
+- public endpoints, runtime grants and production authentication;
+- recurrence and notifications;
+- career-switch preview and providers;
+- frontend;
+- calibrated priorities and solver-based or optimal scheduling;
+- retention and archival.
