@@ -2444,7 +2444,7 @@
   },
   {
     "table": "availability",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.7A P1-P8/A1-A8 approved synthetic foundation in 0015; runtime denied; original source constraints below retained as evidence",
     "source_domain": "planning",
     "proposed_owning_domain": "planning",
     "purpose": "Student weekly local-time study windows",
@@ -2515,11 +2515,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Timezone is stored elsewhere; no uniqueness/nonoverlap or compare revision; crossing-midnight input policy must be frozen."
+    "findings_and_proposed_corrections": "Timezone is stored elsewhere; no uniqueness/nonoverlap or compare revision; crossing-midnight input policy must be frozen. Approved reconciliation: 0015_planning and docs/architecture/planning-engine.md; no original table definition is replaced."
   },
   {
     "table": "commitments",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.7A P1-P8/A1-A8 approved synthetic foundation in 0015; runtime denied; original source constraints below retained as evidence",
     "source_domain": "planning",
     "proposed_owning_domain": "planning",
     "purpose": "Owned fixed class/exam/rest/deadline blocks",
@@ -2591,11 +2591,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Validate owner/type/timezone and repeated-event semantics; reversed endpoints CHECK alone does not ensure calendar capacity."
+    "findings_and_proposed_corrections": "Validate owner/type/timezone and repeated-event semantics; reversed endpoints CHECK alone does not ensure calendar capacity. Approved reconciliation: 0015_planning and docs/architecture/planning-engine.md; no original table definition is replaced."
   },
   {
     "table": "plan_versions",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.7A P1-P8/A1-A8 approved synthetic foundation in 0015; runtime denied; original source constraints below retained as evidence",
     "source_domain": "planning",
     "proposed_owning_domain": "planning",
     "purpose": "Immutable candidate/active/superseded plan snapshots",
@@ -2744,11 +2744,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "enrollment_id can belong to another user; unscheduled_skill_ids array lacks FKs; positive version and trusted input-hash/version set pending."
+    "findings_and_proposed_corrections": "enrollment_id can belong to another user; unscheduled_skill_ids array lacks FKs; positive version and trusted input-hash/version set pending. Approved reconciliation: 0015_planning and docs/architecture/planning-engine.md; no original table definition is replaced."
   },
   {
     "table": "plan_tasks",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED Task 005.7A P1-P8/A1-A8 approved synthetic foundation in 0015; runtime denied; original source constraints below retained as evidence",
     "source_domain": "planning",
     "proposed_owning_domain": "planning",
     "purpose": "Version-bound scheduled actions with mutable operational status",
@@ -2865,7 +2865,7 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "No overlap/capacity/prerequisite enforcement; kind/state/content compatibility and historical-task mutability need specification."
+    "findings_and_proposed_corrections": "No overlap/capacity/prerequisite enforcement; kind/state/content compatibility and historical-task mutability need specification. Approved reconciliation: 0015_planning and docs/architecture/planning-engine.md; no original table definition is replaced."
   },
   {
     "table": "weekly_reports",

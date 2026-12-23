@@ -42,7 +42,7 @@ def test_mastery_domain_boundaries_and_registered_models() -> None:
     from lockin_api.db import models
     from lockin_api.db.base import Base
 
-    assert len(models.__all__) == len(Base.metadata.tables) == 36
+    assert len(models.__all__) == len(Base.metadata.tables) == 40
     source = integration.ROOT / "apps/api/src/lockin_api/intelligence"
     forbidden = (
         "lockin_api.application",

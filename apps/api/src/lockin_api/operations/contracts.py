@@ -60,6 +60,11 @@ EVENT_TYPES = MappingProxyType(
         ("mastery.estimate.updated", 1): SyntheticEvent,
         ("revision.transition.recorded", 1): SyntheticEvent,
         ("revision.report.created", 1): SyntheticEvent,
+        ("planning.availability.replaced", 1): SyntheticEvent,
+        ("planning.commitment.changed", 1): SyntheticEvent,
+        ("planning.plan.drafted", 1): SyntheticEvent,
+        ("planning.plan.activated", 1): SyntheticEvent,
+        ("planning.task.status_changed", 1): SyntheticEvent,
     }
 )
 USAGE_UNITS = MappingProxyType(

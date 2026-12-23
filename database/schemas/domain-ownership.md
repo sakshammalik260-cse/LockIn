@@ -1,5 +1,11 @@
 # Complete database ownership proposal
 
+Task 005.7A implements availability, commitments, plan_versions and plan_tasks in
+0015 under [P1-P8/A1-A8](../../docs/engineering/task-005.7A-schema-proposal.md); see the
+[architecture](../../docs/architecture/planning-engine.md) and
+[report](../../docs/engineering/task-005.7A-report.md). No additional table is added;
+the original source definitions below remain unchanged as evidence.
+
 Task 005.6A implements revision_states and weekly_reports plus the explicitly
 approved additional Intelligence-owned revision_history in 0014 under
 [R1-R6](../../docs/engineering/task-005.6A-schema-proposal.md); see the

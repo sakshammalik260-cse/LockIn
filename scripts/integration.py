@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -172,9 +174,161 @@ def cleanup() -> None:
     )
 
 
-def run_tests(env: dict[str, str]) -> None:
-    report = ROOT / "reports/integration.xml"
+# Deterministic integration batches: whole test modules, assigned by name only.
+# Every collected integration module must appear in exactly one batch; the union of
+# batches must equal the complete collected inventory (see ``partition``).
+BATCHES: dict[str, tuple[str, ...]] = {
+    "intelligence": (
+        "test_mastery_integration.py",
+        "test_revision_integration.py",
+    ),
+    "learning": (
+        "test_student_learning_integration.py",
+        "test_assessment_integration.py",
+        "test_governance_integration.py",
+        "test_roadmap_integration.py",
+        "test_content_integration.py",
+        "test_roles_integration.py",
+    ),
+    "platform": (
+        "test_authorization_integration.py",
+        "test_operations_integration.py",
+        "test_graph_integration.py",
+        "test_integration.py",
+        "test_consent_integration.py",
+        "test_campus_integration.py",
+        "test_identity_integration.py",
+    ),
+    "planning": ("test_planning_integration.py",),
+}
+TESTS = "apps/api/tests"
+
+
+def node_key(module: str, name: str) -> str:
+    """Report-independent identity: ``test_x_integration::test_name[param]``."""
+    return f"{module}::{name}"
+
+
+def collect_inventory() -> dict[str, list[str]]:
+    """Collect integration node IDs without any database; never uses credentials."""
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-c",
+            "apps/api/pyproject.toml",
+            TESTS,
+            "-m",
+            "integration",
+            "--collect-only",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+        ],
+        check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=600,
+    )
+    if result.returncode:
+        print(result.stdout + result.stderr, file=sys.stderr, flush=True)
+        raise RuntimeError("Integration inventory collection failed")
+    return parse_inventory(result.stdout)
+
+
+def parse_inventory(output: str) -> dict[str, list[str]]:
+    inventory: dict[str, list[str]] = {}
+    # Node IDs are relative to the apps/api rootdir: ``tests/<module>::<name>``.
+    for line in output.splitlines():
+        if "::" not in line:
+            continue
+        path, name = line.split("::", 1)
+        module = path.removeprefix("tests/")
+        if module == path or "/" in module or not module.endswith(".py"):
+            raise RuntimeError("Unexpected integration node identity")
+        inventory.setdefault(module, []).append(name)
+    if not inventory:
+        raise RuntimeError("Integration inventory is empty")
+    return inventory
+
+
+def partition(
+    inventory: dict[str, list[str]],
+    batches: dict[str, tuple[str, ...]] | None = None,
+    required: set[str] | None = None,
+) -> dict[str, set[str]]:
+    """Prove an exact partition and return each batch's expected node keys."""
+    batches = BATCHES if batches is None else batches
+    assigned = [module for modules in batches.values() for module in modules]
+    if len(assigned) != len(set(assigned)):
+        raise RuntimeError("Integration module assigned to more than one batch")
+    if any(not modules for modules in batches.values()):
+        raise RuntimeError("Integration batch is empty")
+    missing = set(assigned) - set(inventory)
+    if missing:
+        raise RuntimeError(
+            "Integration batch names a module without collected tests: "
+            + ", ".join(sorted(missing))
+        )
+    unassigned = set(inventory) - set(assigned)
+    if unassigned:
+        raise RuntimeError(
+            "Collected integration module is not assigned to a batch: "
+            + ", ".join(sorted(unassigned))
+        )
+    expected: dict[str, set[str]] = {}
+    for batch, modules in batches.items():
+        keys = [
+            node_key(module.removesuffix(".py"), name)
+            for module in modules
+            for name in inventory[module]
+        ]
+        if len(keys) != len(set(keys)):
+            raise RuntimeError("Duplicate integration node identity")
+        expected[batch] = set(keys)
+    union = set().union(*expected.values())
+    if len(union) != sum(len(keys) for keys in expected.values()) or len(union) != sum(
+        len(names) for names in inventory.values()
+    ):
+        raise RuntimeError("Integration batch union does not equal the inventory")
+    names = {key.split("::", 1)[1] for key in union}
+    if required is not None and not required <= names:
+        raise RuntimeError("Required integration tests missing from inventory")
+    return expected
+
+
+def report_keys(report: Path) -> list[str]:
+    return [
+        node_key(
+            case.attrib.get("classname", "").rsplit(".", 1)[-1],
+            case.attrib.get("name", ""),
+        )
+        for case in ET.parse(report).getroot().iter("testcase")
+    ]
+
+
+def verify_inventory(report: Path, expected: set[str]) -> None:
+    keys = report_keys(report)
+    if len(keys) != len(set(keys)) or set(keys) != expected:
+        raise RuntimeError(
+            "Integration report inventory does not equal the expected collection"
+        )
+
+
+def run_tests(
+    env: dict[str, str],
+    batch: str | None = None,
+    expected: set[str] | None = None,
+) -> None:
+    report = ROOT / (
+        f"reports/integration-{batch}.xml" if batch else "reports/integration.xml"
+    )
     report.parent.mkdir(exist_ok=True)
+    paths = [f"{TESTS}/{module}" for module in BATCHES[batch]] if batch else [TESTS]
     try:
         execute(
             [
@@ -183,7 +337,7 @@ def run_tests(env: dict[str, str]) -> None:
                 "pytest",
                 "-c",
                 "apps/api/pyproject.toml",
-                "apps/api/tests",
+                *paths,
                 "-m",
                 "integration",
                 "-W",
@@ -197,11 +351,11 @@ def run_tests(env: dict[str, str]) -> None:
                     Path(tempfile.gettempdir())
                     / ("lockin-integration-" + uuid.uuid4().hex)
                 ),
-                "--junitxml=reports/integration.xml",
+                f"--junitxml={report.relative_to(ROOT).as_posix()}",
             ],
             env,
         )
-        verify_junit(report, minimum=266)
+        verify_junit(report, minimum=len(expected) if batch and expected else 289)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -469,12 +623,39 @@ def run_tests(env: dict[str, str]) -> None:
             "test_assessment_coding_foundation_and_unsupported_execution",
             "test_assessment_runtime_permission_fence_and_reprovision",
             "test_assessment_migration_cycle_preserves_learning_and_operations",
+            "test_planning_availability_deferred_guard_rejects_partial_set",
+            "test_planning_availability_split_overlap_and_revision_cas",
+            "test_planning_backlog_guard_membership_uniqueness",
+            "test_planning_commitment_constraints_and_markers",
+            "test_planning_concurrent_confirm_single_active",
+            "test_planning_concurrent_inputs_change_rejects_stale",
+            "test_planning_confirm_cas_prior_inputs_elapsed",
+            "test_planning_confirm_revalidates_tampered_candidate",
+            "test_planning_corrective_task_provenance_and_order",
+            "test_planning_database_rejects_prerequisite_inversion",
+            "test_planning_dst_horizon_and_daily_cap",
+            "test_planning_exam_rest_zero_availability_never_overbook",
+            "test_planning_guard_rejects_foreign_enrollment_and_graph",
+            "test_planning_idempotent_replay_and_rollback",
+            "test_planning_immutability_and_status_transitions",
+            "test_planning_measured_candidate_and_confirm",
+            "test_planning_migration_cycle_preserves_revision_and_operations",
+            "test_planning_missed_tasks_replan_preserves_history",
+            "test_planning_overrides_bounded",
+            "test_planning_runtime_permission_fence_and_reprovision",
+            "test_planning_storage_ceilings_exact_and_plus_one",
+            "test_planning_task_done_never_awards_mastery",
+            "test_planning_tenant_isolation_and_not_found",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
         }
+        if expected is not None:
+            required &= {key.split("::", 1)[1] for key in expected}
         if not required.issubset(present):
             raise RuntimeError("Required integration tests missing from report")
+        if expected is not None:
+            verify_inventory(report, expected)
     finally:
         if report.exists():
             content = report.read_text(encoding="utf-8")
@@ -525,7 +706,70 @@ def smoke() -> None:
             engine.dispose()
 
 
-def isolated() -> None:
+def required_names() -> set[str]:
+    """The explicit required-name allowlist literal inside ``run_tests``."""
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    return next(
+        ast.literal_eval(node.value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "required" for t in node.targets)
+    )
+
+
+def plan_batches(selected: str | None) -> dict[str, set[str]]:
+    expected = partition(collect_inventory(), required=required_names())
+    if selected is not None and selected not in expected:
+        raise RuntimeError("Unknown integration batch")
+    print(
+        "Integration partition verified: "
+        + ", ".join(f"{name}={len(keys)}" for name, keys in expected.items())
+        + f"; total={sum(len(keys) for keys in expected.values())}",
+        flush=True,
+    )
+    return expected
+
+
+def merge_reports(expected: dict[str, set[str]]) -> None:
+    """Merge every batch report and prove the union equals the full inventory."""
+    merged = ET.Element("testsuites")
+    for batch in expected:
+        path = ROOT / f"reports/integration-{batch}.xml"
+        if not path.is_file():
+            raise RuntimeError(f"Integration report missing for batch {batch}")
+        root = ET.parse(path).getroot()
+        suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
+        merged.extend(suites)
+    target = ROOT / "reports/integration.xml"
+    ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
+    total = set().union(*expected.values())
+    verify_junit(target, minimum=max(289, len(total)))
+    verify_inventory(target, total)
+    if not required_names() <= {key.split("::", 1)[1] for key in total}:
+        raise RuntimeError("Required integration tests missing from report")
+
+
+def isolated_all() -> None:
+    expected = plan_batches(None)
+    timings: dict[str, float] = {}
+    for batch, keys in expected.items():
+        started = time.monotonic()
+        isolated(batch, keys)
+        timings[batch] = round(time.monotonic() - started, 1)
+        print(f"Integration batch {batch}: {timings[batch]}s wall", flush=True)
+    merge_reports(expected)
+    (ROOT / "reports/integration-timings.json").write_text(
+        json.dumps(timings, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        f"Integration batches passed; merged {sum(map(len, expected.values()))} identities",
+        flush=True,
+    )
+
+
+def isolated(batch: str | None = None, expected: set[str] | None = None) -> None:
+    if batch is not None and expected is None:
+        expected = plan_batches(batch)[batch]
     if STATE.exists():
         raise RuntimeError(
             "An isolated run already has state; run explicit cleanup before retrying"
@@ -649,17 +893,28 @@ def isolated() -> None:
                 env,
             )
         execute([sys.executable, "-m", "scripts.integration", "smoke"], env)
-        run_tests(env)
+        run_tests(env, batch, expected)
     finally:
         cleanup()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["isolated", "cleanup", "smoke"])
+    parser.add_argument(
+        "command", choices=["isolated", "cleanup", "smoke", "verify-partition"]
+    )
+    parser.add_argument("--batch", choices=sorted(BATCHES))
     args = parser.parse_args()
     try:
-        {"isolated": isolated, "cleanup": cleanup, "smoke": smoke}[args.command]()
+        if args.command == "isolated":
+            if args.batch:
+                isolated(args.batch)
+            else:
+                isolated_all()
+        elif args.command == "verify-partition":
+            plan_batches(args.batch)
+        else:
+            {"cleanup": cleanup, "smoke": smoke}[args.command]()
     except (
         OSError,
         RuntimeError,

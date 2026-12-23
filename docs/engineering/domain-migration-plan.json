@@ -289,9 +289,9 @@
       "0011",
       "0013"
     ],
-    "approval_and_activation_gate": "DEC-004/005: compare-and-swap, enrollment owner, nonoverlap, timezone/DST, array-reference policy and availability revision ownership.",
-    "status": "PROPOSED ONLY; no revision file exists",
-    "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
+    "approval_and_activation_gate": "Task 005.7A final authorization explicitly approves P1-P8/A1-A8 with exactly four planning tables; public endpoints, recurrence, notifications, career switching and production activation deferred",
+    "status": "IMPLEMENTED Task 005.7A P1-P8/A1-A8 explicitly approved; synthetic foundation; runtime denied",
+    "constraints": "Approved source reconciliation: aligned half-open availability with identity-owned revision, immutable commitments, immutable plan versions with one active plan, sealed tasks, canonical input hash, ownership/backlog guards and deferred completeness/overlap/hard-block/prerequisite checks; see task-005.7A-schema-proposal.md and 0015_planning.py",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",
     "downgrade": "Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.",

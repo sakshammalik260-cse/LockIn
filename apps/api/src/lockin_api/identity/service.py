@@ -197,3 +197,27 @@ def advance_auth_epoch(session: Session, user_id: UUID, *, expected_epoch: int) 
     return change_security_state(
         session, user_id, expected_epoch=expected_epoch, target=None
     )
+
+
+def advance_availability_revision(
+    session: Session, user_id: UUID, *, expected_revision: int
+) -> int:
+    """Identity-owned CAS increment of ``profiles.availability_revision``.
+
+    Planning calls this inside its own transaction (holding the student lock) when
+    it replaces the availability set; planning never writes identity state directly.
+    """
+    if type(expected_revision) is not int or not 0 <= expected_revision < MAX_EPOCH:
+        raise IdentityError("availability_revision_invalid")
+    updated = session.execute(
+        update(Profile)
+        .where(
+            Profile.user_id == user_id,
+            Profile.availability_revision == expected_revision,
+        )
+        .values(availability_revision=Profile.availability_revision + 1)
+        .returning(Profile.availability_revision)
+    ).scalar_one_or_none()
+    if updated is None:
+        raise IdentityError("availability_revision_conflict")
+    return updated

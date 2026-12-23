@@ -1,5 +1,15 @@
 # LockIn documentation index and precedence
 
+Task 005.7A implements the approved [planning engine](architecture/planning-engine.md)
+(FR-16 and FR-10 corrective tasks) in 0015 under explicit P1-P8/A1-A8 approval of the
+[schema proposal](engineering/task-005.7A-schema-proposal.md). Planning owns exactly four
+tables (availability, commitments, plan_versions, plan_tasks); 40 models, 41 tables and
+single head 0015. CI integration now runs as four deterministic batches behind a stable
+aggregate check ([CI/CD](engineering/ci-cd.md)). The [report](engineering/task-005.7A-report.md)
+records actual verification and measurements. Public endpoints, recurrence,
+notifications, career-switch preview, calibrated priorities and production activation
+remain deferred.
+
 Task 005.6A implements the approved [revision engine and factual weekly reports](architecture/revision-engine.md)
 in 0014 under explicit R1-R6 approval of the [schema proposal](engineering/task-005.6A-schema-proposal.md).
 Intelligence owns exactly three new tables (revision_states, revision_history,
