@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
+from typing import Literal
 from uuid import UUID
 
 IMPLEMENTATION = "bkt-decimal-v1"
@@ -277,7 +278,9 @@ class MasterySummary:
     limitations: tuple[str, ...] = LIMITATIONS
 
     @property
-    def status(self) -> str:
+    def status(
+        self,
+    ) -> Literal["observed", "unknown", "excluded_only", "pending_reconstruction"]:
         if self.estimate.evidence_count != self.independent_count:
             return "pending_reconstruction"
         if self.estimate.evidence_count:

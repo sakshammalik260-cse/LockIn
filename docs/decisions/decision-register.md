@@ -1,5 +1,15 @@
 # Decision register
 
+## Task 005.7B approved and implemented
+
+Explicit [S1-S3 authorization](../architecture/career-switching.md) resolves
+DEC-004/005 for FR-26 and PRD-B040-R04 within the synthetic workflow.
+0016 adds one Career-owned preview table and 0017 retains curriculum scope.
+Preview expiry is 15 minutes. Active enrollment is required. Confirmation
+discontinues the old enrollment and Planning supersedes its active plan.
+New plans require separate student confirmation. See the [report](../engineering/task-005.7B-report.md).
+Production retention, authentication, grants and public DTOs remain pending.
+
 Task 005.5A explicitly authorizes the five-table 0010 durable operations foundation
 and internal synthetic ports. [Source reconciliation](../engineering/durable-operations-source-deviations.md)
 records the necessary lifecycle/lease/idempotency/ledger decisions before coding;
@@ -213,7 +223,7 @@ Still deferred and unapproved:
 
 - public endpoints, runtime grants and production authentication;
 - recurrence and notifications;
-- career-switch preview and providers;
+- providers;
 - frontend;
 - calibrated priorities and solver-based or optimal scheduling;
 - retention and archival.

@@ -199,7 +199,10 @@ BATCHES: dict[str, tuple[str, ...]] = {
         "test_campus_integration.py",
         "test_identity_integration.py",
     ),
-    "planning": ("test_planning_integration.py",),
+    "planning": (
+        "test_planning_integration.py",
+        "test_career_switching_integration.py",
+    ),
 }
 TESTS = "apps/api/tests"
 
@@ -355,7 +358,7 @@ def run_tests(
             ],
             env,
         )
-        verify_junit(report, minimum=len(expected) if batch and expected else 289)
+        verify_junit(report, minimum=len(expected) if batch and expected else 321)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -623,6 +626,38 @@ def run_tests(
             "test_assessment_coding_foundation_and_unsupported_execution",
             "test_assessment_runtime_permission_fence_and_reprovision",
             "test_assessment_migration_cycle_preserves_learning_and_operations",
+            "test_switch_caller_rollback",
+            "test_switch_concurrent_catalog_retirement",
+            "test_switch_concurrent_confirmations[different]",
+            "test_switch_concurrent_confirmations[replay]",
+            "test_switch_concurrent_confirmations[same]",
+            "test_switch_concurrent_writers[mastery]",
+            "test_switch_concurrent_writers[pause]",
+            "test_switch_concurrent_writers[plan]",
+            "test_switch_concurrent_writers[resume]",
+            "test_switch_cross_student",
+            "test_switch_data_science_to_full_stack",
+            "test_switch_db_guards_and_permissions",
+            "test_switch_expiry[after]",
+            "test_switch_expiry[at]",
+            "test_switch_expiry[before]",
+            "test_switch_expiry_during_processing",
+            "test_switch_inactive_and_revision_change",
+            "test_switch_measured_preview_and_confirm",
+            "test_switch_migration_cycle",
+            "test_switch_preserves_all_history_and_requires_new_plan_confirmation",
+            "test_switch_replay_and_consumption",
+            "test_switch_rollback[consume]",
+            "test_switch_rollback[insert]",
+            "test_switch_rollback[outbox]",
+            "test_switch_rollback[plan]",
+            "test_switch_rollback[transition]",
+            "test_switch_software_to_ai_ml",
+            "test_switch_software_to_data_science",
+            "test_switch_stale_content",
+            "test_switch_stale_mastery",
+            "test_switch_stale_plan",
+            "test_switch_stale_target_and_selection",
             "test_planning_availability_deferred_guard_rejects_partial_set",
             "test_planning_availability_split_overlap_and_revision_cas",
             "test_planning_backlog_guard_membership_uniqueness",
@@ -743,7 +778,7 @@ def merge_reports(expected: dict[str, set[str]]) -> None:
     target = ROOT / "reports/integration.xml"
     ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
     total = set().union(*expected.values())
-    verify_junit(target, minimum=max(289, len(total)))
+    verify_junit(target, minimum=max(321, len(total)))
     verify_inventory(target, total)
     if not required_names() <= {key.split("::", 1)[1] for key in total}:
         raise RuntimeError("Required integration tests missing from report")

@@ -53,6 +53,7 @@ EVENT_TYPES = MappingProxyType(
     {
         ("synthetic.recorded", 1): SyntheticEvent,
         ("learning.enrollment.created", 1): SyntheticEvent,
+        ("career.switch.confirmed", 1): SyntheticEvent,
         ("learning.resource.completed", 1): SyntheticEvent,
         ("assessment.attempt.submitted", 1): SyntheticEvent,
         ("assessment.attempt.graded", 1): SyntheticEvent,

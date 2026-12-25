@@ -35,3 +35,8 @@ no import dependency on career; operations accepts an explicit typed request cat
 The [student learning contract](student-learning.md) defines synthetic ownership, lock
 ordering and current eligibility. This adds no grading, evidence/mastery, public ingress
 or runtime activation.
+
+Task 005.7B implements [career switching](career-switching.md). Career owns
+previews and enrollments, Intelligence supplies model observations and revision
+state, Planning owns plan supersession, and the application workflow coordinates
+one caller-owned transaction through student learning and Operations.
