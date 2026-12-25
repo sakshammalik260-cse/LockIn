@@ -814,7 +814,7 @@ def test_revision_migration_cycle_preserves_mastery(revision_db):
     alembic_command.upgrade(cfg, "head")
     with Session(db[0]) as s, s.begin():
         assert (
-            s.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0015"
+            s.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0016"
         )
         assert (
             s.scalar(

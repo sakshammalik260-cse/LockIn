@@ -1,5 +1,10 @@
 # Incremental domain migration inventory
 
+Task 005.7B implements **0016_career_switching**, down revision 0015, under
+the [S1-S3 approval](../architecture/career-switching.md). Career owns one new
+table. The current inventory has 41 models, 42 tables including alembic_version,
+16 linear revisions and single head 0016. Curriculum is reserved for 0017.
+
 Task 005.7A implements **0015_planning**, down revision 0014, under the approved
 [P1-P8/A1-A8 contract](task-005.7A-schema-proposal.md). Exactly four planning tables
 are implemented (availability, commitments, plan_versions, plan_tasks); 40 models,
@@ -19,7 +24,7 @@ history. This current inventory separates executed implementation from future pr
 
 - Implemented revisions: 0001 infrastructure, 0002 permission fence, 0003 skill graph,
   0004 private identity, 0005 synthetic consent, 0006 institution and membership
-  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning, 0012 assessment engine, 0013 evidence/mastery. No developer database migration was performed.
+  foundation, 0007 career role templates, 0008 draft learning content, 0009 internal governance, 0010 durable operations, 0011 student learning, 0012 assessment engine, 0013 evidence/mastery, 0014 revision reports, 0015 planning and 0016 career switching. No developer database migration was performed.
 - 25 review slices below cover 61 original tables plus one separately approved extension,
   auth_identities, exactly once across 24 table slices and one zero-table fence.
 - Consent persistence is implemented in 0005 and institution/membership persistence is
@@ -53,8 +58,8 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0013 | evidence_mastery | model_versions, evidence_events, skill_estimates | 0003, 0004, 0008, 0012 | 0012 | implemented approved synthetic foundation |
 | 0014 | revision_reports | revision_states, revision_history, weekly_reports | 0003, 0004, 0013 | 0013 | implemented approved synthetic foundation |
 | 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | implemented approved synthetic foundation |
-| 0016 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0015 | proposal |
-| 0017 | career_switch | switch_previews | 0004, 0007 | 0016 | proposal |
+| 0016 | career_switching | switch_previews | 0004, 0007 | 0015 | implemented approved synthetic foundation |
+| 0017 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0016 | proposal |
 | 0018 | projects | project_enrollments, project_artifacts | 0004, 0008 | 0017 | proposal |
 | 0019 | portfolio_resume | portfolio_artifacts, share_links, resume_drafts | 0004, 0013, 0018 | 0018 | proposal |
 | 0020 | external_integrations | integrations, repository_links | 0004 | 0019 | proposal |
@@ -241,21 +246,19 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Data loss: dropping these tables erases plan history; no such developer database
   operation is authorized or performed. Plan history growth is unbounded (documented).
 
-### 0016: curriculum
+### 0016: career_switching
+
+- Status: IMPLEMENTED Task 005.7B S1-S3. Career owns switch_previews. Synthetic only.
+- Parents: 0004 and 0007. Linear predecessor 0015.
+- Constraints: immutable seven-field preview, exact database expiry, guarded single consumption, NO ACTION FKs and 32 MiB JSONB ceiling.
+- Security: invoker guard, no-policy RLS and zero runtime or PUBLIC privileges.
+- Verification: owner, expiry, stale inputs, concurrency, rollback, history and 0015 downgrade/re-upgrade in disposable fixtures. See the [report](task-005.7B-report.md).
+- Downgrade discards all switch previews. Use only in disposable tests.
+
+### 0017: curriculum
 
 - Status: PROPOSED ONLY; no revision file exists
 - Approval/activation: DEC-003/004/005: exactly one student/institution owner; institution imports and version contracts remain P2 gates.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
-
-### 0017: career_switch
-
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-004/005: owner, expiry/input-hash, enrollment/plan atomic workflow and preserved skill evidence.
 - Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
 - Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
 - Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget

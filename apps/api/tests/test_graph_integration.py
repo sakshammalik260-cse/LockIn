@@ -138,6 +138,7 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "commitments",
                 "plan_versions",
                 "plan_tasks",
+                "switch_previews",
                 "judge_cases",
                 "jobs",
                 "outbox",

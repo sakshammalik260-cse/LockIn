@@ -375,14 +375,42 @@ def insert_plan(
     return plan_id
 
 
+def supersede_for_career_switch(
+    session: Session,
+    user: UUID,
+    old_enrollment: UUID,
+    new_enrollment: UUID,
+    expected_plan: UUID,
+) -> None:
+    """FR-26: only a completed handoff between two owned enrollments can retire a plan."""
+    plan = active_plan(session, user, lock=True)
+    if plan is None or plan.id != expected_plan or plan.enrollment_id != old_enrollment:
+        raise PlanningError("switch_plan_changed")
+    states = dict(
+        session.execute(
+            select(Enrollment.id, Enrollment.status).where(
+                Enrollment.user_id == user,
+                Enrollment.id.in_((old_enrollment, new_enrollment)),
+            )
+        ).all()
+    )
+    if states != {old_enrollment: "discontinued", new_enrollment: "active"}:
+        raise PlanningError("switch_enrollment_invalid")
+    _supersede(session, plan)
+
+
+def _supersede(session: Session, active: PlanVersion) -> None:
+    session.execute(
+        update(PlanVersion)
+        .where(PlanVersion.id == active.id, PlanVersion.state == "active")
+        .values(state="superseded", superseded_at=func.clock_timestamp())
+    )
+
+
 def activate(session: Session, draft: PlanVersion, active: PlanVersion | None) -> None:
     """Atomic supersession then activation; the unique active index is the backstop."""
     if active is not None:
-        session.execute(
-            update(PlanVersion)
-            .where(PlanVersion.id == active.id, PlanVersion.state == "active")
-            .values(state="superseded", superseded_at=func.clock_timestamp())
-        )
+        _supersede(session, active)
     session.execute(
         update(PlanVersion)
         .where(PlanVersion.id == draft.id, PlanVersion.state == "draft")

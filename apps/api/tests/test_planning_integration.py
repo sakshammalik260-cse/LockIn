@@ -1440,5 +1440,5 @@ def test_planning_migration_cycle_preserves_revision_and_operations(planning_db)
     alembic_command.upgrade(cfg, "head")
     with Session(db[0]) as s, s.begin():
         version = s.scalar(text("SELECT version_num FROM lockin.alembic_version"))
-        assert version == "0015"
+        assert version == "0016"
     assert facts() == before

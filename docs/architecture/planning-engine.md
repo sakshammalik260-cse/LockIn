@@ -5,7 +5,7 @@ Task 005.7A P1-P8/A1-A8 approval and final authorization.** FR-16 and the
 corrective-task component of FR-10; NFR-01/03/04/06/08. Approved contract:
 [schema proposal](../engineering/task-005.7A-schema-proposal.md); actual verification,
 measurements and limitations: [report](../engineering/task-005.7A-report.md).
-No public API, frontend, worker, notification, recurrence, career-switch preview,
+No public API, frontend, worker, notification, recurrence,
 runtime grant, provider or production activation exists. The scheduler
 `planning-greedy-v1` is a **synthetic, uncalibrated, deterministic greedy baseline**.
 It makes no optimality claim, and nothing here demonstrates learning outcomes.
@@ -31,7 +31,7 @@ state, enrollments, content or profiles. **Completing a task never awards master
 
 ## Final schema (migration 0015, down revision 0014)
 
-Exactly four planning-owned tables: 40 registered models, 41 tables including
+At Task 005.7A completion, the four planning tables brought the inventory to 40 registered models, 41 tables including
 `alembic_version`, 15 linear revisions, single head `0015`. Migrations 0001-0014 are
 byte-for-byte unchanged.
 
@@ -284,6 +284,13 @@ that differs from the derived one.
   Content published or retired after that is not reflected until a re-plan, and
   learning re-checks eligibility when the content is consumed.
 
+Task 005.7B adds one authorized exception to replacement activation.
+[Career switch confirmation](career-switching.md) calls Planning's
+supersede_for_career_switch for the matched prior plan after the owned
+enrollment handoff. The method checks the discontinued and active enrollment
+IDs and the expected active plan. Pending tasks remain historical. A new
+timetable needs the ordinary candidate and confirmation sequence.
+
 ## Idempotency classes
 
 | Class | Mechanism | Duration |
@@ -319,7 +326,6 @@ Failed commands reserve nothing: version numbers, keys and rows all roll back
   - public endpoints;
   - runtime grants and production authentication;
   - notifications;
-  - career-switch preview;
   - providers;
   - frontend;
   - calibrated priorities;
