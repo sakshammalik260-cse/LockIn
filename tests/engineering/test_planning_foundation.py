@@ -52,7 +52,7 @@ def _required() -> set[str]:
 @pytest.mark.parametrize("missing", sorted(PLANNING_REQUIRED))
 def test_planning_required_identity_cannot_be_replaced(tmp_path, monkeypatch, missing):
     required = _required()
-    assert PLANNING_REQUIRED <= required and len(required) == 289
+    assert PLANNING_REQUIRED <= required and len(required) == 321
     monkeypatch.setattr(integration, "ROOT", tmp_path)
 
     def execute(*args, **kwargs):
@@ -74,7 +74,10 @@ def test_planning_inventory_matches_module_and_batch():
     )
     defined = set(re.findall(r"^def (test_planning_\w+)\(", source, re.MULTILINE))
     assert defined == PLANNING_REQUIRED
-    assert integration.BATCHES["planning"] == ("test_planning_integration.py",)
+    assert integration.BATCHES["planning"] == (
+        "test_planning_integration.py",
+        "test_career_switching_integration.py",
+    )
 
 
 def test_planning_approved_scope_and_migration_chain():
@@ -83,12 +86,12 @@ def test_planning_approved_scope_and_migration_chain():
     from lockin_api.db import models
     from lockin_api.db.base import Base
 
-    assert len(models.__all__) == len(Base.metadata.tables) == 40
+    assert len(models.__all__) == len(Base.metadata.tables) == 41
     planning = {"availability", "commitments", "plan_versions", "plan_tasks"}
     assert planning <= {t.name for t in Base.metadata.tables.values()}
     scripts = ScriptDirectory.from_config(Config("database/alembic.ini"))
     revisions = list(scripts.walk_revisions())
-    assert len(revisions) == 15 and scripts.get_heads() == ["0015"]
+    assert len(revisions) == 16 and scripts.get_heads() == ["0016"]
     assert scripts.get_revision("0015").down_revision == "0014"
 
 

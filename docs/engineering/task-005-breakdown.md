@@ -153,3 +153,12 @@ Under explicit P1-P8/A1-A8 approval and final authorization:
 
 See [architecture](../architecture/planning-engine.md) and the
 [verification report](task-005.7A-report.md).
+
+## Task 005.7B career switching and skill gaps
+
+Under S1-S3, 0016 implements the Career-owned switch_previews table.
+The internal student workflow compares exact role and graph versions,
+projects skill gaps and declared effort and confirms a single atomic switch.
+Planning supersedes the previous plan and requires separate confirmation for
+any replacement. See the [architecture](../architecture/career-switching.md)
+and [verification](task-005.7B-report.md). Curriculum remains reserved for 0017.

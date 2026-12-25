@@ -338,14 +338,16 @@ def _mutation(session: Session) -> Iterator[None]:
         raise LearningError(str(error)) from None
 
 
-def _fresh_capture(scope: StudentScope) -> RoadmapInputs:
+def _fresh_capture(
+    scope: StudentScope, *, unavailable_code: str = "capture_stale"
+) -> RoadmapInputs:
     session = _require(scope)
     capture = scope._capture
     if capture is None:
         raise LearningError("capture_required")
     role = catalog._role(session, capture.role.version.id)
     if not role.version.selectable:
-        raise LearningError("capture_stale")
+        raise LearningError(unavailable_code)
     ids = catalog._candidate_ids(session, role, "current", None)
     fresh = RoadmapInputs(
         role,
@@ -425,20 +427,45 @@ def enroll_student(scope: StudentScope, *, key: str) -> career.EnrollmentRecord:
                 replayed=True,
             )
         fresh = _fresh_capture(scope)
-        record = career._insert_enrollment(
-            session, scope.actor.user_id, fresh, encode_snapshot(fresh)
-        )
-        ops.append_outbox_event(
-            session,
-            "learning.enrollment.created",
-            SyntheticEvent(
-                schema_version=1, operation_id=record.id, outcome="succeeded"
-            ),
-            user_id=scope.actor.user_id,
-            aggregate_id=record.id,
-        )
+        record = _create_enrollment(scope, fresh)
+        _enrollment_created(scope, record.id)
         ops.complete_idempotent_operation(session, operation, record.id)
         return record
+
+
+def _create_enrollment(
+    scope: StudentScope, fresh: RoadmapInputs
+) -> career.EnrollmentRecord:
+    """Shared insert after capture validation, inside the caller's operation."""
+    return career._insert_enrollment(
+        _require(scope), scope.actor.user_id, fresh, encode_snapshot(fresh)
+    )
+
+
+def _enrollment_created(scope: StudentScope, enrollment_id: UUID) -> None:
+    ops.append_outbox_event(
+        _require(scope),
+        "learning.enrollment.created",
+        SyntheticEvent(
+            schema_version=1, operation_id=enrollment_id, outcome="succeeded"
+        ),
+        user_id=scope.actor.user_id,
+        aggregate_id=enrollment_id,
+    )
+
+
+def _switch_enrollment(
+    scope: StudentScope, enrollment_id: UUID, revision: int, target: RoadmapInputs
+) -> career.EnrollmentRecord:
+    """FR-26: the outer switch owns idempotency and emits events after all writes."""
+    session = _require(scope)
+    current = career._owned(session, scope.actor.user_id, enrollment_id, lock=True)
+    if current.status != "active":
+        raise LearningError("enrollment_inactive")
+    career._transition(
+        session, scope.actor.user_id, enrollment_id, "discontinue", revision
+    )
+    return _create_enrollment(scope, target)
 
 
 def get_enrollment(scope: StudentScope, enrollment_id: UUID) -> career.EnrollmentRecord:

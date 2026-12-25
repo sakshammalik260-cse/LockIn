@@ -122,3 +122,39 @@ class CareerExploration(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
+
+
+class SwitchPreview(Base):
+    """FR-26: one immutable comparison, with a single guarded consumption."""
+
+    __tablename__ = "switch_previews"
+    __table_args__ = (
+        CheckConstraint("input_hash ~ '^[0-9a-f]{64}$'", name="hash_valid"),
+        CheckConstraint(
+            "coalesce(jsonb_typeof(result)='object' AND result->'schema_version'='1'::jsonb "
+            "AND jsonb_typeof(result->'inputs')='string' AND jsonb_typeof(result->'analysis')='object' "
+            "AND result-ARRAY['schema_version','inputs','analysis']='{}'::jsonb "
+            "AND octet_length(result::text)<=33554432 "
+            "AND input_hash=encode(sha256(convert_to(result->>'inputs','UTF8')),'hex'),false)",
+            name="result_bounded",
+        ),
+        CheckConstraint(
+            "confirmed_at IS NULL OR (confirmed_at >= expires_at - interval '15 minutes' AND confirmed_at < expires_at)",
+            name="confirmation_time",
+        ),
+        Index("ix_switch_previews_owner_expiry", "user_id", "expires_at", "id"),
+        Index("ix_switch_previews_role_version_id", "role_version_id"),
+    )
+    id: Mapped[UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    user_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.app_users.id", ondelete="NO ACTION")
+    )
+    role_version_id: Mapped[UUID] = mapped_column(
+        ForeignKey("lockin.role_versions.id", ondelete="NO ACTION")
+    )
+    input_hash: Mapped[str] = mapped_column(Text)
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

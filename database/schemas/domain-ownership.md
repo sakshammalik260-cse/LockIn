@@ -628,7 +628,7 @@ Owner: **intelligence** (source label: intelligence); Private week/model/revisio
 
 ## curriculum_subjects
 
-Owner: **campus** (source label: campus); Either student-owned or institution-owned subject mapping versions. Plan 0016.
+Owner: **campus** (source label: campus); Either student-owned or institution-owned subject mapping versions. Plan 0017.
 
 - PK: `id`. NOT NULL/PK columns: id, title, version.
 - FK/cardinality/delete: institution_id → institutions(id); child -> 0..1 parent; parent -> 0..N children; NO ACTION (source default); user_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; CASCADE
@@ -644,7 +644,7 @@ Owner: **campus** (source label: campus); Either student-owned or institution-ow
 
 ## subject_skills
 
-Owner: **campus** (source label: campus); Subject version to stable skill association. Plan 0016.
+Owner: **campus** (source label: campus); Subject version to stable skill association. Plan 0017.
 
 - PK: `subject_id, skill_id`. NOT NULL/PK columns: subject_id, skill_id.
 - FK/cardinality/delete: subject_id → curriculum_subjects(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; skill_id → skills(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
@@ -692,7 +692,12 @@ Owner: **mentor** (source label: mentor); Private conversation text, citations a
 
 ## switch_previews
 
-Owner: **career** (source label: career); Expiring owner-bound target-role/input-hash previews. Plan 0017.
+IMPLEMENTED Task 005.7B S1-S3 in 0016. The [approved contract](../../docs/architecture/career-switching.md)
+uses NO ACTION for both FKs, owner/expiry/id and role-version indexes, immutable
+bounded JSONB, trusted expiry and one consumption. Runtime access is denied.
+The source fields and constraints below are retained for comparison.
+
+Owner: **career** (source label: career); Expiring owner-bound target-role/input-hash previews. Plan 0016.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, role_version_id, input_hash, result, expires_at.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; role_version_id â†’ role_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)

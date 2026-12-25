@@ -39,6 +39,6 @@ inventory remains intact.
   locking (`app_users -> institutions -> memberships`), validate transitions, and stamp
   timestamps/versions. Both tables enable RLS with zero policies and no `FORCE`, and
   retain zero `lockin_app` / `PUBLIC` privileges.
-- **Deferred scope**: `curriculum_subjects` and `subject_skills` (`0016`), institution
+- **Deferred scope**: `curriculum_subjects` and `subject_skills` (`0017`), institution
   analytics (`FR-28`), dashboards, operational RLS policies, runtime grants, live auth
   providers, and public API endpoints remain deferred. See [report](task-005.3D.2-report.md).
