@@ -1,6 +1,11 @@
 """Explicit, side-effect-free registration of implemented models only."""
 
-from lockin_api.campus.models import Institution, Membership
+from lockin_api.campus.models import (
+    CurriculumSubject,
+    Institution,
+    Membership,
+    SubjectSkill,
+)
 from lockin_api.career.models import CareerExploration, Enrollment, SwitchPreview
 from lockin_api.catalog.models import (
     Asset,
@@ -53,6 +58,7 @@ __all__ = [
     "ContentReview",
     "ContentSkill",
     "ContentVersion",
+    "CurriculumSubject",
     "Enrollment",
     "EvidenceEvent",
     "GraphVersion",
@@ -75,6 +81,7 @@ __all__ = [
     "Skill",
     "SkillEdge",
     "SkillEstimate",
+    "SubjectSkill",
     "SwitchPreview",
     "UsageEvent",
     "UserRole",

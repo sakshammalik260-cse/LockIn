@@ -198,6 +198,7 @@ BATCHES: dict[str, tuple[str, ...]] = {
         "test_consent_integration.py",
         "test_campus_integration.py",
         "test_identity_integration.py",
+        "test_curriculum_integration.py",
     ),
     "planning": (
         "test_planning_integration.py",
@@ -358,7 +359,7 @@ def run_tests(
             ],
             env,
         )
-        verify_junit(report, minimum=len(expected) if batch and expected else 321)
+        verify_junit(report, minimum=len(expected) if batch and expected else 355)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -681,6 +682,40 @@ def run_tests(
             "test_planning_storage_ceilings_exact_and_plus_one",
             "test_planning_task_done_never_awards_mastery",
             "test_planning_tenant_isolation_and_not_found",
+            "test_curriculum_account_lifecycle_and_roles",
+            "test_curriculum_ai_ml_journey_optional_and_prerequisites",
+            "test_curriculum_comparison_changes_no_student_state_or_plan",
+            "test_curriculum_comparison_serializes_with_mastery_and_revision",
+            "test_curriculum_concurrent_membership_revocation",
+            "test_curriculum_concurrent_revisions_and_stale_commands",
+            "test_curriculum_current_page_is_stable_and_ordered",
+            "test_curriculum_data_science_with_missing_requirements",
+            "test_curriculum_database_rejects_invalid_identity_owner_and_values",
+            "test_curriculum_failed_creation_rolls_back_everything",
+            "test_curriculum_history_survives_career_switch",
+            "test_curriculum_idempotent_replay_and_conflict",
+            "test_curriculum_identical_titles_and_exact_history",
+            "test_curriculum_incomplete_mapping_cannot_commit[excess]",
+            "test_curriculum_incomplete_mapping_cannot_commit[none]",
+            "test_curriculum_incomplete_mapping_cannot_commit[partial]",
+            "test_curriculum_institution_authoring_and_isolation",
+            "test_curriculum_institution_subject_limit",
+            "test_curriculum_mapping_limit_exact_and_plus_one",
+            "test_curriculum_maximum_selection_and_measurements",
+            "test_curriculum_migration_cycle_preserves_prior_data",
+            "test_curriculum_observed_mastery_is_separate_from_mapping[insufficient]",
+            "test_curriculum_observed_mastery_is_separate_from_mapping[sufficient]",
+            "test_curriculum_rejects_invalid_selection_and_target",
+            "test_curriculum_requires_active_institution[retired]",
+            "test_curriculum_requires_active_institution[suspended]",
+            "test_curriculum_requires_active_membership[pending]",
+            "test_curriculum_requires_active_membership[revoked]",
+            "test_curriculum_requires_active_membership[suspended]",
+            "test_curriculum_runtime_permission_fence_and_reprovision",
+            "test_curriculum_software_engineering_journey",
+            "test_curriculum_student_isolation",
+            "test_curriculum_subject_limit_is_atomic_and_ignores_versions",
+            "test_curriculum_versions_are_sealed_in_the_database",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
@@ -778,7 +813,7 @@ def merge_reports(expected: dict[str, set[str]]) -> None:
     target = ROOT / "reports/integration.xml"
     ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
     total = set().union(*expected.values())
-    verify_junit(target, minimum=max(321, len(total)))
+    verify_junit(target, minimum=max(355, len(total)))
     verify_inventory(target, total)
     if not required_names() <= {key.split("::", 1)[1] for key in total}:
         raise RuntimeError("Required integration tests missing from report")

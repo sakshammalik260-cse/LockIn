@@ -332,7 +332,7 @@ timeout, so `integration.yml` now runs whole test modules in deterministic batch
 | --- | --- |
 | `intelligence` | mastery, revision |
 | `learning` | student learning, assessment, governance, roadmap, content, roles |
-| `platform` | authorization, operations, graph, infrastructure, consent, campus, identity |
+| `platform` | authorization, operations, graph, infrastructure, consent, campus, identity, curriculum |
 | `planning` | planning, career switching |
 
 **How the partition is checked:**
@@ -367,9 +367,10 @@ reports into `reports/integration.xml` (all reports must be present, and the mer
 set must equal the collection) and writes `reports/integration-timings.json`.
 
 **Inventory:** Task 005.7B preserves 289 PostgreSQL identities and adds
-32 career-switch cases in the planning batch. The gate requires exactly
-321 collected and reported identities with zero skips, errors or failures.
-See [Task 005.7B](task-005.7B-report.md) for measured durations.
+32 career-switch cases in the planning batch. Task 005.7C preserves those 321 and adds
+34 curriculum cases in the platform batch. The gate requires exactly 355 collected
+and reported identities with zero skips, errors or failures.
+See [Task 005.7C](task-005.7C-report.md) for measured durations.
 
 **Branch protection:** this task changed no remote setting. Because the aggregate
 check keeps the old name, an existing required check "Infrastructure integration"

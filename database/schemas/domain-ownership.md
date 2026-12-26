@@ -628,6 +628,12 @@ Owner: **intelligence** (source label: intelligence); Private week/model/revisio
 
 ## curriculum_subjects
 
+IMPLEMENTED Task 005.7C C1-C5 in 0017. The [approved contract](../../docs/architecture/curriculum-integration.md)
+stores one immutable row per subject
+version. lineage_id is the stable subject identity; skill_count seals the mapping set.
+All FKs use NO ACTION and runtime access is denied.
+The source fields and constraints below are retained for comparison.
+
 Owner: **campus** (source label: campus); Either student-owned or institution-owned subject mapping versions. Plan 0017.
 
 - PK: `id`. NOT NULL/PK columns: id, title, version.
@@ -643,6 +649,12 @@ Owner: **campus** (source label: campus); Either student-owned or institution-ow
 - Review finding: XOR ownership exists, but stable subject identity/version uniqueness and institution membership/import lifecycle incomplete.
 
 ## subject_skills
+
+IMPLEMENTED Task 005.7C C1-C5 in 0017. The [approved contract](../../docs/architecture/curriculum-integration.md)
+stores explicit associations that
+cannot be changed after the subject version commits. Both FKs use NO ACTION and
+runtime access is denied.
+The source fields and constraints below are retained for comparison.
 
 Owner: **campus** (source label: campus); Subject version to stable skill association. Plan 0017.
 

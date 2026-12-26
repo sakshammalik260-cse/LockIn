@@ -51,12 +51,12 @@ def test_revision_approved_scope_and_migration_chain():
     from lockin_api.db import models
     from lockin_api.db.base import Base
 
-    assert len(models.__all__) == len(Base.metadata.tables) == 41
+    assert len(models.__all__) == len(Base.metadata.tables) == 43
     scripts = ScriptDirectory.from_config(Config("database/alembic.ini"))
     revisions = list(scripts.walk_revisions())
-    assert len(revisions) == 16 and scripts.get_heads() == ["0016"]
+    assert len(revisions) == 17 and scripts.get_heads() == ["0017"]
     assert {r.revision: r.down_revision for r in revisions} == {
-        f"{i:04}": f"{i - 1:04}" if i > 1 else None for i in range(1, 17)
+        f"{i:04}": f"{i - 1:04}" if i > 1 else None for i in range(1, 18)
     }
 
 
@@ -69,7 +69,7 @@ def test_revision_required_identity_cannot_be_replaced(tmp_path, monkeypatch, mi
         if isinstance(n, ast.Assign)
         and any(isinstance(t, ast.Name) and t.id == "required" for t in n.targets)
     )
-    assert REVISION_REQUIRED <= required and len(required) == 321
+    assert REVISION_REQUIRED <= required and len(required) == 355
     monkeypatch.setattr(integration, "ROOT", tmp_path)
 
     def execute(*args, **kwargs):
