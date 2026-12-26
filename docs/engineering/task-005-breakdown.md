@@ -172,3 +172,15 @@ exact career role version, keeping mapping coverage separate from observed maste
 Persisted curriculum selection, imports, term templates, academic progress and public
 endpoints remain deferred. See the [architecture](../architecture/curriculum-integration.md)
 and [verification](task-005.7C-report.md).
+
+## Task 005.7D career readiness
+
+A read-only workflow evaluates observed mastery against one exact role version or pinned
+enrollment, with separate mandatory and optional coverage, prerequisite gaps and next
+actions. No table, migration, endpoint or ranking was added. The breakdown originally listed
+readiness fixtures under 005.6; Tasks 005.5D and 005.6A deferred them, and 005.7D was assigned
+by the developer. Under the [S1-S6 approval](task-005.7D-scoring-proposal.md) it reports
+attainment on assessed skills, evidence coverage and verified target coverage. Assessed
+attainment is not overall career readiness, which stays unavailable.
+See the [architecture](../architecture/career-readiness.md) and
+[verification](task-005.7D-report.md).

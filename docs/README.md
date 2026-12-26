@@ -1,5 +1,11 @@
 # LockIn documentation index and precedence
 
+Task 005.7D implements [career readiness diagnostics](architecture/career-readiness.md)
+(FR-19): attainment on assessed skills, evidence coverage, verified target coverage and
+per-skill diagnostics for one exact role version. It adds no table or migration. Overall career
+readiness stays unavailable. See the [scoring approval](engineering/task-005.7D-scoring-proposal.md). The
+[report](engineering/task-005.7D-report.md) records verification.
+
 Task 005.7C implements [curriculum integration](architecture/curriculum-integration.md)
 (FR-25 manual mapping and FR-04 alignment) in 0017 under conditional C1-C5 approval of the
 [schema proposal](engineering/task-005.7C-schema-proposal.md). Campus owns

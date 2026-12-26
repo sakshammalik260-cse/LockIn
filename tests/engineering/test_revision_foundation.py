@@ -69,7 +69,7 @@ def test_revision_required_identity_cannot_be_replaced(tmp_path, monkeypatch, mi
         if isinstance(n, ast.Assign)
         and any(isinstance(t, ast.Name) and t.id == "required" for t in n.targets)
     )
-    assert REVISION_REQUIRED <= required and len(required) == 355
+    assert REVISION_REQUIRED <= required and len(required) == 377
     monkeypatch.setattr(integration, "ROOT", tmp_path)
 
     def execute(*args, **kwargs):

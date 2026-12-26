@@ -64,7 +64,7 @@ def test_switch_preserves_prior_required_identities():
     names = {
         name
         for name in integration.required_names()
-        if not name.startswith("test_curriculum_")
+        if not name.startswith(("test_curriculum_", "test_readiness_"))
     }
     prior = sorted(name for name in names if not name.startswith("test_switch_"))
     assert len(prior) == 289
