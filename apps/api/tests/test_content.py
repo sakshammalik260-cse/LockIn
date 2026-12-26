@@ -263,7 +263,9 @@ def test_content_page_limits(limit: Any) -> None:
         list_content_items(session, limit=limit)
 
 
-@pytest.mark.parametrize("cursor", ["", "broken", uuid4().hex, 1])
+@pytest.mark.parametrize(
+    "cursor", ["", "broken", pytest.param(uuid4().hex, id="uuid4.hex"), 1]
+)
 def test_content_page_cursors(cursor: Any) -> None:
     with Session() as session, pytest.raises(ContentError, match="cursor_invalid"):
         list_content_items(session, cursor=cursor)

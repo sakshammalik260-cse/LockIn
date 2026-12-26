@@ -141,6 +141,8 @@ def test_graph_integrity_and_atomicity(infrastructure: Infrastructure) -> None:
                 "switch_previews",
                 "curriculum_subjects",
                 "subject_skills",
+                "project_enrollments",
+                "project_artifacts",
                 "judge_cases",
                 "jobs",
                 "outbox",

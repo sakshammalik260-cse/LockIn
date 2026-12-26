@@ -713,10 +713,10 @@ def test_campus_migration_cycle(infrastructure: Infrastructure, owner_engine) ->
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0017",)
+        ).fetchone() == ("0018",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (44,)
+        ).fetchone() == (46,)
         assert c.execute(
             "SELECT has_table_privilege('lockin_app','lockin.institutions','SELECT')"
         ).fetchone() == (False,)

@@ -45,6 +45,29 @@ verification. Original data and source programs are never executed.
   stale snapshot. This is a local stable-input check, not a filesystem security boundary
   against an attacker controlling the same process/account or the scanner executable.
 
+## Bounded Git object reads
+
+Task 005.8A.1 uses the [Git batch protocol](https://git-scm.com/docs/git-cat-file#_batch_output)
+for the existing history inventory. See the [verification report](task-005.8A.1-report.md)
+for the measurements and regression evidence.
+
+- Send sorted distinct full object IDs as ASCII lines to `git cat-file --batch-check`.
+  Require one ordered response per ID, an exact blob type, canonical decimal size
+  within the original ceiling and a final line feed. Missing, extra or malformed
+  records fail the gate.
+- Read the original sorted path-and-object pairs with `git cat-file --batch`. Each
+  request group fits the existing 32 MiB output ceiling including headers and separators.
+  A single permitted blob whose framing exceeds that ceiling uses the existing raw
+  blob command. Each path still receives its own archive, exclusion and probe handling.
+- Check each header against the requested ID and metadata size. Read exactly that
+  many bytes, require the trailing line feed, verify the Git object digest and reject
+  any unconsumed output. The raw body remains binary on Windows and Linux.
+- Binary temporary streams carry requests and captured output. The existing process
+  checks enforce the 60-second subprocess and 300-second stage budgets. Timeout
+  handling kills and reaps the child. Context managers close the temporary streams.
+  Only one bounded raw response is processed at a time. The existing expanded text
+  inventory remains subject to its cumulative budget.
+
 ## Archives, text and limits
 
 ZIP and DOCX are recursively inspected with standard-library zipfile. Members are

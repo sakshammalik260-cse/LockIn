@@ -1,5 +1,13 @@
 # LockIn documentation index and precedence
 
+Task 005.8A implements the [project recommendation and guided project engine](architecture/project-recommendation.md)
+(FR-18 internal deterministic subset) in `0018_projects` under J1–J8 approval and final J9
+approval of the [proposal](engineering/task-005.8A-proposal.md). `projects`
+owns `project_enrollments` and `project_artifacts`; current inventory has `45`
+registered models, `46` tables including Alembic and single head `0018`. Uploads,
+storage, GitHub, execution, mastery evidence, public endpoints and portfolio publication remain
+deferred. J9 limits submissions and records five lifecycle events. See the [report](engineering/task-005.8A-report.md).
+
 Task 005.7D implements [career readiness diagnostics](architecture/career-readiness.md)
 (FR-19): attainment on assessed skills, evidence coverage, verified target coverage and
 per-skill diagnostics for one exact role version. It adds no table or migration. Overall career

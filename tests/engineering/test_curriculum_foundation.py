@@ -16,16 +16,16 @@ ROOT = integration.ROOT
 
 def test_curriculum_approved_slice_and_history():
     paths = sorted((ROOT / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 17 and paths[-1].name == "0017_curriculum.py"
-    previous = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in paths[:-1])
+    assert len(paths) == 18 and paths[16].name == "0017_curriculum.py"
+    previous = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in paths[:16])
     assert (
         hashlib.sha256(previous).hexdigest()
         == "e5f5556198823a326fac7ac67c5dbe400b59aefcd6c1c8a322ee085c83be02a2"
     )
     chain = ScriptDirectory.from_config(Config("database/alembic.ini"))
-    assert chain.get_heads() == ["0017"]
+    assert chain.get_heads() == ["0018"]
     assert chain.get_revision("0017").down_revision == "0016"
-    assert len(models.__all__) == len(Base.metadata.tables) == 43
+    assert len(models.__all__) == len(Base.metadata.tables) == 45
     assert set(models.CurriculumSubject.__table__.columns.keys()) == {
         "id",
         "lineage_id",
@@ -81,7 +81,7 @@ def test_curriculum_preserves_prior_required_identities():
     prior = sorted(
         n
         for n in integration.required_names()
-        if not n.startswith(("test_curriculum_", "test_readiness_"))
+        if not n.startswith(("test_curriculum_", "test_readiness_", "test_projects_"))
     )
     assert len(prior) == 321
     assert (
