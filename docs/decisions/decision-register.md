@@ -1,10 +1,30 @@
 # Decision register
 
+## Task 005.7C approved and implemented
+
+C1-C5 of the [proposal](../engineering/task-005.7C-schema-proposal.md) were approved with
+conditions on 26 December 2026. This resolves DEC-003/004/005 for FR-25 and the mapping
+part of FR-04 within the synthetic workflow only.
+
+- **C1:** `lineage_id` is the stable subject identity. Versions and mappings are
+  append-only, and a complete mapping set is sealed. Exactly two tables, no third.
+- **C2:** Institution-owned subjects need an active institution and an active coordinator
+  membership. Global roles give no authority. This prepares for P2 and does not complete it.
+- **C3:** Every comparison names exact subject versions. A persisted curriculum selection
+  is **deferred** and needs a new persistence contract.
+- **C4:** NO ACTION foreign keys, required term, bounded title, runtime access denied.
+- **C5:** 64 skills per version, 256 subjects per owner, 128 versions per comparison.
+  These are synthetic engineering limits, not capacity targets.
+
+Production retention, authentication, grants, imports and public endpoints remain
+pending. See the [architecture](../architecture/curriculum-integration.md) and
+[report](../engineering/task-005.7C-report.md).
+
 ## Task 005.7B approved and implemented
 
 Explicit [S1-S3 authorization](../architecture/career-switching.md) resolves
 DEC-004/005 for FR-26 and PRD-B040-R04 within the synthetic workflow.
-0016 adds one Career-owned preview table and 0017 retains curriculum scope.
+0016 adds one Career-owned preview table; curriculum follows in 0017.
 Preview expiry is 15 minutes. Active enrollment is required. Confirmation
 discontinues the old enrollment and Planning supersedes its active plan.
 New plans require separate student confirmation. See the [report](../engineering/task-005.7B-report.md).

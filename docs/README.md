@@ -1,9 +1,14 @@
 # LockIn documentation index and precedence
 
+Task 005.7C implements [curriculum integration](architecture/curriculum-integration.md)
+(FR-25 manual mapping and FR-04 alignment) in 0017 under conditional C1-C5 approval of the
+[schema proposal](engineering/task-005.7C-schema-proposal.md). Campus owns
+curriculum_subjects and subject_skills. The current inventory has 43 registered models,
+44 tables including Alembic and single head 0017. LockIn does not yet persist a student's
+curriculum selection. The [report](engineering/task-005.7C-report.md) records verification.
+
 Task 005.7B implements [career switching and skill-gap analysis](architecture/career-switching.md)
-under S1-S3. Career owns switch_previews in 0016. The current inventory has
-41 registered models, 42 tables including Alembic, and single head 0016.
-Curriculum is reserved for 0017. The [report](engineering/task-005.7B-report.md)
+under S1-S3. Career owns switch_previews in 0016. The [report](engineering/task-005.7B-report.md)
 records synthetic verification and the remaining production boundaries.
 
 Task 005.7A implements the approved [planning engine](architecture/planning-engine.md)

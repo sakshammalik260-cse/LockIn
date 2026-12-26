@@ -699,7 +699,7 @@ def test_mastery_runtime_permission_fence_and_reprovision(mastery_db) -> None:
                 with pytest.raises(DBAPIError), connection.begin_nested():
                     connection.execute(text("SELECT * FROM lockin." + name))
         with Session(engine) as s, s.begin():
-            assert len(Base.metadata.tables) == 41
+            assert len(Base.metadata.tables) == 43
             assert (
                 s.scalar(
                     text(
@@ -768,7 +768,7 @@ def test_mastery_migration_cycle_preserves_sources(mastery_db) -> None:
     alembic_command.check(infra.alembic())
     with engine.connect() as c:
         assert (
-            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0016"
+            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0017"
         )
         assert (
             c.scalar(text("SELECT extversion FROM pg_extension WHERE extname='vector'"))
