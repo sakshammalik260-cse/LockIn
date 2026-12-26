@@ -94,6 +94,13 @@ synthetic; no pricing or actual expenditure claim is introduced.
 
 All five tables have NO ACTION identity FKs, no-policy RLS/no FORCE and zero runtime/
 PUBLIC table, column and function privileges. No worker role or new grant is added.
-Privacy retention/erasure remains for the delegated privacy workstream. Root operations
-ports can later serve roadmap/tutor/report/revision/GitHub/opportunity/research/ingestion/
-notification composition after reviewed contracts. None of those workflows is queued.
+Privacy retention/erasure remains for the delegated privacy workstream. Task 005.8B
+registers eight additional schema-version-1 `SyntheticEvent` portfolio/resume
+lifecycle events (`portfolio.artifact.created`, `portfolio.artifact.updated`,
+`portfolio.artifact.archived`, `portfolio.share.created`, `portfolio.share.revoked`,
+`resume.draft.created`, `resume.draft.updated`, `resume.draft.finalized`); all carry
+only `{schema_version: 1, operation_id, outcome}` with `aggregate_id` and `user_id`
+on `lockin.outbox` and zero PII, tokens, hashes, bodies, URLs or keys. No worker,
+broker or external notification provider starts. Root operations ports can later
+serve roadmap/tutor/report/revision/GitHub/opportunity/research/ingestion/notification
+composition after reviewed contracts. None of those workflows is queued.

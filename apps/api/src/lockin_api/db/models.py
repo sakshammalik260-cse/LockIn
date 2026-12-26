@@ -7,6 +7,7 @@ from lockin_api.campus.models import (
     SubjectSkill,
 )
 from lockin_api.career.models import CareerExploration, Enrollment, SwitchPreview
+from lockin_api.career.resume_models import ResumeDraft
 from lockin_api.catalog.models import (
     Asset,
     CareerRole,
@@ -72,14 +73,17 @@ __all__ = [
     "OutboxEvent",
     "PlanTask",
     "PlanVersion",
+    "PortfolioArtifact",
     "Profile",
     "ProjectArtifact",
     "ProjectEnrollment",
     "QuestionKey",
+    "ResumeDraft",
     "RevisionHistory",
     "RevisionState",
     "RoleRequirement",
     "RoleVersion",
+    "ShareLink",
     "Skill",
     "SkillEdge",
     "SkillEstimate",
@@ -93,3 +97,4 @@ __all__ = [
 from lockin_api.coding.models import CodeRun, JudgeCase
 from lockin_api.learning.models import Attempt, LessonProgress, QuestionKey
 from lockin_api.projects.models import ProjectArtifact, ProjectEnrollment
+from lockin_api.projects.portfolio_models import PortfolioArtifact, ShareLink

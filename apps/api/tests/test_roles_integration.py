@@ -101,7 +101,7 @@ def test_role_schema_constraints(owner_engine) -> None:
         graph_id, skills = _graph(s)
         draft = _draft(s, graph_id, skills)
         inspector = inspect(s.connection())
-        assert len(Base.metadata.tables) == 45
+        assert len(Base.metadata.tables) == 48
         assert set(TABLES) <= set(inspector.get_table_names(schema="lockin"))
         assert {
             c["name"] for c in inspector.get_columns("role_versions", schema="lockin")
@@ -605,7 +605,7 @@ def test_role_migration_cycle(infrastructure: Infrastructure, owner_engine) -> N
     with infrastructure.migration_connection() as c:
         assert c.execute(
             "SELECT version_num FROM lockin.alembic_version"
-        ).fetchone() == ("0018",)
+        ).fetchone() == ("0019",)
         assert c.execute(
             "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"
-        ).fetchone() == (46,)
+        ).fetchone() == (49,)

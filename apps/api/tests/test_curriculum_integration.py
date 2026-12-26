@@ -1068,7 +1068,7 @@ def test_curriculum_migration_cycle_preserves_prior_data(db):
     assert _rows(
         db,
         "SELECT (SELECT version_num FROM lockin.alembic_version),(SELECT count(*) FROM pg_tables WHERE schemaname='lockin')",
-    ) == [("0018", 46)]
+    ) == [("0019", 49)]
     assert _call(db, plans.get_active_plan) == active
     assert _call(db, learning.get_enrollment, enrollment.id) == enrollment
     with pytest.raises(CampusError, match="subject_unavailable"):

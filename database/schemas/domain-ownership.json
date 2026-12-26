@@ -4030,7 +4030,7 @@
   },
   {
     "table": "portfolio_artifacts",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0019_portfolio_resume (Task 005.8B; runtime access denied, NO ACTION FKs, no-policy RLS)",
     "source_domain": "career",
     "proposed_owning_domain": "projects",
     "purpose": "Owned provenance-labelled evidence/project presentation",
@@ -4144,7 +4144,7 @@
   },
   {
     "table": "share_links",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0019_portfolio_resume (Task 005.8B; runtime access denied, NO ACTION FKs, no-policy RLS)",
     "source_domain": "career",
     "proposed_owning_domain": "projects",
     "purpose": "Hashed revocable expiring portfolio capabilities",
@@ -4226,7 +4226,7 @@
   },
   {
     "table": "resume_drafts",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0019_portfolio_resume (Task 005.8B; runtime access denied, NO ACTION FKs, no-policy RLS)",
     "source_domain": "career",
     "proposed_owning_domain": "career",
     "purpose": "Owned editable factual resume documents",

@@ -190,6 +190,7 @@ BATCHES: dict[str, tuple[str, ...]] = {
         "test_content_integration.py",
         "test_roles_integration.py",
         "test_projects_integration.py",
+        "test_portfolio_resume_integration.py",
     ),
     "platform": (
         "test_authorization_integration.py",
@@ -361,7 +362,7 @@ def run_tests(
             ],
             env,
         )
-        verify_junit(report, minimum=len(expected) if batch and expected else 391)
+        verify_junit(report, minimum=len(expected) if batch and expected else 401)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -754,6 +755,16 @@ def run_tests(
             "test_projects_selection_unordered_milestones_resubmission_and_review",
             "test_projects_synthetic_career_recommendations_and_gap_ranking",
             "test_projects_unavailable_capabilities_and_projection",
+            "test_portfolio_resume_concurrency_matrix",
+            "test_portfolio_resume_journeys_versioning_retirement_and_boundaries",
+            "test_portfolio_resume_migration_downgrade_and_reupgrade",
+            "test_portfolio_resume_p10_outbox_events_atomicity_and_replay",
+            "test_portfolio_resume_p10_section_limits_generation_and_export",
+            "test_portfolio_resume_performance_measurements",
+            "test_portfolio_resume_provenance_sources_isolation_and_archival",
+            "test_portfolio_resume_schema_guards_fks_rls_and_runtime_fence",
+            "test_portfolio_resume_share_links_consent_ttl_and_replay",
+            "test_portfolio_resume_unicode_canonical_128kib_and_rollback",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
@@ -851,7 +862,7 @@ def merge_reports(expected: dict[str, set[str]]) -> None:
     target = ROOT / "reports/integration.xml"
     ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
     total = set().union(*expected.values())
-    verify_junit(target, minimum=max(391, len(total)))
+    verify_junit(target, minimum=max(401, len(total)))
     verify_inventory(target, total)
     if not required_names() <= {key.split("::", 1)[1] for key in total}:
         raise RuntimeError("Required integration tests missing from report")

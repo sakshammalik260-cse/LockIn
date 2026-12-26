@@ -376,7 +376,7 @@
       "0018"
     ],
     "approval_and_activation_gate": "DEC-003/004/005: same-owner evidence/artifacts, fact approval, private exports and hashed expiring share capabilities.",
-    "status": "PROPOSED ONLY; no revision file exists",
+    "status": "IMPLEMENTED in 0019_portfolio_resume (Task 005.8B, P1-P9 approved with conditions; P10 selective approval: 5 active shares, 60s-30d TTL, 128 KiB ResumeBody; global caps rejected; section caps and 8 outbox events held pending approval); runtime access denied",
     "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",

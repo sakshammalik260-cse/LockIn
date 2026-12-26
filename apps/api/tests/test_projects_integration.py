@@ -264,15 +264,15 @@ def _give_mastery(db, skill_id, *, correct: bool = True, count: int = 1, user=No
 
 def test_projects_schema_guards_fks_rls_and_runtime_fence(db) -> None:
     engine, infra = db[0], db[1]
-    assert len(Base.metadata.tables) == 45
+    assert len(Base.metadata.tables) == 48
     assert _rows(
         db,
         "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'",
-    ) == [(46,)]
+    ) == [(49,)]
     assert _rows(
         db,
         "SELECT version_num FROM lockin.alembic_version",
-    ) == [("0018",)]
+    ) == [("0019",)]
     # All foreign keys are ON DELETE NO ACTION ('a').
     fk_actions = _rows(
         db,
@@ -1605,7 +1605,7 @@ def test_projects_migration_downgrade_and_reupgrade(db) -> None:
         "(SELECT count(*) FROM pg_tables WHERE schemaname='lockin'), "
         "(SELECT count(*) FROM lockin.enrollments WHERE id=:id)",
         id=career_enr.id,
-    ) == [("0018", 46, 1)]
+    ) == [("0019", 49, 1)]
 
 
 # FR-18 / NFR-01,03,06: J9 resource limits and atomic Operations events.
