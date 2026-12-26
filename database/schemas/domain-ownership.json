@@ -3476,7 +3476,7 @@
   },
   {
     "table": "project_enrollments",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0018_projects (Task 005.8A; runtime access denied, NO ACTION FKs, no-policy RLS)",
     "source_domain": "career",
     "proposed_owning_domain": "projects",
     "purpose": "Owned selected project template and workspace state",
@@ -3565,7 +3565,7 @@
   },
   {
     "table": "project_artifacts",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0018_projects (Task 005.8A; runtime access denied, NO ACTION FKs, no-policy RLS)",
     "source_domain": "career",
     "proposed_owning_domain": "projects",
     "purpose": "Submitted milestone artifacts with one frozen reviewer outcome per submission",
@@ -4756,7 +4756,7 @@
     "deletion_behavior": [
       "user_id -> app_users: CASCADE"
     ],
-    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7\u201330d source proposals are not universal row-retention rules.",
     "migration_plan_id": "0026",
     "migration_dependencies": [
       "app_users"
@@ -5114,7 +5114,7 @@
     "deletion_behavior": [
       "actor_id -> app_users: SET NULL"
     ],
-    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7\u201330d source proposals are not universal row-retention rules.",
     "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"
@@ -5177,7 +5177,7 @@
     "deletion_behavior": [
       "No outbound FK delete action; inbound dependencies may prevent deletion; retire versioned references"
     ],
-    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7\u201330d source proposals are not universal row-retention rules.",
     "migration_plan_id": "0026",
     "migration_dependencies": [],
     "associated_requirements": [
@@ -5252,7 +5252,7 @@
     "deletion_behavior": [
       "user_id -> app_users: SET NULL"
     ],
-    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7–30d source proposals are not universal row-retention rules.",
+    "retention_requirements": "Approve purpose-specific security/accounting/legal retention; redact actor/provider metadata on erasure. Operational log 30d and backup 7\u201330d source proposals are not universal row-retention rules.",
     "migration_plan_id": "0010",
     "migration_dependencies": [
       "app_users"

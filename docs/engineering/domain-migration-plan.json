@@ -353,7 +353,7 @@
       "0008"
     ],
     "approval_and_activation_gate": "DEC-001/004/005: P0/P1 conflict, milestone persistence, immutable reviewed submissions and reviewed-at/rubric provenance.",
-    "status": "PROPOSED ONLY; no revision file exists",
+    "status": "IMPLEMENTED in 0018_projects (Task 005.8A, J1-J8 approved with conditions; J9 submission limits and outbox events approved, global active cap rejected); runtime access denied",
     "constraints": "Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry",
     "security": "Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.",
     "upgrade": "Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget",

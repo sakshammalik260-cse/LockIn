@@ -1,5 +1,12 @@
 # Incremental domain migration inventory
 
+Task 005.8A implements **0018_projects**, down revision 0017, under J1–J8 approval
+(with conditions) and final J9 approval of the [proposal](task-005.8A-proposal.md).
+Projects owns exactly two tables (`project_enrollments`, `project_artifacts`). The
+current inventory has 45 models, 46 tables including `alembic_version`, 18 linear
+revisions and single head 0018. See the [architecture](../architecture/project-recommendation.md)
+and [report](task-005.8A-report.md). No developer database was migrated.
+
 Task 005.7D adds no migration. Readiness is computed from existing records, the source defines
 no readiness table, and 0018 remains assigned to projects.
 
@@ -69,7 +76,7 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0015 | planning | availability, commitments, plan_versions, plan_tasks | 0003, 0004, 0008, 0011, 0013 | 0014 | implemented approved synthetic foundation |
 | 0016 | career_switching | switch_previews | 0004, 0007 | 0015 | implemented approved synthetic foundation |
 | 0017 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0016 | implemented approved synthetic foundation |
-| 0018 | projects | project_enrollments, project_artifacts | 0004, 0008 | 0017 | proposal |
+| 0018 | projects | project_enrollments, project_artifacts | 0004, 0008 | 0017 | implemented |
 | 0019 | portfolio_resume | portfolio_artifacts, share_links, resume_drafts | 0004, 0013, 0018 | 0018 | proposal |
 | 0020 | external_integrations | integrations, repository_links | 0004 | 0019 | proposal |
 | 0021 | career_extensions | interview_sessions, opportunities, saved_opportunities | 0004, 0007 | 0020 | proposal |
@@ -275,14 +282,12 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0018: projects
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-001/004/005: P0/P1 conflict, milestone persistence, immutable reviewed submissions and reviewed-at/rubric provenance.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED in `0018_projects` (Task 005.8A, J1–J8 approved with conditions; J9 submission limits and five Operations outbox types approved, global cap rejected). Projects owns `project_enrollments` and `project_artifacts`. Synthetic only.
+- Parents: 0004, 0008, 0009 (plus optional 0007/0011 references). Linear predecessor 0017.
+- Constraints: exact content/rubric/graph pins, `NO ACTION` FKs, partial unique active enrollment per `(user_id, content_item_id)`, permanent `(user_id, command_id)` identity, metadata-only deliverables (`summary`/`object_key`/`https://` URL), unordered milestone completion requiring approved artifacts across all milestones, single-shot freeze-once synthetic rubric review.
+- Security: invoker guards with `search_path = pg_catalog, lockin`, no-policy RLS (`relforcerowsecurity = false`), zero runtime or `PUBLIC` table/function privileges.
+- Verification: schema/guards/RLS/fences, 20 synthetic journeys, concurrency matrix, J9 limits and outbox rollback, max-512 catalog measurements, 0017 downgrade/re-upgrade in disposable fixtures. See the [report](task-005.8A-report.md).
+- Downgrade discards all project enrollments and artifacts. Use only in disposable tests.
 
 ### 0019: portfolio_resume
 

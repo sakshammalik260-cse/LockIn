@@ -1,5 +1,11 @@
 # Proposed database entity registry and migration review
 
+Task 005.8A adds `project_enrollments` and `project_artifacts` (`projects`-owned) in
+approved `0018_projects`: **45 domain models**, **46 tables including migration
+history**, single head `0018`. See the [proposal](../../docs/engineering/task-005.8A-proposal.md),
+[architecture](../../docs/architecture/project-recommendation.md) and
+[report](../../docs/engineering/task-005.8A-report.md). Runtime access remains denied.
+
 Task 005.5D adds exactly model_versions, evidence_events and skill_estimates, all
 intelligence-owned, in approved `0013_evidence_mastery`: **33 domain models**,
 **34 tables including migration history**. Source definitions below remain preserved

@@ -41,7 +41,7 @@ def test_repository_partition_is_exact_against_real_collection() -> None:
     assert list(expected) == ["intelligence", "learning", "platform", "planning"]
     assert all(expected.values())
     union = set().union(*expected.values())
-    assert len(union) == sum(map(len, expected.values())) == 377
+    assert len(union) == sum(map(len, expected.values())) == 391
     assert {key.split("::", 1)[1] for key in union} == required
 
 
