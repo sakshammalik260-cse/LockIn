@@ -14,7 +14,7 @@ Authority: [AI/ML draft v1.0](../specifications/original/AI_ML_ARCHITECTURE.md),
 | Scheduling | Deterministic greedy; CP-SAT optional | Timezone, free slots, commitments, durations; backlog if infeasible | 100% hard-constraint validity in edge cases | Rest/exams preserved; no LLM writes |
 | Spaced repetition | Deterministic intervals; FSRS later | Independent fresh outcomes; initial 1 day | Retention and workload | Completion alone gives no mastery |
 | Weekly report | Deterministic score | Eligible weekly evidence; withhold sparse score | Score reproduction, comparable periods | Private, no public ranking |
-| Career readiness | Deterministic weighted attainment | Assessed skills and versioned targets; unknowns excluded | Coverage and subgroup error when sufficient data | Not hiring prediction |
+| Career readiness | Deterministic weighted attainment on assessed skills implemented in 005.7D; overall readiness unavailable | Assessed mandatory skills and versioned targets; unknowns excluded and shown through coverage | Coverage and subgroup error when sufficient data | Not hiring prediction |
 | Project recommendations | Deterministic filtering/ranking | Skills, available time, reviewed templates | Feasibility and reviewed milestone outcome | Verify artifacts before evidence |
 | Career switching | Graph-based transfer + deterministic estimate | Stable skills/new role graph; no reset of evidence | Preservation, expiry/stale-input tests | Preview + confirmation |
 | Research discovery/explanation | Deterministic prerequisite ranking + LLM | Licensed open metadata/excerpts; 10 curated papers target | Source fidelity, prerequisite fit | Do not pretend to read paywalled text |

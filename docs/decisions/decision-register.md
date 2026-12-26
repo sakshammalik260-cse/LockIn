@@ -1,5 +1,24 @@
 # Decision register
 
+## Task 005.7D assessed attainment approved with conditions
+
+26 December 2026. FR-19. The developer approved S1-S6 of the
+[proposal](../engineering/task-005.7D-scoring-proposal.md) with conditions that take
+precedence over it:
+
+- The source formula is unchanged but labelled "Attainment on assessed skills". **Assessed
+  attainment is not overall career readiness**, which stays unavailable.
+- Evidence coverage and verified target coverage are separate metrics over all mandatory
+  requirements. Attainment is never returned without them.
+- Attainment needs at least 30% weighted coverage and three assessed mandatory skills. These
+  are versioned synthetic thresholds, not validated ones.
+- Optional skills affect none of the three metrics. No weight is redistributed from
+  unavailable components.
+- No table or migration. 0018 stays with projects. Weekly report scores stay null.
+
+Deferred: overall readiness, stored history, calibration, endpoints and screens. The source API
+`score` field needs a reviewed contract change first.
+
 ## Task 005.7C approved and implemented
 
 C1-C5 of the [proposal](../engineering/task-005.7C-schema-proposal.md) were approved with

@@ -368,9 +368,10 @@ set must equal the collection) and writes `reports/integration-timings.json`.
 
 **Inventory:** Task 005.7B preserves 289 PostgreSQL identities and adds
 32 career-switch cases in the planning batch. Task 005.7C preserves those 321 and adds
-34 curriculum cases in the platform batch. The gate requires exactly 355 collected
+34 curriculum cases in the platform batch. Task 005.7D preserves those 355 and adds
+22 readiness cases in the planning batch. The gate requires exactly 377 collected
 and reported identities with zero skips, errors or failures.
-See [Task 005.7C](task-005.7C-report.md) for measured durations.
+See [Task 005.7D](task-005.7D-report.md) for measured durations.
 
 **Branch protection:** this task changed no remote setting. Because the aggregate
 check keeps the old name, an existing required check "Infrastructure integration"

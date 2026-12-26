@@ -1,5 +1,8 @@
 # Incremental domain migration inventory
 
+Task 005.7D adds no migration. Readiness is computed from existing records, the source defines
+no readiness table, and 0018 remains assigned to projects.
+
 Task 005.7C implements **0017_curriculum**, down revision 0016, under the
 [C1-C5 approval](task-005.7C-schema-proposal.md). Campus owns two new tables. The
 current inventory has 43 models, 44 tables including alembic_version, 17 linear

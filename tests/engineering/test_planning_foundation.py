@@ -52,7 +52,7 @@ def _required() -> set[str]:
 @pytest.mark.parametrize("missing", sorted(PLANNING_REQUIRED))
 def test_planning_required_identity_cannot_be_replaced(tmp_path, monkeypatch, missing):
     required = _required()
-    assert PLANNING_REQUIRED <= required and len(required) == 355
+    assert PLANNING_REQUIRED <= required and len(required) == 377
     monkeypatch.setattr(integration, "ROOT", tmp_path)
 
     def execute(*args, **kwargs):
@@ -77,6 +77,7 @@ def test_planning_inventory_matches_module_and_batch():
     assert integration.BATCHES["planning"] == (
         "test_planning_integration.py",
         "test_career_switching_integration.py",
+        "test_career_readiness_integration.py",
     )
 
 

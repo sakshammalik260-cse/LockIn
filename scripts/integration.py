@@ -203,6 +203,7 @@ BATCHES: dict[str, tuple[str, ...]] = {
     "planning": (
         "test_planning_integration.py",
         "test_career_switching_integration.py",
+        "test_career_readiness_integration.py",
     ),
 }
 TESTS = "apps/api/tests"
@@ -359,7 +360,7 @@ def run_tests(
             ],
             env,
         )
-        verify_junit(report, minimum=len(expected) if batch and expected else 355)
+        verify_junit(report, minimum=len(expected) if batch and expected else 377)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -682,6 +683,28 @@ def run_tests(
             "test_planning_storage_ceilings_exact_and_plus_one",
             "test_planning_task_done_never_awards_mastery",
             "test_planning_tenant_isolation_and_not_found",
+            "test_readiness_activity_and_plans_are_not_evidence",
+            "test_readiness_assisted_attempt_is_excluded",
+            "test_readiness_changes_no_student_state_or_report",
+            "test_readiness_concurrent_career_switch",
+            "test_readiness_concurrent_role_retirement",
+            "test_readiness_curriculum_mapping_is_not_evidence",
+            "test_readiness_due_review_is_an_action_only",
+            "test_readiness_enrollment_pins_and_revision",
+            "test_readiness_is_live_and_new_evidence_changes_the_fingerprint",
+            "test_readiness_maximum_role_and_measurements",
+            "test_readiness_models_are_never_mixed",
+            "test_readiness_no_evidence_for_every_career",
+            "test_readiness_rejects_changed_target_and_selection",
+            "test_readiness_retired_role_only_through_enrollment",
+            "test_readiness_same_evidence_different_careers",
+            "test_readiness_serializes_with_mastery_and_enrollment_changes",
+            "test_readiness_student_isolation",
+            "test_readiness_substantial_and_mixed_mastery",
+            "test_readiness_survives_career_switch",
+            "test_readiness_unmet_prerequisites_and_missing_resources",
+            "test_readiness_three_of_ten_is_not_complete_readiness",
+            "test_readiness_duplicate_evidence_does_not_change_metrics",
             "test_curriculum_account_lifecycle_and_roles",
             "test_curriculum_ai_ml_journey_optional_and_prerequisites",
             "test_curriculum_comparison_changes_no_student_state_or_plan",
@@ -813,7 +836,7 @@ def merge_reports(expected: dict[str, set[str]]) -> None:
     target = ROOT / "reports/integration.xml"
     ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
     total = set().union(*expected.values())
-    verify_junit(target, minimum=max(355, len(total)))
+    verify_junit(target, minimum=max(377, len(total)))
     verify_inventory(target, total)
     if not required_names() <= {key.split("::", 1)[1] for key in total}:
         raise RuntimeError("Required integration tests missing from report")
