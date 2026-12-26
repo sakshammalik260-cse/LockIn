@@ -52,7 +52,7 @@ def _required() -> set[str]:
 @pytest.mark.parametrize("missing", sorted(PLANNING_REQUIRED))
 def test_planning_required_identity_cannot_be_replaced(tmp_path, monkeypatch, missing):
     required = _required()
-    assert PLANNING_REQUIRED <= required and len(required) == 391
+    assert PLANNING_REQUIRED <= required and len(required) == 401
     monkeypatch.setattr(integration, "ROOT", tmp_path)
 
     def execute(*args, **kwargs):
@@ -87,12 +87,12 @@ def test_planning_approved_scope_and_migration_chain():
     from lockin_api.db import models
     from lockin_api.db.base import Base
 
-    assert len(models.__all__) == len(Base.metadata.tables) == 45
+    assert len(models.__all__) == len(Base.metadata.tables) == 48
     planning = {"availability", "commitments", "plan_versions", "plan_tasks"}
     assert planning <= {t.name for t in Base.metadata.tables.values()}
     scripts = ScriptDirectory.from_config(Config("database/alembic.ini"))
     revisions = list(scripts.walk_revisions())
-    assert len(revisions) == 18 and scripts.get_heads() == ["0018"]
+    assert len(revisions) == 19 and scripts.get_heads() == ["0019"]
     assert scripts.get_revision("0015").down_revision == "0014"
 
 

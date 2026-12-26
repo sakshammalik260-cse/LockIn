@@ -310,3 +310,63 @@ This resolves the approved `0018` project foundation subset of `DEC-001/004/005`
 the broader FR-18 P0/P1 roadmap tension remains explicitly open in traceability.
 See [architecture](../architecture/project-recommendation.md) and
 [report](../engineering/task-005.8A-report.md).
+
+## Task 005.8B — Portfolio and resume engine (P1–P9 approved; P10 selective)
+
+Developer approval in [task-005.8B-proposal.md](../engineering/task-005.8B-proposal.md)
+authorizes `0019_portfolio_resume` (down revision `0018`) subject to explicit conditions:
+
+- **P1 (Ownership & migration):** canonical ownership retained — `projects` owns
+  `portfolio_artifacts` and `share_links`; `career` owns `resume_drafts` (no new
+  `lockin_api.portfolio` package). Strictly three tables (`48` registered models,
+  `49` tables including `alembic_version`, `19` linear migrations, single head `0019`);
+  `0001`–`0018` preserved byte-for-byte.
+- **P2 (Portfolio persistence):** `NO ACTION` FKs, composite `(id, user_id)` keys,
+  pinned content/fingerprint columns, permanent `(user_id, command_id)` identity,
+  same-owner `SECURITY INVOKER` trigger (`search_path = pg_catalog, lockin`),
+  `DELETE`/`TRUNCATE` blocked, no-policy RLS (`relforcerowsecurity = false`), zero
+  `PUBLIC`/`lockin_app` grants.
+- **P3 (Provenance & lifecycle):** server-derived `provenance` and `verification_basis`
+  (synthetic rubric approval never labeled independent external verification);
+  lifecycle `active -> archived` (terminal immutable; archives preserve history and
+  invalidate share-link eligibility).
+- **P4 (Share links):** hash-only SHA-256 `token_hash`; raw token returned only on
+  initial creation (exact replay returns `raw_token = None, replayed = True,
+  token_recoverable = False` without regenerating or consuming a slot); no public
+  routes, URL resolver or hosting.
+- **P5 (Five-way visibility & consent):** separates private content,
+  `publication_intent`, `public_portfolio` consent availability (disabled in
+  production), read-time effective eligibility (bound to exact consent event,
+  revision and policy version so re-granting never reactivates old links) and actual
+  public publication (`False` / `disabled_in_milestone`).
+- **P6 (Resume versioning):** `lineage_id`/`version` lineage (`draft -> finalized`,
+  immutable finalized snapshots, `body_fingerprint`, CAS `revision`, permanent
+  `(user_id, command_id)` identity).
+- **P7 (Frozen `ResumeBody` v1):** documented in
+  [resume-body-schema-v1.md](../architecture/resume-body-schema-v1.md); strict
+  canonical UTF-8 JSON matching `lockin.mastery_canonical(jsonb)`; student-entered
+  sections tagged `self_reported`; no invented facts, proficiency tiers or `P(L0)` priors.
+- **P8 (`resume-generate-factual-v1`):** pure lexicographic career tailoring (no
+  aggregate weights, ATS scores or LLM); zero-evidence missing role skills omitted.
+- **P9 (Export & boundaries):** structured JSON export (`resume-export-json-v1`,
+  `actual_pdf_available = False`) only; no PDF/DOCX libs, GitHub (`0020`), `0013`
+  mastery writes, `005.7D` readiness changes, `0018` project mutations or `0015` plan edits.
+- **P10 (Final approval):** approved `5` active (unrevoked, unexpired) share links
+  per artifact, TTL `60s`–`30 days`, `128 KiB` (`131072` bytes) canonical UTF-8
+  `ResumeBody`, per-snapshot section limits (`education <= 16`, `experience <= 32`,
+  `certifications <= 32`, `awards <= 32`, `achievements <= 64`, `projects <= 64`,
+  `contact_fields <= 16` entries / `<= 200` Unicode chars per value; no silent
+  truncation; `project_selection_required` on auto-gather `> 64`), eight schema-1
+  `SyntheticEvent` Operations outbox events (`portfolio.artifact.{created,updated,archived}`,
+  `portfolio.share.{created,revoked}`, `resume.draft.{created,updated,finalized}`;
+  `outcome = cancelled` on `portfolio.share.revoked`, `succeeded` otherwise;
+  zero replay/read/expiry emission), and `test_portfolio_resume_integration.py` in
+  `BATCHES["learning"]`. Rejected global retention caps (`200` artifacts/student,
+  `50` resumes/student, `20` versions/lineage). See
+  [report](../engineering/task-005.8B-report.md).
+
+This resolves the approved internal `0019` foundation subset of `FR-23`/`FR-27`;
+PDF/DOCX rendering, public portfolio publication, GitHub integration (`0020`) and
+historical retention/deletion policy (`DEC-003`) remain open.
+See [architecture](../architecture/portfolio-resume.md) and
+[report](../engineering/task-005.8B-report.md).

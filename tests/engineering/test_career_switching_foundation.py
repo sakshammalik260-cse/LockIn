@@ -14,7 +14,7 @@ from scripts import integration
 def test_switch_approved_slice_and_history():
     root = integration.ROOT
     paths = sorted((root / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 18
+    assert len(paths) == 19
     assert paths[15].name == "0016_career_switching.py"
     previous = b"".join(
         path.read_bytes().replace(b"\r\n", b"\n") for path in paths[:15]
@@ -24,9 +24,9 @@ def test_switch_approved_slice_and_history():
         == "32f67c3289c224ced225a0b364968df92a9d1a732ca664a53c778e976a6afb62"
     )
     chain = ScriptDirectory.from_config(Config("database/alembic.ini"))
-    assert chain.get_heads() == ["0018"]
+    assert chain.get_heads() == ["0019"]
     assert chain.get_revision("0016").down_revision == "0015"
-    assert len(models.__all__) == len(Base.metadata.tables) == 45
+    assert len(models.__all__) == len(Base.metadata.tables) == 48
     assert set(models.SwitchPreview.__table__.columns.keys()) == {
         "id",
         "user_id",
@@ -65,7 +65,12 @@ def test_switch_preserves_prior_required_identities():
         name
         for name in integration.required_names()
         if not name.startswith(
-            ("test_curriculum_", "test_readiness_", "test_projects_")
+            (
+                "test_curriculum_",
+                "test_readiness_",
+                "test_projects_",
+                "test_portfolio_resume_",
+            )
         )
     }
     prior = sorted(name for name in names if not name.startswith("test_switch_"))

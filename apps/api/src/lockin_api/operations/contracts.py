@@ -71,6 +71,14 @@ EVENT_TYPES = MappingProxyType(
         ("project.cancelled", 1): SyntheticEvent,
         ("project.artifact.submitted", 1): SyntheticEvent,
         ("project.artifact.reviewed", 1): SyntheticEvent,
+        ("portfolio.artifact.created", 1): SyntheticEvent,
+        ("portfolio.artifact.updated", 1): SyntheticEvent,
+        ("portfolio.artifact.archived", 1): SyntheticEvent,
+        ("portfolio.share.created", 1): SyntheticEvent,
+        ("portfolio.share.revoked", 1): SyntheticEvent,
+        ("resume.draft.created", 1): SyntheticEvent,
+        ("resume.draft.updated", 1): SyntheticEvent,
+        ("resume.draft.finalized", 1): SyntheticEvent,
     }
 )
 USAGE_UNITS = MappingProxyType(

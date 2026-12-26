@@ -1,5 +1,12 @@
 # Proposed database entity registry and migration review
 
+Task 005.8B adds `portfolio_artifacts` and `share_links` (`projects`-owned) plus
+`resume_drafts` (`career`-owned) in approved `0019_portfolio_resume`: **48 domain
+models**, **49 tables including migration history**, single head `0019`. See the
+[proposal](../../docs/engineering/task-005.8B-proposal.md),
+[architecture](../../docs/architecture/portfolio-resume.md) and
+[report](../../docs/engineering/task-005.8B-report.md). Runtime access remains denied.
+
 Task 005.8A adds `project_enrollments` and `project_artifacts` (`projects`-owned) in
 approved `0018_projects`: **45 domain models**, **46 tables including migration
 history**, single head `0018`. See the [proposal](../../docs/engineering/task-005.8A-proposal.md),

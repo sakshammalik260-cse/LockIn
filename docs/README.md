@@ -1,5 +1,13 @@
 # LockIn documentation index and precedence
 
+Task 005.8B implements the [portfolio and resume engine](architecture/portfolio-resume.md)
+(`FR-23`, `FR-27`) in `0019_portfolio_resume` under `P1`–`P9` approval and selective
+`P10` approval of the [proposal](engineering/task-005.8B-proposal.md). `projects` owns
+`portfolio_artifacts` and `share_links`; `career` owns `resume_drafts`. Current
+inventory has `48` registered models, `49` tables including Alembic and single head
+`0019`. See frozen [ResumeBody schema v1](architecture/resume-body-schema-v1.md) and
+the [report](engineering/task-005.8B-report.md).
+
 Task 005.8A implements the [project recommendation and guided project engine](architecture/project-recommendation.md)
 (FR-18 internal deterministic subset) in `0018_projects` under J1–J8 approval and final J9
 approval of the [proposal](engineering/task-005.8A-proposal.md). `projects`

@@ -93,7 +93,7 @@ def test_operations_schema_constraints(ops_db) -> None:
     engine, _ = ops_db
     with Session(engine) as s, s.begin():
         inspector = inspect(s.connection())
-        assert len(Base.metadata.tables) == 45
+        assert len(Base.metadata.tables) == 48
         assert set(TABLES) <= set(inspector.get_table_names(schema="lockin"))
         for table in TABLES:
             assert (
@@ -679,9 +679,9 @@ def test_operations_migration_cycle(ops_db) -> None:
     alembic_command.check(infra.alembic())
     with engine.connect() as c:
         assert (
-            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0018"
+            c.scalar(text("SELECT version_num FROM lockin.alembic_version")) == "0019"
         )
         assert (
             c.scalar(text("SELECT count(*) FROM pg_tables WHERE schemaname='lockin'"))
-            == 46
+            == 49
         )
