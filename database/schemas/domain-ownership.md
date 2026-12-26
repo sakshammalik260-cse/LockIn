@@ -851,51 +851,39 @@ Owner: **career** (source label: career); Owned opportunity bookmarks. Plan 0021
 
 ## portfolio_artifacts
 
-Owner: **projects** (source label: career); Owned provenance-labelled evidence/project presentation. Plan 0019.
+Owner: **projects** (source label: career); Owned provenance-labelled evidence/project presentation. **IMPLEMENTED in `0019_portfolio_resume` (Task 005.8B)**.
 
-- PK: `id`. NOT NULL/PK columns: id, user_id, title, description, visibility, provenance.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; evidence_id â†’ evidence_events(id); child -> 0..1 parent; parent -> 0..N children; SET NULL; project_artifact_id â†’ project_artifacts(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
-- UNIQUE: None beyond primary key; see partial unique indexes.
-- CHECK: `visibility IN ('private','shared')`; `provenance IN ('self_reported','reviewed','assessed')`
-- Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; evidence_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; project_artifact_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
-- Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
-- Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
-- Migration parents: app_users, evidence_events, project_artifacts.
-- Requirements: FR-27, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_portfolio`, `post_portfolio`, `post_portfolio_artifact_id_share`, `delete_portfolio_shares_share_id`, `read_shared_artifact`.
-- Review finding: evidence_id/project_artifact_id can cross users; provenance labels can be falsely asserted absent server validation. Null source after erasure must not retain verified badge.
+- PK: `id`. NOT NULL/PK columns: id, user_id, title, description, provenance, verification_basis, visibility, publication_intent, state, revision, command_id, command_fingerprint, created_at, updated_at.
+- FK/cardinality/delete: `user_id` → `app_users(id)`; `evidence_id` → `evidence_events(id)` (nullable); `project_artifact_id` → `project_artifacts(id)` (nullable); `project_enrollment_id` → `project_enrollments(id)` (nullable); `pinned_content_version_id` → `content_versions(id)` (nullable); all `ON DELETE NO ACTION` (approved deviation from source `CASCADE`/`SET NULL` to protect historical provenance).
+- UNIQUE: `(id, user_id)` (composite FK target for `share_links`); `(user_id, command_id)` (permanent idempotency).
+- CHECK: `visibility IN ('private','shared')`; `publication_intent IN ('private','share_requested')`; `state IN ('active','archived')`; `provenance IN ('self_reported','reviewed','assessed')`; bounded `title` (`1..200`), `description` (`1..2000`), disjoint optional sources (`evidence_id` XOR `project_artifact_id`/`project_enrollment_id`), exact `verification_basis` pairings, `revision >= 1`, `command_fingerprint` lowercase 64-hex, `archived_at` consistency.
+- Guards/RLS/grants: `SECURITY INVOKER` trigger `lockin.guard_portfolio_artifact()` (`search_path = pg_catalog, lockin`) enforces server-derived provenance, same-owner binding to `evidence_events` and `project_artifacts`/`project_enrollments`, pinned content/fingerprint matching, immutable identity/source fields, `active -> archived` lifecycle, and blocks `DELETE`/`TRUNCATE`. No-policy RLS (`relforcerowsecurity = false`); zero `PUBLIC`/`lockin_app` grants.
+- Migration parents: `app_users`, `evidence_events`, `project_artifacts`, `project_enrollments`, `content_versions`.
+- Requirements: FR-27, NFR-01, NFR-03, NFR-04, NFR-06, NFR-08. API operation IDs remain deferred (internal services only).
 
 ## share_links
 
-Owner: **projects** (source label: career); Hashed revocable expiring portfolio capabilities. Plan 0019.
+Owner: **projects** (source label: career); Hashed revocable expiring portfolio capabilities. **IMPLEMENTED in `0019_portfolio_resume` (Task 005.8B)**.
 
-- PK: `id`. NOT NULL/PK columns: id, artifact_id, token_hash, expires_at.
-- FK/cardinality/delete: artifact_id → portfolio_artifacts(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
-- UNIQUE: token_hash
-- CHECK: None in source.
-- Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: artifact_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; expires_at — Proposed bounded expiry cleanup; require workload evidence
-- Classification/access: restricted secret/capability references; no plaintext tokens; artifact_id -> portfolio_artifacts.user_id; public access only via valid hashed-token capability and allowed projection.
-- Retention/deletion: Enforce expiry/revocation immediately; cleanup cadence and minimal security evidence retention unapproved; revoke before artifact erasure. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
-- Migration parents: portfolio_artifacts.
-- Requirements: FR-27, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_portfolio`, `post_portfolio`, `post_portfolio_artifact_id_share`, `delete_portfolio_shares_share_id`, `read_shared_artifact`.
-- Review finding: Hash/expiry format and minimum capability entropy, scoped fields and no-index response required; plaintext tokens must not persist.
+- PK: `id`. NOT NULL/PK columns: id, artifact_id, user_id, token_hash, consent_event_id, consent_revision, consent_policy_version, expires_at, command_id, command_fingerprint, created_at.
+- FK/cardinality/delete: `(artifact_id, user_id)` → `portfolio_artifacts(id, user_id)`; `user_id` → `app_users(id)`; `consent_event_id` → `consents(id)`; `artifact_id` (via composite); all `ON DELETE NO ACTION` (approved deviation from source `CASCADE`).
+- UNIQUE: `token_hash` (lowercase 64-hex SHA-256); `(user_id, command_id)` (permanent idempotency).
+- CHECK: `token_hash` and `command_fingerprint` lowercase 64-hex; `consent_revision >= 1`; `expires_at > created_at` and TTL `60s..30d`; `revoked_at` consistency.
+- Guards/RLS/grants: `SECURITY INVOKER` trigger `lockin.guard_share_link()` (`search_path = pg_catalog, lockin`) enforces immutable identity/hash/consent binding, single-shot revocation (`revoked_at` cannot be cleared or mutated), and blocks `DELETE`/`TRUNCATE`. No-policy RLS (`relforcerowsecurity = false`); zero `PUBLIC`/`lockin_app` grants. Plaintext tokens are never stored; exact replays return `raw_token = None`.
+- Migration parents: `portfolio_artifacts`, `app_users`, `consents`.
+- Requirements: FR-27, NFR-01, NFR-03, NFR-04, NFR-06, NFR-08. Public routes/URL resolver remain disabled.
 
 ## resume_drafts
 
-Owner: **career** (source label: career); Owned editable factual resume documents. Plan 0019.
+Owner: **career** (source label: career); Owned versioned factual resume documents. **IMPLEMENTED in `0019_portfolio_resume` (Task 005.8B)**.
 
-- PK: `id`. NOT NULL/PK columns: id, user_id, body, updated_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
-- UNIQUE: None beyond primary key; see partial unique indexes.
-- CHECK: None in source.
-- Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
-- Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
-- Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
-- Migration parents: app_users.
-- Requirements: FR-23, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_resumes`, `patch_resumes_resume_id`, `post_resumes_resume_id_export`.
-- Review finding: Typed fact/provenance schema, concurrency and list/read/export job contracts absent; no invented achievements.
+- PK: `id`. NOT NULL/PK columns: id, lineage_id, version, user_id, title, template_id, algorithm_version, body_schema_version, body, body_fingerprint, state, revision, command_id, command_fingerprint, created_at, updated_at.
+- FK/cardinality/delete: `user_id` → `app_users(id)`; `career_enrollment_id` → `career_enrollments(id)` (nullable); `(role_version_id, graph_version_id)` paired optional FKs to `role_versions(id)` and `graph_versions(id)`; `model_id` → `model_versions(id)` (nullable); all `ON DELETE NO ACTION` (approved deviation from source `CASCADE`).
+- UNIQUE: `(lineage_id, version)`; `(user_id, command_id)` (permanent idempotency).
+- CHECK: `version >= 1`, `(version = 1) = (lineage_id = id)`, `state IN ('draft','finalized')`, `finalized_at` consistency, `template_id = 'structured-factual-v1'`, `algorithm_version = 'resume-generate-factual-v1'`, `body_schema_version = 1`, `octet_length(lockin.mastery_canonical(body)) <= 131072`, `body_fingerprint` and `command_fingerprint` lowercase 64-hex, `revision >= 1`.
+- Guards/RLS/grants: `SECURITY INVOKER` trigger `lockin.guard_resume_draft()` (`search_path = pg_catalog, lockin`) enforces canonical fingerprint parity, `draft -> finalized` immutability (finalize cannot alter title/body), owner continuity within a lineage, and blocks `DELETE`/`TRUNCATE`. No-policy RLS (`relforcerowsecurity = false`); zero `PUBLIC`/`lockin_app` grants.
+- Migration parents: `app_users`, `career_enrollments`, `role_versions`, `graph_versions`, `model_versions`.
+- Requirements: FR-23, NFR-01, NFR-03, NFR-04, NFR-06, NFR-08. Structured JSON export (`resume-export-json-v1`) only; PDF/DOCX and public APIs remain deferred.
 
 ## peer_profiles
 

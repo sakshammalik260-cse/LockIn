@@ -201,3 +201,25 @@ stable item. Evidence, mastery, readiness, planning, lesson progress, career swi
 and portfolio publication are outside the project event contract.
 See [architecture](../architecture/project-recommendation.md) and
 [verification](task-005.8A-report.md).
+
+## Task 005.8B portfolio and resume engine
+
+Under `P1`–`P9` and final `P10` approval in
+[task-005.8B-proposal.md](task-005.8B-proposal.md), `0019_portfolio_resume` (down
+revision `0018`) implements exactly `portfolio_artifacts`, `share_links` (`projects`
+domain) and `resume_drafts` (`career` domain) — `48` registered models, `49` tables
+including `alembic_version`, `19` linear migrations, single head `0019`. Delivers
+server-derived provenance, `active -> archived` artifact lifecycle, hash-only expiring
+revocable share links with five-way consent-gated read-time eligibility, lineage-versioned
+`draft -> finalized` resumes against frozen [ResumeBody v1](../architecture/resume-body-schema-v1.md),
+pure lexicographic `resume-generate-factual-v1` tailoring and structured JSON export
+(`resume-export-json-v1`). Enforces all approved P10 bounds (`5` active links/artifact,
+`60s`–`30d` TTL, `128 KiB` canonical `ResumeBody`, `education <= 16`, `experience <= 32`,
+`certifications <= 32`, `awards <= 32`, `achievements <= 64`, `projects <= 64`,
+`contact_fields <= 16` entries / `<= 200` Unicode chars per value; no silent truncation;
+`project_selection_required` on auto-gather `> 64`) and emits all eight schema-1
+`SyntheticEvent` Operations lifecycle events atomically inside each mutating savepoint.
+Rejected global retention caps (`200`/`50`/`20`) remain omitted. No PDF/DOCX rendering,
+public routes/hosting, GitHub (`0020`), LLM calls or runtime grants are included.
+See [architecture](../architecture/portfolio-resume.md) and
+[verification](task-005.8B-report.md).

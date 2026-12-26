@@ -1,5 +1,14 @@
 # Incremental domain migration inventory
 
+Task 005.8B implements **0019_portfolio_resume**, down revision 0018, under `P1`–`P9`
+and final `P10` approval of the
+[proposal](task-005.8B-proposal.md). Projects owns `portfolio_artifacts` and `share_links`;
+Career owns `resume_drafts` (no new persistence-owning Portfolio domain). The current
+inventory has 48 models, 49 tables including `alembic_version`, 19 linear revisions and
+single head 0019. See the [architecture](../architecture/portfolio-resume.md),
+[ResumeBody schema v1](../architecture/resume-body-schema-v1.md) and
+[report](task-005.8B-report.md). No developer database was migrated.
+
 Task 005.8A implements **0018_projects**, down revision 0017, under J1–J8 approval
 (with conditions) and final J9 approval of the [proposal](task-005.8A-proposal.md).
 Projects owns exactly two tables (`project_enrollments`, `project_artifacts`). The
@@ -291,14 +300,12 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 
 ### 0019: portfolio_resume
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-003/004/005: same-owner evidence/artifacts, fact approval, private exports and hashed expiring share capabilities.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+- Status: IMPLEMENTED in `0019_portfolio_resume` (Task 005.8B, `P1`–`P10` final approval — `5` active links/artifact, `60s`–`30d` TTL, `128 KiB` canonical `ResumeBody`, per-section limits, and eight schema-1 `SyntheticEvent` Operations outbox events approved and implemented; `200`/`50`/`20` global retention caps rejected). Projects owns `portfolio_artifacts` and `share_links`; Career owns `resume_drafts`. Synthetic only.
+- Parents: 0004, 0005, 0007, 0008, 0013, 0016, 0018 (plus optional 0003/0011 references). Linear predecessor 0018.
+- Constraints: `NO ACTION` FKs, composite `(id, user_id)` keys, server-derived provenance and `verification_basis`, `active -> archived` terminal lifecycle, hash-only SHA-256 `token_hash` bound to exact consent event/revision/policy, lineage-versioned `draft -> finalized` resumes with canonical UTF-8 `body_fingerprint` and `128 KiB` limit, permanent `(user_id, command_id)` idempotency.
+- Security: three `SECURITY INVOKER` guards (`search_path = pg_catalog, lockin`), `DELETE`/`TRUNCATE` blocked, no-policy RLS (`relforcerowsecurity = false`), zero `PUBLIC`/`lockin_app` table or function privileges. Public routes, URL resolver and PDF/DOCX exports remain disabled.
+- Verification: schema/guards/RLS/fences/reprovisioning, provenance & isolation, share-link consent/TTL/replay, resume lineage/export, Unicode 128 KiB parity with `lockin.mastery_canonical`, concurrency matrix, readiness/boundary preservation, measurements and `0018` downgrade/re-upgrade in disposable fixtures. See the [report](task-005.8B-report.md).
+- Downgrade discards all portfolio artifacts, share links and resume drafts. Use only in disposable tests.
 
 ### 0020: external_integrations
 

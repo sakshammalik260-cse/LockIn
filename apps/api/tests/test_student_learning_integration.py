@@ -101,7 +101,7 @@ def test_learning_schema_constraints_and_snapshot_immutability(learning_db) -> N
         learning.synthetic_student_scope(s, user, capture=capture) as scope,
     ):
         result = learning.enroll_student(scope, key="enroll")
-        assert len(Base.metadata.tables) == 45
+        assert len(Base.metadata.tables) == 48
         assert set(TABLES) <= set(
             inspect(s.connection()).get_table_names(schema="lockin")
         )
@@ -904,13 +904,13 @@ def test_learning_migration_cycle_preserves_catalog_and_operations(learning_db) 
     with engine.connect() as connection:
         assert (
             connection.scalar(text("SELECT version_num FROM lockin.alembic_version"))
-            == "0018"
+            == "0019"
         )
         assert (
             connection.scalar(
                 text("SELECT count(*) FROM pg_tables WHERE schemaname='lockin'")
             )
-            == 46
+            == 49
         )
 
 
