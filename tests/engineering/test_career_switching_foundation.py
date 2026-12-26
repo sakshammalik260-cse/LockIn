@@ -14,19 +14,19 @@ from scripts import integration
 def test_switch_approved_slice_and_history():
     root = integration.ROOT
     paths = sorted((root / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 16
-    assert paths[-1].name == "0016_career_switching.py"
+    assert len(paths) == 17
+    assert paths[15].name == "0016_career_switching.py"
     previous = b"".join(
-        path.read_bytes().replace(b"\r\n", b"\n") for path in paths[:-1]
+        path.read_bytes().replace(b"\r\n", b"\n") for path in paths[:15]
     )
     assert (
         hashlib.sha256(previous).hexdigest()
         == "32f67c3289c224ced225a0b364968df92a9d1a732ca664a53c778e976a6afb62"
     )
     chain = ScriptDirectory.from_config(Config("database/alembic.ini"))
-    assert chain.get_heads() == ["0016"]
+    assert chain.get_heads() == ["0017"]
     assert chain.get_revision("0016").down_revision == "0015"
-    assert len(models.__all__) == len(Base.metadata.tables) == 41
+    assert len(models.__all__) == len(Base.metadata.tables) == 43
     assert set(models.SwitchPreview.__table__.columns.keys()) == {
         "id",
         "user_id",
@@ -54,14 +54,18 @@ def test_switch_approved_slice_and_history():
     for entry in plan[14:16]:
         for table in entry["tables_in_create_order"]:
             assert by_table[table]["migration_plan_id"] == entry["proposed_revision"]
-    assert (
-        not {"lockin.curriculum_subjects", "lockin.subject_skills"}
-        & Base.metadata.tables.keys()
-    )
+    assert {
+        "lockin.curriculum_subjects",
+        "lockin.subject_skills",
+    } <= Base.metadata.tables.keys()
 
 
 def test_switch_preserves_prior_required_identities():
-    names = integration.required_names()
+    names = {
+        name
+        for name in integration.required_names()
+        if not name.startswith("test_curriculum_")
+    }
     prior = sorted(name for name in names if not name.startswith("test_switch_"))
     assert len(prior) == 289
     assert (
@@ -69,10 +73,11 @@ def test_switch_preserves_prior_required_identities():
         == "0c636ff0a2e17bb9d85431c8dba99c12fd875a6c688134f096dcaf28dbbadbd1"
     )
     assert len(names) == 321
-    assert len(names) == len(
+    required = integration.required_names()
+    assert len(required) == len(
         set().union(
             *integration.partition(
-                integration.collect_inventory(), required=names
+                integration.collect_inventory(), required=required
             ).values()
         )
     )

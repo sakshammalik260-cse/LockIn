@@ -161,4 +161,14 @@ The internal student workflow compares exact role and graph versions,
 projects skill gaps and declared effort and confirms a single atomic switch.
 Planning supersedes the previous plan and requires separate confirmation for
 any replacement. See the [architecture](../architecture/career-switching.md)
-and [verification](task-005.7B-report.md). Curriculum remains reserved for 0017.
+and [verification](task-005.7B-report.md).
+
+## Task 005.7C curriculum integration
+
+Under C1-C5, 0017 implements the Campus-owned curriculum_subjects and subject_skills
+tables. Students and institution coordinators create immutable subject versions with
+explicit skill mappings. A read-only workflow compares exact subject versions with an
+exact career role version, keeping mapping coverage separate from observed mastery.
+Persisted curriculum selection, imports, term templates, academic progress and public
+endpoints remain deferred. See the [architecture](../architecture/curriculum-integration.md)
+and [verification](task-005.7C-report.md).

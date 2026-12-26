@@ -40,6 +40,7 @@ flowchart TD
   workflows --> projects
   workflows --> career
   workflows --> planning
+  workflows --> campus
   workflows --> operations
 ```
 

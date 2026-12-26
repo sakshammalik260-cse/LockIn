@@ -10,7 +10,7 @@ The [database source](../specifications/original/DATABASE.md) rule 4 requires
 an expiring, stored, owner-bound preview. The [source schema](../specifications/original/schema.sql)
 defines switch_previews. The approved [migration plan](../engineering/domain-migration-plan.json)
 swaps the two unimplemented slots. 0016_career_switching follows 0015 and
-depends physically on 0004 and 0007. Curriculum is reserved for 0017. The
+depends physically on 0004 and 0007. Curriculum follows in 0017. The
 [ownership inventory](../../database/schemas/domain-ownership.md) records
 41 models and 42 tables including Alembic across the implemented chain.
 
