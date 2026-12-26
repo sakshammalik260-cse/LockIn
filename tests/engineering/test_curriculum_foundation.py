@@ -79,7 +79,9 @@ def test_curriculum_domain_boundaries():
 
 def test_curriculum_preserves_prior_required_identities():
     prior = sorted(
-        n for n in integration.required_names() if not n.startswith("test_curriculum_")
+        n
+        for n in integration.required_names()
+        if not n.startswith(("test_curriculum_", "test_readiness_"))
     )
     assert len(prior) == 321
     assert (

@@ -17,4 +17,6 @@ Adaptive priority proposal: .40 gap + .25 role importance + .20 urgency + .15 re
 
 Revision baseline starts one day, doubles correct intervals to 30 days, resets incorrect to one day; FSRS later. Weekly weights 40/25/20/15 (assessment/plan/revision/project), omit unavailable dimensions and expose coverage, suppress if coverage <.60 or fewer than 3 independent attempts. Local Monday–Sunday, late-event revisions and comparable model versions required.
 
+Task 005.7D implements this formula as "Attainment on assessed skills" with approved synthetic thresholds; it is not overall career readiness ([architecture](../architecture/career-readiness.md)). The rest of this paragraph is the original review.
+
 Readiness = weighted assessed-only min(p/target,1) attainment, accompanied by assessed-weight/total-weight coverage. Suppress below .30 coverage or 3 skills. All thresholds are proposals, not validated standards. Reference readiness/weekly functions lack production validation of weights/ranges/zero targets and lack persistence, locks, provenance, deduplication and temporal eligibility; do not promote the reference directly.
