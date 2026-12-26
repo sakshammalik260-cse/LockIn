@@ -189,6 +189,7 @@ BATCHES: dict[str, tuple[str, ...]] = {
         "test_roadmap_integration.py",
         "test_content_integration.py",
         "test_roles_integration.py",
+        "test_projects_integration.py",
     ),
     "platform": (
         "test_authorization_integration.py",
@@ -360,7 +361,7 @@ def run_tests(
             ],
             env,
         )
-        verify_junit(report, minimum=len(expected) if batch and expected else 377)
+        verify_junit(report, minimum=len(expected) if batch and expected else 391)
         required = {
             "test_revision_atomic_rollback_and_validation_identity_not_reserved",
             "test_revision_concurrent_distinct_commands_enforce_cas",
@@ -739,6 +740,20 @@ def run_tests(
             "test_curriculum_student_isolation",
             "test_curriculum_subject_limit_is_atomic_and_ignores_versions",
             "test_curriculum_versions_are_sealed_in_the_database",
+            "test_projects_career_switching_and_readiness_mastery_boundaries",
+            "test_projects_concurrency_matrix",
+            "test_projects_history_preserved_on_retirement_and_replacement",
+            "test_projects_idempotency_permanent_command_rollback_and_isolation",
+            "test_projects_j9_milestone_limit",
+            "test_projects_j9_enrollment_limit",
+            "test_projects_j9_final_slot_races",
+            "test_projects_j9_lifecycle_outbox",
+            "test_projects_max_catalog_and_performance_measurements",
+            "test_projects_migration_downgrade_and_reupgrade",
+            "test_projects_schema_guards_fks_rls_and_runtime_fence",
+            "test_projects_selection_unordered_milestones_resubmission_and_review",
+            "test_projects_synthetic_career_recommendations_and_gap_ranking",
+            "test_projects_unavailable_capabilities_and_projection",
         }
         present = {
             c.attrib.get("name") for c in ET.parse(report).getroot().iter("testcase")
@@ -836,7 +851,7 @@ def merge_reports(expected: dict[str, set[str]]) -> None:
     target = ROOT / "reports/integration.xml"
     ET.ElementTree(merged).write(target, encoding="utf-8", xml_declaration=True)
     total = set().union(*expected.values())
-    verify_junit(target, minimum=max(377, len(total)))
+    verify_junit(target, minimum=max(391, len(total)))
     verify_inventory(target, total)
     if not required_names() <= {key.split("::", 1)[1] for key in total}:
         raise RuntimeError("Required integration tests missing from report")

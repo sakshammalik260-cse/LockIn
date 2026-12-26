@@ -184,3 +184,20 @@ attainment on assessed skills, evidence coverage and verified target coverage. A
 attainment is not overall career readiness, which stays unavailable.
 See the [architecture](../architecture/career-readiness.md) and
 [verification](task-005.7D-report.md).
+
+## Task 005.8A project recommendation and guided project engine
+
+Under J1–J8 approval (with conditions) and final J9 approval in
+[task-005.8A-proposal.md](task-005.8A-proposal.md), `0018_projects` (down revision
+`0017`) implements exactly `project_enrollments` and `project_artifacts` (`projects`
+domain; `45` models, `46` tables including Alembic, single head `0018`). Delivers pure
+`project-recommend-lex-v1` deterministic ranking, exact prerequisite/difficulty gates,
+explicit version-pinned lifecycle, unordered derived milestone progress, metadata-only
+deliverables, single-shot synthetic rubric review and read-only planning effort
+projections. J9 enforces 10 retained submissions per milestone per enrollment and
+100 per enrollment and records five typed Operations outbox events. The global
+64-project cap was rejected. The only active uniqueness rule is per student and
+stable item. Evidence, mastery, readiness, planning, lesson progress, career switching
+and portfolio publication are outside the project event contract.
+See [architecture](../architecture/project-recommendation.md) and
+[verification](task-005.8A-report.md).

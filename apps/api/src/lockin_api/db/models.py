@@ -73,6 +73,8 @@ __all__ = [
     "PlanTask",
     "PlanVersion",
     "Profile",
+    "ProjectArtifact",
+    "ProjectEnrollment",
     "QuestionKey",
     "RevisionHistory",
     "RevisionState",
@@ -90,3 +92,4 @@ __all__ = [
 
 from lockin_api.coding.models import CodeRun, JudgeCase
 from lockin_api.learning.models import Attempt, LessonProgress, QuestionKey
+from lockin_api.projects.models import ProjectArtifact, ProjectEnrollment

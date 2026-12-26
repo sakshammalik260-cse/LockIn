@@ -8,6 +8,16 @@ The PostgreSQL tmpfs ceiling is now 2 GiB (allocated on demand): the expanded su
 exhausted the former 512 MiB during its first run. Image pins, loopback bindings,
 cleanup and all no-skip gates are preserved. See [execution evidence](task-005.5B-report.md).
 
+## Task 005.8A integration inventory
+
+The current partition requires 391 distinct PostgreSQL identities across intelligence
+(59), learning (102), platform (153) and planning (77). Learning includes all 14
+project cases. The runner compares each JUnit report with the collected partition,
+then verifies the exact merged inventory and zero failures, errors or skips.
+Run `pnpm run test:integration` from the root against one implementation state.
+The full secret gate independently verifies history and current sources. A timeout
+blocks publication even when scanner unit tests pass.
+
 ## Architecture and triggers
 
 Four GitHub Actions workflows run on Ubuntu 24.04 hosted runners:

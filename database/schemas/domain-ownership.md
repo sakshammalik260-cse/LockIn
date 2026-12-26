@@ -741,35 +741,33 @@ Owner: **retrieval** (source label: mentor); Licensed content-version chunks and
 
 ## project_enrollments
 
-Owner: **projects** (source label: career); Owned selected project template and workspace state. Plan 0018.
+Owner: **projects** (source label: career); **IMPLEMENTED in `0018_projects`** (Task 005.8A, J1–J8 approved with conditions; runtime access denied, `NO ACTION` FKs, no-policy RLS). Owned selected project template and workspace state. Plan 0018.
 
-- PK: `id`. NOT NULL/PK columns: id, user_id, version_id, state, created_at.
-- FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; version_id â†’ content_versions(id); child -> exactly 1 parent; parent -> 0..N children; NO ACTION (source default)
-- UNIQUE: None beyond primary key; see partial unique indexes.
-- CHECK: None in source.
-- Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: user_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; version_id â€” Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
-- Classification/access: restricted student/person-linked data; self: user_id; generated fields remain server-only.
-- Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
-- Migration parents: app_users, content_versions.
+- PK: `id`. NOT NULL/PK columns: id, user_id, version_id, content_item_id, content_fingerprint, content_review_revision, graph_version_id, state, revision, command_id, command_fingerprint, created_at, updated_at.
+- FK/cardinality/delete: `user_id -> app_users(id)`, `version_id -> content_versions(id)`, `content_item_id -> content_items(id)`, `career_enrollment_id -> enrollments(id)`, `role_version_id -> role_versions(id)`, `graph_version_id -> graph_versions(id)`; all `ON DELETE NO ACTION` (implemented deviation from source `CASCADE`).
+- UNIQUE / partial UNIQUE: `(id, user_id, version_id)`, `(user_id, command_id)`, partial unique active index `(user_id, content_item_id) WHERE state = 'active'`.
+- CHECK / guards: `state IN ('active','completed','cancelled')`, positive revisions, 64-hex fingerprints, terminal timestamp ordering, invoker guard pinning content/rubric/graph and requiring approved artifacts across all milestones on `completed`.
+- Indexes: `(user_id, created_at, id)`, `(version_id)`, `(content_item_id)`, `(career_enrollment_id)`, `(role_version_id)`, `(graph_version_id)`.
+- Classification/access: restricted student/person-linked data; self: `user_id`; RLS enabled with zero policies; zero `PUBLIC`/`lockin_app` grants.
+- Retention/deletion: Retain only for approved student workflow; account erasure/revocation removes or anonymizes this row and derived/object/vendor data under approved policy. No numeric retention/deletion SLA is approved; backup expiry and audit exceptions need DEC-003.
+- Migration parents: app_users, content_versions, content_items, graph_versions (optional enrollments, role_versions).
 - Requirements: FR-18, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_projects_recommended`, `post_projects`, `get_projects`, `post_projects_project_id_artifacts`.
-- Review finding: State enum, duplicate active template policy and milestone progress/reload persistence missing; typed content project kind required.
+- Review finding: Resolved for `0018_projects` synthetic internal foundation; J9 uses Operations lifecycle events. Public endpoints, uploads and runtime grants remain deferred.
 
 ## project_artifacts
 
-Owner: **projects** (source label: career); Submitted milestone artifacts with one frozen reviewer outcome per submission. Plan 0018.
+Owner: **projects** (source label: career); **IMPLEMENTED in `0018_projects`** (Task 005.8A, J1–J8 approved with conditions; runtime access denied, `NO ACTION` FKs, no-policy RLS). Submitted milestone artifacts with one frozen reviewer outcome per submission. Plan 0018.
 
-- PK: `id`. NOT NULL/PK columns: id, enrollment_id, milestone_key, submitted_at.
-- FK/cardinality/delete: enrollment_id → project_enrollments(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE; reviewer_id → app_users(id); child -> 0..1 parent; parent -> 0..N children; SET NULL
-- UNIQUE: None beyond primary key; see partial unique indexes.
-- CHECK: None in source.
-- Source indexes: Only PK/UNIQUE implied indexes.
-- Proposed required indexes: enrollment_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL; reviewer_id — Proposed FK lookup/delete and owner-access support; verify representative query plan before DDL
-- Classification/access: restricted student/person-linked data; enrollment_id -> project_enrollments.user_id; reviewer cannot review own artifact; freeze review result.
-- Retention/deletion: Quarantine temporary uploads (source proposal 24h); saved artifacts require approved retention. DB cascade does not remove object-store/vendor data; completion SLA unresolved. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
-- Migration parents: app_users, project_enrollments.
+- PK: `id`. NOT NULL/PK columns: id, enrollment_id, user_id, version_id, milestone_key, submission_ordinal, content_fingerprint, submitted_at, review_state, revision, command_id, command_fingerprint.
+- FK/cardinality/delete: composite `(enrollment_id, user_id, version_id) -> project_enrollments(id, user_id, version_id)`, `enrollment_id -> project_enrollments(id)`, `user_id -> app_users(id)`, `version_id -> content_versions(id)`, `reviewer_id -> app_users(id)`; all `ON DELETE NO ACTION` (implemented deviation from source `CASCADE`/`SET NULL`).
+- UNIQUE: `(enrollment_id, milestone_key, submission_ordinal)`, `(user_id, command_id)`.
+- CHECK / guards: at least one metadata-only deliverable (`object_key`, unfetched `https://` `external_url`, or `deliverable_summary`), single-shot freeze-once `pending` (`revision 1`) -> `approved|rejected` (`revision 2`), distinct active `reviewer`/`admin`, exact rubric/content fingerprint match, `DELETE`/`TRUNCATE` forbidden.
+- Indexes: `(enrollment_id, submitted_at, id)`, `(user_id)`, `(version_id)`, `(reviewer_id)`.
+- Classification/access: restricted student/person-linked data; `enrollment_id -> project_enrollments.user_id`; reviewer cannot review own artifact; RLS enabled with zero policies; zero `PUBLIC`/`lockin_app` grants.
+- Retention/deletion: Quarantine temporary uploads (source proposal 24h); saved artifacts require approved retention. No uploads or object storage exist in Task 005.8A; completion SLA unresolved.
+- Migration parents: app_users, project_enrollments, content_versions.
 - Requirements: FR-18, FR-20, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_projects_recommended`, `post_projects`, `get_projects`, `post_projects_project_id_artifacts`, `post_uploads`, `post_admin_project_artifacts_artifact_id_review`.
-- Review finding: Freeze each review once; new submission gets new row. Propose reviewed_at/rubric provenance and at least one valid object/external reference; feedback retrieval contract missing.
+- Review finding: Resolved for `0018_projects` metadata-only submissions and synthetic rubric review; J9 guards enforce 10 per milestone and 100 per enrollment. Uploads, external URL verification, mastery evidence emission and public endpoints remain deferred.
 
 ## integrations
 

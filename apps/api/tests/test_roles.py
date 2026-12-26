@@ -197,7 +197,9 @@ def test_role_page_limits(limit: Any) -> None:
         list_published_roles(session, limit=limit)
 
 
-@pytest.mark.parametrize("cursor", ["", "broken", uuid4().hex, 1])
+@pytest.mark.parametrize(
+    "cursor", ["", "broken", pytest.param(uuid4().hex, id="uuid4.hex"), 1]
+)
 def test_role_page_cursors(cursor: Any) -> None:
     with Session() as session, pytest.raises(RoleError, match="cursor_invalid"):
         list_published_roles(session, cursor=cursor)

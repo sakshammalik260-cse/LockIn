@@ -266,3 +266,47 @@ Still deferred and unapproved:
 - frontend;
 - calibrated priorities and solver-based or optimal scheduling;
 - retention and archival.
+
+## Task 005.8A J1–J8 approval and final J9 approval (26 December 2026)
+
+Under the developer's approval of [task-005.8A-proposal.md](../engineering/task-005.8A-proposal.md):
+
+- **J1 (`0018_projects`):** exactly two `projects`-owned tables
+  (`project_enrollments`, `project_artifacts`), `NO ACTION` FKs, invoker guards,
+  no-policy RLS, zero `PUBLIC`/`lockin_app` grants; no third table or duplicate catalog.
+- **J2 (`project-recommend-lex-v1`):** deterministic lexicographic ranking without
+  aggregate weights or invented unknown-skill numeric gaps; binary novelty flag from
+  prior `project_enrollments` history; explicit measured-deficit vs assessment-need
+  reporting.
+- **J3 (Prerequisites & `difficulty`):** exact unrounded `observed >= target` for
+  prerequisites inside the resolved career universe; `prerequisite_threshold_unspecified`
+  outside the role universe (no universal `0.80`); `difficulty = None` (`unavailable`).
+- **J4 (Lifecycle):** `active -> completed | cancelled`, terminal immutable, multiple
+  active projects across distinct templates, partial unique index per
+  `(user_id, content_item_id) WHERE state = 'active'`, no global active-project cap.
+- **J5 (Milestones):** unordered milestone completion derived live from immutable
+  `project_artifacts` (no progress percentage; resubmissions append rows; completion
+  requires approved artifact for every milestone).
+- **J6 (Deliverables):** metadata-only (`deliverable_summary`, placeholder
+  `object_key`, or unfetched `https://` `external_url`); no uploads, storage, GitHub,
+  fetching or execution.
+- **J7 (Synthetic rubric review):** single-shot freeze-once `pending -> approved | rejected`
+  (`revision 1 -> 2`) by active `reviewer`/`admin` distinct from student, matching exact
+  `rubric_fingerprint` and `content_fingerprint`; boolean `met` criterion outcome only
+  (no invented numeric weights/thresholds); zero mastery evidence emission.
+- **J8 (Boundaries):** `0013` evidence/mastery, `005.7D` readiness, `0015` plans,
+  `0016` switching, `0011` lesson progress and deferred `0019` portfolio stay untouched.
+- **J9 (final)** approves 10 retained submissions per enrollment and milestone and
+  100 per enrollment across all review states. The developer rejected the proposed
+  global 64-project cap. J4 governs active enrollment uniqueness. Operations records
+  `project.enrolled`, `project.completed`, `project.cancelled`, `project.artifact.submitted`
+  and `project.artifact.reviewed` using schema-1 `SyntheticEvent` in the mutation
+  transaction. Exact replays create no additional events or submissions.
+  Existing bounds include 512 candidates, 256 skills, 32 milestones, 512 characters
+  for keys, 2048 for URLs, 2000 for summaries, 16384 review bytes, 1–100 records per
+  page and 1000 ms / 3000 ms lock and statement timeouts. Projects runs in `learning`.
+
+This resolves the approved `0018` project foundation subset of `DEC-001/004/005` only;
+the broader FR-18 P0/P1 roadmap tension remains explicitly open in traceability.
+See [architecture](../architecture/project-recommendation.md) and
+[report](../engineering/task-005.8A-report.md).

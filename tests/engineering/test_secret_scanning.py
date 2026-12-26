@@ -115,6 +115,127 @@ class FailClosedUnitTests(unittest.TestCase):
         ):
             gate.git(Path.cwd(), "rev-list", "--all")
 
+    def test_batch_metadata_rejects_invalid_responses(self):
+        oid = "a" * 40
+        other = "b" * 40
+        valid = f"{oid} blob 2\n".encode()
+        for response in (
+            b"",
+            valid[:-1],
+            valid + valid,
+            f"{oid} missing\n".encode(),
+            f"{other} blob 2\n".encode(),
+            f"{oid} tree 2\n".encode(),
+            f"{oid} blob -1\n".encode(),
+            f"{oid} blob 02\n".encode(),
+            f"{oid} blob {gate.MAX_BLOB + 1}\n".encode(),
+            b"\xff\n",
+        ):
+            with (
+                self.subTest(length=len(response)),
+                patch.object(gate, "git", return_value=response),
+                self.assertRaises(gate.ScanError),
+            ):
+                gate._blob_sizes(Path.cwd(), [oid])
+        with patch.object(gate, "git", return_value=valid) as git:
+            with self.assertRaises(gate.ScanError):
+                gate._blob_sizes(Path.cwd(), [oid, other])
+            with self.assertRaises(gate.ScanError):
+                gate._blob_sizes(Path.cwd(), [oid + "\n"])
+            self.assertEqual(git.call_count, 1)
+
+    def test_batch_content_rejects_incorrect_framing_and_digest(self):
+        data = b"a\r\n\x00\xff"
+        oid = hashlib.sha1(b"blob 5\0" + data).hexdigest()
+        header = f"{oid} blob 5\n".encode()
+        valid = header + data + b"\n"
+        for response in (
+            b"",
+            valid[:-1],
+            valid[:-2],
+            valid + b"\n",
+            valid + valid,
+            valid.replace(b"blob", b"tree"),
+            valid.replace(b" 5\n", b" 4\n"),
+            b"b" * 40 + valid[40:],
+            header + b"abcde\n",
+            f"{oid} missing\n".encode(),
+            header + data + b"\r\n",
+        ):
+            with (
+                self.subTest(length=len(response)),
+                patch.object(gate, "git", return_value=response),
+                self.assertRaises(gate.ScanError),
+            ):
+                list(gate._read_batch(Path.cwd(), [("a", oid)], {oid: 5}))
+
+    def test_batch_process_failure_and_stderr(self):
+        for status, errors in ((128, b""), (0, b"synthetic failure")):
+            result = subprocess.CompletedProcess([], status, b"", errors)
+            with (
+                patch.object(gate, "execute", return_value=result),
+                self.assertRaisesRegex(gate.ScanError, "git_failed"),
+            ):
+                gate._blob_sizes(Path.cwd(), ["a" * 40])
+
+    def test_batch_timeout_reaps_child_and_closes_files(self):
+        children = []
+        streams = []
+        original = subprocess.Popen
+        temp_file = tempfile.TemporaryFile
+
+        def capture_file():
+            stream = temp_file()
+            streams.append(stream)
+            return stream
+
+        def launch(*args, **kwargs):
+            child = original(
+                [sys.executable, "-c", "import time; time.sleep(30)"], **kwargs
+            )
+            children.append(child)
+            return child
+
+        token = gate.DEADLINE.set(time.monotonic() + 0.05)
+        try:
+            with (
+                patch.object(tempfile, "TemporaryFile", side_effect=capture_file),
+                patch.object(subprocess, "Popen", side_effect=launch),
+                self.assertRaisesRegex(gate.ScanError, "subprocess_timeout"),
+            ):
+                gate._blob_sizes(Path.cwd(), ["a" * 40])
+        finally:
+            gate.DEADLINE.reset(token)
+        self.assertEqual(len(children), 1)
+        self.assertIsNotNone(children[0].returncode)
+        self.assertEqual(len(streams), 3)
+        self.assertTrue(all(stream.closed for stream in streams))
+
+    def test_batch_output_bound_and_near_limit_fallback(self):
+        data = b"z" * 80
+        oid = hashlib.sha256(b"blob 80\0" + data).hexdigest()
+        header = f"{oid} blob 80\n".encode()
+        entries = [("a", oid), ("b", oid)]
+        for ceiling, content in ((160, header + data + b"\n"), (80, data)):
+            with (
+                patch.object(gate, "MAX_OUTPUT", ceiling),
+                patch.object(
+                    gate, "git", side_effect=[header, content, content]
+                ) as git,
+            ):
+                self.assertEqual(
+                    list(gate._history_blobs(Path.cwd(), entries)),
+                    [("a", data), ("b", data)],
+                )
+                self.assertEqual(git.call_count, 3)
+                self.assertEqual(
+                    git.call_args_list[0].kwargs["request"], (oid + "\n").encode()
+                )
+                self.assertEqual(
+                    git.call_args_list[1].args[2],
+                    "--batch" if ceiling == 160 else "blob",
+                )
+
     def test_invalid_history_scope(self):
         for scope in ("HEAD", "bad..range", "--all --invalid"):
             with (
@@ -290,14 +411,91 @@ class RealPinnedScannerTests(unittest.TestCase):
             self.fail("synthetic Git setup failed; diagnostics withheld")
         return result.stdout.strip()
 
-    def commit_objects(self, files, *, ref="refs/heads/main"):
+    def commit_objects(self, files, *, ref="refs/heads/main", parent=None):
         entries = []
         for name, data in sorted(files.items()):
             oid = self.git("hash-object", "-w", "--stdin", data=data).decode()
             entries.append(f"100644 blob {oid}\t{name}\n")
         tree = self.git("mktree", data="".join(entries).encode()).decode()
-        commit = self.git("commit-tree", tree, "-m", "Synthetic regression").decode()
+        parents = ("-p", parent) if parent else ()
+        commit = self.git(
+            "commit-tree", tree, *parents, "-m", "Synthetic regression"
+        ).decode()
         self.git("update-ref", ref, commit)
+
+    def test_history_batch_matches_legacy_inputs(self):
+        original = {
+            "deleted.txt": b"historic only\r\n",
+            "empty.txt": b"",
+            "duplicate.txt": b"shared bytes\n",
+            "image.png": b"\x89PNG\r\n\x1a\n\x00\xff\r\n",
+            "unicode-\u03bb.txt": "synthetic \u03bb\n".encode(),
+            "large.txt": b"synthetic line\n" * 100000,
+        }
+        self.commit_objects(original)
+        parent = self.git("rev-parse", "refs/heads/main").decode()
+        self.commit_objects(
+            {"duplicate.txt": original["duplicate.txt"], "empty.txt": b"next"},
+            parent=parent,
+        )
+        self.commit_objects(
+            {"other.txt": original["duplicate.txt"]},
+            ref="refs/heads/other",
+            parent=parent,
+        )
+        revisions = gate.git(self.root, "rev-list", "--all", "--reverse")
+        pairs = set()
+        for commit in revisions.splitlines():
+            tree = gate.git(self.root, "ls-tree", "-rz", "--full-tree", commit.decode())
+            for entry in tree.split(b"\0"):
+                if entry:
+                    header, name = entry.split(b"\t", 1)
+                    pairs.add((name.decode(), header.split()[2].decode()))
+        legacy = []
+        old_budget = gate.Budget()
+        for name, oid in sorted(pairs):
+            size = int(gate.git(self.root, "cat-file", "-s", oid))
+            data = gate.git(self.root, "cat-file", "blob", oid)
+            self.assertEqual(len(data), size)
+            legacy.extend(gate.expand(name, data, old_budget))
+        new_budget = gate.Budget()
+        with patch.object(gate, "git", wraps=gate.git) as git:
+            inputs, observed, count = gate.history_inputs(self.root, new_budget)
+        self.assertEqual((inputs, observed, count), (legacy, revisions, 3))
+        self.assertEqual(new_budget, old_budget)
+        self.assertEqual(new_budget.binaries, 1)
+        self.assertEqual(
+            [call.args[2] for call in git.call_args_list if call.args[1] == "cat-file"],
+            ["--batch-check", "--batch"],
+        )
+        self.assertIn(("deleted.txt", "historic only\n"), inputs)
+        self.assertIn(("other.txt", "shared bytes\n"), inputs)
+
+    def test_missing_history_blob_fails_closed(self):
+        oid = self.git(
+            "hash-object", "--stdin", data=b"synthetic missing blob"
+        ).decode()
+        tree = self.git(
+            "mktree", "--missing", data=f"100644 blob {oid}\tmissing.txt\n".encode()
+        ).decode()
+        commit = self.git("commit-tree", tree, "-m", "Synthetic missing blob").decode()
+        self.git("update-ref", "refs/heads/main", commit)
+        with self.assertRaisesRegex(gate.ScanError, "git_metadata_invalid"):
+            gate.history_inputs(self.root, gate.Budget())
+
+    def test_history_reference_change_after_batch(self):
+        self.commit_objects({"initial.txt": b"initial"})
+        original = gate._history_blobs
+
+        def read_and_change(root, versions):
+            yield from original(root, versions)
+            self.commit_objects({"new.txt": b"changed"}, ref="refs/heads/new")
+
+        with (
+            patch.object(gate, "_history_blobs", side_effect=read_and_change),
+            self.assertRaisesRegex(gate.ScanError, "history_changed"),
+        ):
+            gate.history_inputs(self.root, gate.Budget())
 
     def test_clean_scan_and_legitimately_empty_history(self):
         (self.root / "clean.txt").write_text(

@@ -66,6 +66,11 @@ EVENT_TYPES = MappingProxyType(
         ("planning.plan.drafted", 1): SyntheticEvent,
         ("planning.plan.activated", 1): SyntheticEvent,
         ("planning.task.status_changed", 1): SyntheticEvent,
+        ("project.enrolled", 1): SyntheticEvent,
+        ("project.completed", 1): SyntheticEvent,
+        ("project.cancelled", 1): SyntheticEvent,
+        ("project.artifact.submitted", 1): SyntheticEvent,
+        ("project.artifact.reviewed", 1): SyntheticEvent,
     }
 )
 USAGE_UNITS = MappingProxyType(

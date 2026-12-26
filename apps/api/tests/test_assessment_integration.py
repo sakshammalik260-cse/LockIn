@@ -729,11 +729,11 @@ def test_assessment_migration_cycle_preserves_learning_and_operations(
     with engine.connect() as conn:
         assert (
             conn.scalar(text("SELECT version_num FROM lockin.alembic_version"))
-            == "0017"
+            == "0018"
         )
         assert (
             conn.scalar(
                 text("SELECT count(*) FROM pg_tables WHERE schemaname='lockin'")
             )
-            == 44
+            == 46
         )

@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 import time
 import zipfile
+from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -71,8 +72,23 @@ class Budget:
             raise ScanError("input_budget_exceeded")
 
 
+@contextmanager
+def _stdin(request: bytes) -> Iterator[int]:
+    if not request:
+        yield subprocess.DEVNULL
+        return
+    with tempfile.TemporaryFile() as source:
+        source.write(request)
+        source.seek(0)
+        yield source.fileno()
+
+
 def execute(
-    arguments: list[str], cwd: Path, *, timeout: float = PROCESS_SECONDS
+    arguments: list[str],
+    cwd: Path,
+    *,
+    timeout: float = PROCESS_SECONDS,
+    request: bytes = b"",
 ) -> subprocess.CompletedProcess[bytes]:
     """Bound time and captured disk output; terminate/reap failures; no shell."""
     stage_deadline = DEADLINE.get()
@@ -80,6 +96,7 @@ def execute(
         timeout = min(timeout, stage_deadline - time.monotonic())
     try:
         with (
+            _stdin(request) as source,
             tempfile.TemporaryFile() as output,
             tempfile.TemporaryFile() as errors,
             subprocess.Popen(
@@ -87,7 +104,7 @@ def execute(
                 cwd=cwd,
                 stdout=output,
                 stderr=errors,
-                stdin=subprocess.DEVNULL,
+                stdin=source,
                 env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
             ) as process,
         ):
@@ -125,8 +142,8 @@ def execute(
         raise ScanError("subprocess_unavailable") from None
 
 
-def git(root: Path, *arguments: str) -> bytes:
-    result = execute(["git", "-C", str(root), *arguments], root)
+def git(root: Path, *arguments: str, request: bytes = b"") -> bytes:
+    result = execute(["git", "-C", str(root), *arguments], root, request=request)
     if result.returncode != 0 or result.stderr:
         raise ScanError("git_failed")
     return result.stdout
@@ -300,6 +317,93 @@ def expand(
     return result
 
 
+def _batch(root: Path, mode: str, ids: list[str]) -> bytes:
+    """NFR-01/03: bounded binary stdin avoids pipe deadlocks on Windows."""
+    if not ids:
+        return b""
+    if len(ids) > MAX_ENTRIES or any(
+        not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in ids
+    ):
+        raise ScanError("git_object_invalid")
+    request = ("\n".join(ids) + "\n").encode("ascii")
+    return git(root, "cat-file", mode, request=request)
+
+
+def _blob_sizes(root: Path, ids: list[str]) -> dict[str, int]:
+    lines = _batch(root, "--batch-check", ids).split(b"\n")
+    if len(lines) != len(ids) + 1 or lines[-1]:
+        raise ScanError("git_metadata_incomplete")
+    sizes = {}
+    for oid, line in zip(ids, lines[:-1], strict=True):
+        match = re.fullmatch(oid.encode("ascii") + rb" blob (0|[1-9][0-9]{0,9})", line)
+        if not match:
+            raise ScanError("git_metadata_invalid")
+        size = int(match[1])
+        if size > MAX_BLOB:
+            raise ScanError("blob_limit")
+        sizes[oid] = size
+    return sizes
+
+
+def _verify_blob(oid: str, size: int, data: bytes) -> None:
+    digest = hashlib.new("sha1" if len(oid) == 40 else "sha256")
+    digest.update(f"blob {size}\0".encode("ascii"))
+    digest.update(data)
+    if len(data) != size or digest.hexdigest() != oid:
+        raise ScanError("git_blob_incomplete")
+
+
+def _blob_header(oid: str, size: int) -> bytes:
+    return f"{oid} blob {size}\n".encode("ascii")
+
+
+def _read_batch(
+    root: Path, entries: list[tuple[str, str]], sizes: dict[str, int]
+) -> Iterator[tuple[str, bytes]]:
+    response = _batch(root, "--batch", [oid for _, oid in entries])
+    offset = 0
+    for name, oid in entries:
+        size = sizes[oid]
+        header = _blob_header(oid, size)
+        if not response.startswith(header, offset):
+            raise ScanError("git_blob_header_invalid")
+        start = offset + len(header)
+        end = start + size
+        if response[end : end + 1] != b"\n":
+            raise ScanError("git_blob_incomplete")
+        data = response[start:end]
+        _verify_blob(oid, size, data)
+        yield name, data
+        offset = end + 1
+    if offset != len(response):
+        raise ScanError("git_blob_extra_data")
+
+
+def _history_blobs(
+    root: Path, versions: list[tuple[str, str]]
+) -> Iterator[tuple[str, bytes]]:
+    sizes = _blob_sizes(root, sorted({oid for _, oid in versions}))
+    entries: list[tuple[str, str]] = []
+    used = 0
+    for name, oid in versions:
+        size = sizes[oid]
+        framed = len(_blob_header(oid, size)) + size + 1
+        if used + framed > MAX_OUTPUT and entries:
+            yield from _read_batch(root, entries, sizes)
+            entries = []
+            used = 0
+        if framed > MAX_OUTPUT:
+            # A legal near-limit blob fits only without the protocol framing.
+            data = git(root, "cat-file", "blob", oid)
+            _verify_blob(oid, size, data)
+            yield name, data
+            continue
+        entries.append((name, oid))
+        used += framed
+    if entries:
+        yield from _read_batch(root, entries, sizes)
+
+
 def history_inputs(
     root: Path, budget: Budget, scope: str = "--all"
 ) -> tuple[list[tuple[str, str]], bytes, int]:
@@ -332,17 +436,7 @@ def history_inputs(
     if len(versions) > MAX_ENTRIES:
         raise ScanError("history_input_limit")
     inputs = []
-    for name, blob_oid in sorted(versions):
-        size = int(git(root, "cat-file", "-s", blob_oid))
-        if size > MAX_BLOB:
-            raise ScanError("blob_limit")
-        data = git(root, "cat-file", "blob", blob_oid)
-        digest = hashlib.new(
-            "sha1" if len(blob_oid) == 40 else "sha256",
-            b"blob " + str(size).encode() + b"\0" + data,
-        ).hexdigest()
-        if len(data) != size or digest != blob_oid:
-            raise ScanError("git_blob_incomplete")
+    for name, data in _history_blobs(root, sorted(versions)):
         inputs.extend(expand(name, data, budget))
     if git(root, "rev-list", "--all", "--reverse") != revisions:
         raise ScanError("history_changed")
