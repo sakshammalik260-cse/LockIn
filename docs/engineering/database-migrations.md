@@ -1,5 +1,11 @@
 # Database migrations
 
+Head is [0020_github_integration](domain-migration-plan.md#0020-github_integration)
+after 0019. Four Integrations tables and a private Projects snapshot extension
+bring the total to 52 mapped tables and 53 including Alembic. The revision
+updates the existing Operations retry guard for github.sync only. See the
+[approved DDL](task-005.8C-proposal.md) and [report](task-005.8C-report.md).
+
 ## Layout and configuration
 
 Alembic configuration is `database/alembic.ini`; scripts are under

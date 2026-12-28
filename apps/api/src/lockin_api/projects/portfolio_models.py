@@ -1,6 +1,7 @@
 """FR-27/NFR-01/03: projects-owned portfolio artifacts and share links."""
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
@@ -15,6 +16,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from lockin_api.db.base import Base
@@ -40,15 +42,15 @@ class PortfolioArtifact(Base):
             name="source_disjoint",
         ),
         CheckConstraint(
-            "provenance IN ('self_reported','reviewed','assessed')",
+            "(github_snapshot IS NULL AND (provenance IN ('self_reported','reviewed','assessed'))) OR github_snapshot IS NOT NULL",
             name="provenance_allowed",
         ),
         CheckConstraint(
-            "verification_basis IN ('self_reported_only','project_enrollment_unverified','synthetic_rubric_approved','synthetic_rubric_pending_or_rejected','accepted_quiz_evidence')",
+            "(github_snapshot IS NULL AND (verification_basis IN ('self_reported_only','project_enrollment_unverified','synthetic_rubric_approved','synthetic_rubric_pending_or_rejected','accepted_quiz_evidence'))) OR github_snapshot IS NOT NULL",
             name="verification_allowed",
         ),
         CheckConstraint(
-            "(provenance = 'assessed' AND verification_basis = 'accepted_quiz_evidence' AND evidence_id IS NOT NULL) OR (provenance = 'reviewed' AND verification_basis = 'synthetic_rubric_approved' AND project_artifact_id IS NOT NULL AND evidence_id IS NULL) OR (provenance = 'self_reported' AND verification_basis IN ('self_reported_only','project_enrollment_unverified','synthetic_rubric_pending_or_rejected') AND evidence_id IS NULL)",
+            "(github_snapshot IS NULL AND ((provenance = 'assessed' AND verification_basis = 'accepted_quiz_evidence' AND evidence_id IS NOT NULL) OR (provenance = 'reviewed' AND verification_basis = 'synthetic_rubric_approved' AND project_artifact_id IS NOT NULL AND evidence_id IS NULL) OR (provenance = 'self_reported' AND verification_basis IN ('self_reported_only','project_enrollment_unverified','synthetic_rubric_pending_or_rejected') AND evidence_id IS NULL))) OR github_snapshot IS NOT NULL",
             name="provenance_basis",
         ),
         CheckConstraint(
@@ -75,6 +77,15 @@ class PortfolioArtifact(Base):
             "updated_at >= created_at AND (archived_at IS NULL OR archived_at >= created_at)",
             name="time_order",
         ),
+        CheckConstraint(
+            """github_snapshot IS NULL OR (jsonb_typeof(github_snapshot)='object'
+        AND octet_length(lockin.mastery_canonical(github_snapshot))<=16384
+        AND evidence_id IS NULL AND project_artifact_id IS NULL AND project_enrollment_id IS NULL
+        AND pinned_content_version_id IS NULL AND pinned_content_fingerprint IS NULL
+        AND provenance='external_metadata' AND verification_basis='synthetic_github_observation'
+        AND visibility='private' AND publication_intent='private')""",
+            name="github_private",
+        ),
         Index("ix_portfolio_artifacts_user_history", "user_id", "created_at", "id"),
         Index("ix_portfolio_artifacts_evidence_id", "evidence_id"),
         Index("ix_portfolio_artifacts_project_artifact_id", "project_artifact_id"),
@@ -89,6 +100,9 @@ class PortfolioArtifact(Base):
     )
     user_id: Mapped[UUID] = mapped_column(
         ForeignKey("lockin.app_users.id", ondelete="NO ACTION")
+    )
+    github_snapshot: Mapped[dict[str, Any] | None] = mapped_column(
+        JSONB(none_as_null=True)
     )
     title: Mapped[str] = mapped_column(Text)
     description: Mapped[str] = mapped_column(Text)
