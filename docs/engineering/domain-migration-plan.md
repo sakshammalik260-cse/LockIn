@@ -86,8 +86,8 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 | 0016 | career_switching | switch_previews | 0004, 0007 | 0015 | implemented approved synthetic foundation |
 | 0017 | curriculum | curriculum_subjects, subject_skills | 0003, 0004, 0006 | 0016 | implemented approved synthetic foundation |
 | 0018 | projects | project_enrollments, project_artifacts | 0004, 0008 | 0017 | implemented |
-| 0019 | portfolio_resume | portfolio_artifacts, share_links, resume_drafts | 0004, 0013, 0018 | 0018 | proposal |
-| 0020 | external_integrations | integrations, repository_links | 0004 | 0019 | proposal |
+| 0019 | portfolio_resume | portfolio_artifacts, share_links, resume_drafts | 0004, 0013, 0018 | 0018 | implemented |
+| 0020 | github_integration | integrations, repository_links, github_commands, github_activities | 0004, 0005, 0010, 0019 | 0019 | implemented synthetic foundation |
 | 0021 | career_extensions | interview_sessions, opportunities, saved_opportunities | 0004, 0007 | 0020 | proposal |
 | 0022 | community | peer_profiles, peer_requests, peer_blocks, peer_reports | 0004 | 0021 | proposal |
 | 0023 | mentor | conversations, messages | 0004, 0013 | 0022 | proposal |
@@ -307,16 +307,22 @@ See [machine inventory](domain-migration-plan.json), [ownership registry](../../
 - Verification: schema/guards/RLS/fences/reprovisioning, provenance & isolation, share-link consent/TTL/replay, resume lineage/export, Unicode 128 KiB parity with `lockin.mastery_canonical`, concurrency matrix, readiness/boundary preservation, measurements and `0018` downgrade/re-upgrade in disposable fixtures. See the [report](task-005.8B-report.md).
 - Downgrade discards all portfolio artifacts, share links and resume drafts. Use only in disposable tests.
 
-### 0020: external_integrations
+### 0020: github_integration
 
-- Status: PROPOSED ONLY; no revision file exists
-- Approval/activation: DEC-003/005: provider scopes, state/PKCE, selected repositories, encrypted secret references and revoke/delete.
-- Constraints: Preserve source PK/FK/UNIQUE/CHECK/partial indexes, adopt approved corrections and explicit names; see per-table registry
-- Security: Apply reviewed per-table grants/RLS in the same transactional slice before runtime access. No PUBLIC access; no student/scorer-secret crossover. Never grant runtime migration-history DML.
-- Upgrade: Fresh or synthetic isolated database only during development; create parents first; no real student seed or source SQL execution; inspect generated SQL and lock budget
-- Downgrade: Reverse dependency order only in disposable fixtures. Production rollback normally rolls application forward/back against compatible schema; destructive table drops require separate approval/backup. Never drop vector or restore insecure grants.
-- Required tests: T-01 T-02 T-03 T-04 T-05 T-06 T-09; also domain tests T-07/08/10/11/12 where relevant; see database test strategy
-- Data-loss risk: Dropping any populated table loses its domain history and may invalidate downstream evidence/shares. Fence reversal risks privilege escalation; refuse implicit broad-grant restoration.
+[Task 005.8C](task-005.8C-proposal.md) implements G1-G7 with full G2 and no
+skill mapping. Integrations owns the original pair plus the two approved
+extensions. Projects owns the private snapshot column. Operations retains
+job, idempotency and outbox ownership. See the [architecture](../architecture/github-integration.md)
+and [verification](task-005.8C-report.md).
+
+- Parents 0004, 0005, 0010 and 0019. Linear predecessor 0019.
+- All FKs use NO ACTION. Stable provider subject, owner-scoped repository,
+  command and activity uniqueness, one unfinished synchronization per connection.
+- Invoker guards, no-policy RLS and no runtime or PUBLIC grants. The scoped
+  retry extension permits at most 24 hours for github.sync only.
+- Downgrade in disposable projects only. Restore the prior guards and retry
+  ceiling, refuse snapshot loss, preserve vector. Dropping integration data
+  loses command and source history. Production erasure and rollback remain open.
 
 ### 0021: career_extensions
 

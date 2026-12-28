@@ -74,5 +74,78 @@
       "NFR-08"
     ],
     "tests": "test_revision.py and test_revision_integration.py; actual verification in task-005.6A-report.md"
+  },
+  {
+    "table": "github_commands",
+    "source_inventory": "APPROVED EXTENSION; not one of the 61 original tables",
+    "approval": "Task 005.8C full G2 and G1-G7 conditions",
+    "owning_domain": "integrations",
+    "migration": "0020",
+    "primary_key": [
+      "id"
+    ],
+    "unique_constraints": [
+      [
+        "user_id",
+        "command_id"
+      ],
+      [
+        "job_id"
+      ],
+      [
+        "integration_id (unfinished only)"
+      ]
+    ],
+    "relationships": [
+      "owned integrations(id,user_id)",
+      "consents(id)",
+      "jobs(id) for sync"
+    ],
+    "lifecycle": "Permanent command identity, bounded append-only attempt summaries and immutable terminal outcomes.",
+    "runtime_permissions": "none; no-policy RLS, no FORCE, zero PUBLIC/runtime grants",
+    "retention": "DEC-003 unresolved",
+    "requirements": [
+      "FR-20",
+      "FR-23",
+      "FR-27",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "tests": "test_github_integration.py and test_github_portfolio_integration.py"
+  },
+  {
+    "table": "github_activities",
+    "source_inventory": "APPROVED EXTENSION; not one of the 61 original tables",
+    "approval": "Task 005.8C full G2 and G1-G7 conditions",
+    "owning_domain": "integrations",
+    "migration": "0020",
+    "primary_key": [
+      "id"
+    ],
+    "unique_constraints": [
+      [
+        "repository_link_id",
+        "kind",
+        "provider_activity_id"
+      ]
+    ],
+    "relationships": [
+      "repository_links(id) via owned integrations"
+    ],
+    "lifecycle": "Attributed commits and pull requests only. Stable attribution, newer observations and monotone merge state.",
+    "runtime_permissions": "none; no-policy RLS, no FORCE, zero PUBLIC/runtime grants",
+    "retention": "DEC-003 unresolved",
+    "requirements": [
+      "FR-20",
+      "FR-23",
+      "FR-27",
+      "NFR-01",
+      "NFR-03",
+      "NFR-06",
+      "NFR-08"
+    ],
+    "tests": "test_github_integration.py and test_github_portfolio_integration.py"
   }
 ]

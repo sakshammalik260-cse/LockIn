@@ -19,13 +19,14 @@ MAX_PAGE_LIMIT = 100
 DEFAULT_PAGE_LIMIT = 20
 MAX_REVISION = 9223372036854775807
 
-Provenance = Literal["self_reported", "reviewed", "assessed"]
+Provenance = Literal["self_reported", "reviewed", "assessed", "external_metadata"]
 VerificationBasis = Literal[
     "self_reported_only",
     "project_enrollment_unverified",
     "synthetic_rubric_approved",
     "synthetic_rubric_pending_or_rejected",
     "accepted_quiz_evidence",
+    "synthetic_github_observation",
 ]
 Visibility = Literal["private", "shared"]
 PublicationIntent = Literal["private", "share_requested"]
@@ -34,7 +35,7 @@ ArtifactState = Literal["active", "archived"]
 UNAVAILABLE_PORTFOLIO_CAPABILITIES = (
     "public_portfolio_hosting",
     "public_share_url_resolver",
-    "github_integration",
+    "github_public_sharing",
     "external_artifact_verification",
 )
 
@@ -137,6 +138,7 @@ class PortfolioArtifactRecord:
     created_at: datetime
     updated_at: datetime
     archived_at: datetime | None
+    github_linked: bool = False
     replayed: bool = False
 
 

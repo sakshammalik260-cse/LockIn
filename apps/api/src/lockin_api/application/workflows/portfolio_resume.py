@@ -549,6 +549,8 @@ def create_share_link(
                     token_recoverable=False,
                 )
 
+            if portfolio_store.load_artifact(session, user, artifact_id).github_linked:
+                raise PortfolioError("artifact_not_share_eligible")
             effective = consent_service.evaluate_effective(
                 session, user, "public_portfolio", catalogue=catalogue
             )
@@ -677,6 +679,8 @@ def evaluate_share_eligibility(
         eligible, reason = False, "share_link_revoked"
     elif link.expires_at <= now:
         eligible, reason = False, "share_link_expired"
+    elif artifact.github_linked:
+        eligible, reason = False, "github_private"
     elif not consent.effective:
         eligible, reason = False, f"consent_{consent.reason}"
     elif not consent_matches:
@@ -799,7 +803,7 @@ def _gather_resume_inputs(
             raise ResumeError("project_selection_required")
 
     all_portfolio = portfolio_store.all_user_artifacts(
-        session, user, include_archived=False
+        session, user, include_archived=False, include_github=False
     )
     portfolio_by_id = {row.id: row for row in all_portfolio}
     portfolio_by_enrollment: dict[UUID, list[PortfolioArtifactRecord]] = {}
@@ -997,7 +1001,7 @@ def _gather_resume_inputs(
         if entry.portfolio_artifact_id is not None:
             art_id = require_resume_uuid(UUID(entry.portfolio_artifact_id))
             linked_art = portfolio_by_id.get(art_id)
-            if linked_art is None:
+            if linked_art is None or linked_art.provenance == "external_metadata":
                 raise ResumeError("portfolio_artifact_not_found")
             achievement_facts.append(
                 resume_builder.AchievementFactInput(
@@ -1211,7 +1215,7 @@ def update_resume_draft(
             all_portfolio = {
                 a.id: a
                 for a in portfolio_store.all_user_artifacts(
-                    session, user, include_archived=False
+                    session, user, include_archived=False, include_github=False
                 )
             }
             validated_achievements: list[dict[str, object]] = []

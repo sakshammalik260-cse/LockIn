@@ -18,16 +18,20 @@ MIGRATION = ROOT / "database/migrations/versions/0019_portfolio_resume.py"
 
 def test_portfolio_resume_approved_slice_and_history() -> None:
     paths = sorted((ROOT / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 19 and paths[-1].name == "0019_portfolio_resume.py"
+    assert (
+        len(paths) == 20
+        and paths[18].name == "0019_portfolio_resume.py"
+        and paths[-1].name == "0020_github_integration.py"
+    )
     previous_18 = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in paths[:18])
     assert (
         hashlib.sha256(previous_18).hexdigest()
         == "c8ff785fcf7fbb6eb58394b7ea8d3fbcdc291d9ea07ecc0e291cc95acab982a0"
     )
     chain = ScriptDirectory.from_config(Config("database/alembic.ini"))
-    assert chain.get_heads() == ["0019"]
+    assert chain.get_heads() == ["0020"]
     assert chain.get_revision("0019").down_revision == "0018"
-    assert len(models.__all__) == len(Base.metadata.tables) == 48
+    assert len(models.__all__) == len(Base.metadata.tables) == 52
     assert {
         "lockin.portfolio_artifacts",
         "lockin.share_links",
@@ -119,7 +123,7 @@ def test_portfolio_resume_preserves_prior_required_identities() -> None:
     prior = sorted(
         n
         for n in integration.required_names()
-        if not n.startswith("test_portfolio_resume_")
+        if not n.startswith(("test_portfolio_resume_", "test_github_"))
     )
     assert len(prior) == 391
     assert (

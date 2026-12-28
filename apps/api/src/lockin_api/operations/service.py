@@ -130,6 +130,7 @@ def _records(
                 row.aggregate_id if isinstance(row, OutboxEvent) else None,
                 row.created_at,
                 row.completed_at,
+                row.updated_at,
             )
         )
     return tuple(sorted(records, key=lambda r: (r.run_after, r.created_at, r.id)))
@@ -153,6 +154,8 @@ def enqueue_job(
     run_after: datetime | None = None,
     max_attempts: int = 3,
 ) -> WorkRecord:
+    if kind == "github.sync" and (max_attempts != 3 or user_id is None):
+        raise OperationsError("github_job_invalid")
     return _enqueue(session, kind, body, False, user_id, run_after, max_attempts, None)
 
 
@@ -204,12 +207,22 @@ def _enqueue(
 
 
 def _claim(
-    session: Session, worker_id: UUID, limit: int, lease_seconds: int, delivery: bool
+    session: Session,
+    worker_id: UUID,
+    limit: int,
+    lease_seconds: int,
+    delivery: bool,
+    *,
+    github_job: UUID | None = None,
 ) -> tuple[WorkRecord, ...]:
     identifier(worker_id)
     integer(limit, MAX_BATCH, "batch_invalid")
     integer(lease_seconds, MAX_LEASE_SECONDS, "lease_invalid")
     table = "outbox" if delivery else "jobs"
+    scope = "" if delivery else "AND kind <> 'github.sync'"
+    if github_job is not None:
+        identifier(github_job)
+        scope = "AND kind='github.sync' AND id=:github_job"
     with command(session):
         ids = tuple(
             session.scalars(
@@ -217,12 +230,17 @@ def _claim(
             WITH ready AS (
               SELECT id FROM lockin.{table}
               WHERE state='pending' AND run_after<=clock_timestamp() AND attempts<max_attempts
-              ORDER BY run_after,created_at,id FOR UPDATE SKIP LOCKED LIMIT :limit
+              {scope} ORDER BY run_after,created_at,id FOR UPDATE SKIP LOCKED LIMIT :limit
             ) UPDATE lockin.{table} q SET state='running',attempts=q.attempts+1,
               lease_owner=:owner,lease_until=clock_timestamp()+make_interval(secs=>:seconds),error_code=NULL
               FROM ready WHERE q.id=ready.id RETURNING q.id
         """),
-                {"limit": limit, "owner": worker_id, "seconds": lease_seconds},
+                {
+                    "limit": limit,
+                    "owner": worker_id,
+                    "seconds": lease_seconds,
+                    "github_job": github_job,
+                },
             )
         )
         return _records(session, ids, delivery)
@@ -232,6 +250,38 @@ def claim_jobs(
     session: Session, worker_id: UUID, *, limit: int = 20, lease_seconds: int = 60
 ) -> tuple[WorkRecord, ...]:
     return _claim(session, worker_id, limit, lease_seconds, False)
+
+
+def claim_github_job(
+    session: Session, worker_id: UUID, job_id: UUID, *, lease_seconds: int = 60
+) -> WorkRecord:
+    """Only the registered integration handler claims its previously authorized job."""
+    rows = _claim(session, worker_id, 1, lease_seconds, False, github_job=job_id)
+    if not rows:
+        raise OperationsError("job_not_claimable")
+    return rows[0]
+
+
+def load_github_job(
+    session: Session, user_id: UUID, job_id: UUID, *, lease: Lease | None = None
+) -> WorkRecord:
+    identifier(job_id)
+    identifier(user_id)
+    with command(session):
+        query = select(Job.id).where(
+            Job.id == job_id, Job.kind == "github.sync", Job.user_id == user_id
+        )
+        if lease is not None:
+            query = query.where(
+                Job.state == "running",
+                Job.lease_owner == lease.worker_id,
+                Job.attempts == lease.generation,
+                Job.lease_until > func.clock_timestamp(),
+                Job.id == lease.id,
+            )
+        if session.scalar(query.with_for_update()) is None:
+            raise OperationsError("lease_lost" if lease else "job_unavailable")
+        return _records(session, (job_id,), False)[0]
 
 
 def claim_outbox_events(
@@ -316,11 +366,26 @@ def acknowledge_outbox_event(session: Session, lease: Lease) -> WorkRecord:
 
 
 def _fail(
-    session: Session, lease: Lease, error_code: str, retryable: bool, delivery: bool
+    session: Session,
+    lease: Lease,
+    error_code: str,
+    retryable: bool,
+    delivery: bool,
+    *,
+    minimum_delay_seconds: int | None = None,
 ) -> WorkRecord:
     if error_code not in ERROR_CODES - {"lease_expired"} or type(retryable) is not bool:
         raise OperationsError("error_classification_invalid")
     delay = retry_seconds(lease.generation)
+    if minimum_delay_seconds is not None:
+        integer(minimum_delay_seconds, 86400, "retry_hint_invalid")
+        with command(session):
+            if (
+                session.scalar(select(Job.kind).where(Job.id == lease.id))
+                != "github.sync"
+            ):
+                raise OperationsError("retry_hint_unsupported")
+        delay = max(delay, minimum_delay_seconds)
     return _change(
         session,
         lease,
@@ -336,9 +401,21 @@ def _fail(
 
 
 def fail_job(
-    session: Session, lease: Lease, error_code: str, *, retryable: bool = True
+    session: Session,
+    lease: Lease,
+    error_code: str,
+    *,
+    retryable: bool = True,
+    minimum_delay_seconds: int | None = None,
 ) -> WorkRecord:
-    return _fail(session, lease, error_code, retryable, False)
+    return _fail(
+        session,
+        lease,
+        error_code,
+        retryable,
+        False,
+        minimum_delay_seconds=minimum_delay_seconds,
+    )
 
 
 def record_delivery_failure(

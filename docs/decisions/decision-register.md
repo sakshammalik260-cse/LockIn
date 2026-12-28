@@ -370,3 +370,21 @@ PDF/DOCX rendering, public portfolio publication, GitHub integration (`0020`) an
 historical retention/deletion policy (`DEC-003`) remain open.
 See [architecture](../architecture/portfolio-resume.md) and
 [report](../engineering/task-005.8B-report.md).
+
+## Task 005.8C synthetic GitHub integration
+
+The developer approved [G1-G7](../engineering/task-005.8C-proposal.md) with
+full G2 and no automatic mapping. G1 binds one stable subject and exact consent,
+with terminal disconnect and explicit reauthorization of a live subject. G2
+adds permanent receipts and attributed activity alongside the original pair.
+G3 requires selection and affirmative access, exact attribution and monotone
+observations. G4 uses bounded fixtures, one live sync, three attempts and fenced
+reconciliation. G5 limits Projects snapshots to private use and Career to a
+separate factual preview. G6 preserves unknown mastery and readiness. G7 adds
+one job and seven events, with no downstream automation.
+
+The [architecture](../architecture/github-integration.md) and
+[report](../engineering/task-005.8C-report.md) record implementation and tests.
+DEC-003 and DEC-005 remain open for production credentials, external access,
+retention, erasure and reconnection. Terminal disconnection is an internal
+milestone limitation.

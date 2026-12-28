@@ -101,6 +101,25 @@ lifecycle events (`portfolio.artifact.created`, `portfolio.artifact.updated`,
 `resume.draft.created`, `resume.draft.updated`, `resume.draft.finalized`); all carry
 only `{schema_version: 1, operation_id, outcome}` with `aggregate_id` and `user_id`
 on `lockin.outbox` and zero PII, tokens, hashes, bodies, URLs or keys. No worker,
-broker or external notification provider starts. Root operations ports can later
-serve roadmap/tutor/report/revision/GitHub/opportunity/research/ingestion/notification
-composition after reviewed contracts. None of those workflows is queued.
+broker or external notification provider starts. The existing Operations ports remain the shared boundary.
+
+## Task 005.8C GitHub work
+
+[GitHub integration](github-integration.md) registers `github.sync` with
+schema-1 SyntheticJob. The operation UUID references a permanent integration
+receipt. Only the scoped handler claims it. Generic job claims exclude this
+kind. The default lease is 60 seconds and the permitted range is 1 to 300.
+Attempts are fixed at three. An optional minimum retry delay applies only
+to this job. The greater of exponential backoff and an accepted hint controls
+the database due time. The 0020 guard allows up to 86,400 seconds for this
+kind and retains 300 seconds elsewhere. Hints beyond 24 hours cause terminal
+failure with a manual_retry summary. A new explicit command is required.
+Recovery only processes expired running leases, preserving any prior due
+time until the next claim. It can end a job independently. The integration
+workflow reconciles that terminal outcome under the owning student lock.
+
+The [approved events](../engineering/task-005.8C-proposal.md) use only
+schema version 1, command UUID as operation_id and outcome. The envelope
+contains owner and internal connection UUID. No event is emitted on a read,
+identical selection, replay, intermediate page or retry. Outbox writes
+are atomic with the committed transition. There is no consumer or scheduler.

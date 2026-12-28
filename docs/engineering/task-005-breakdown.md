@@ -223,3 +223,13 @@ Rejected global retention caps (`200`/`50`/`20`) remain omitted. No PDF/DOCX ren
 public routes/hosting, GitHub (`0020`), LLM calls or runtime grants are included.
 See [architecture](../architecture/portfolio-resume.md) and
 [verification](task-005.8B-report.md).
+
+## Task 005.8C GitHub integration
+
+[Full G1-G7 approval](task-005.8C-proposal.md) implements 0020 after 0019.
+Integrations owns connections, selected repository metadata, permanent commands
+and exact commit and pull request attribution. Operations owns fenced retries and
+outbox events. Projects pins private snapshots. Career offers a read-only preview.
+The [architecture](../architecture/github-integration.md) and
+[report](task-005.8C-report.md) describe the synthetic scope. Production OAuth,
+live sync, public sharing, resume persistence and mapping require separate review.

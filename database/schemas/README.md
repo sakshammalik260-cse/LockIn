@@ -1,5 +1,13 @@
 # Proposed database entity registry and migration review
 
+Task 005.8C implements [0020_github_integration](../../docs/architecture/github-integration.md)
+after 0019. The source labels the original pair Career. The
+[ownership registry](domain-ownership.md) assigns both to Integrations.
+The [approved extensions](approved-extensions.json) record github_commands and
+github_activities separately. Projects owns the private snapshot column.
+See the [DDL decisions](../../docs/engineering/task-005.8C-proposal.md)
+and [report](../../docs/engineering/task-005.8C-report.md).
+
 Task 005.8B adds `portfolio_artifacts` and `share_links` (`projects`-owned) plus
 `resume_drafts` (`career`-owned) in approved `0019_portfolio_resume`: **48 domain
 models**, **49 tables including migration history**, single head `0019`. See the
