@@ -5,6 +5,7 @@ Task 005.1, 1 December 2026. **Every design below is proposed and requires devel
 | Deliverable | Canonical document |
 |---|---|
 | Modular monolith and 21 requested domain evaluations | [Domain architecture](domain-architecture.md) |
+| GitHub integration review | [Source boundaries and proposed workflow](../github-integration.md) |
 | Acyclic service dependencies and workflow interfaces | [Dependency graph](dependency-graph.md), [machine graph](domain-map.json) |
 | All 61 tables: ownership, constraints, cardinality, access, lifecycle, APIs and requirements | [Ownership registry](../../../database/schemas/domain-ownership.md), [JSON](../../../database/schemas/domain-ownership.json), [CSV](../../../database/schemas/domain-ownership.csv) |
 | Existing ORM architecture and future conventions | [SQLAlchemy conventions](sqlalchemy-conventions.md) |

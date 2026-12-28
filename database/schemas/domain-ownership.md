@@ -771,7 +771,7 @@ Owner: **projects** (source label: career); **IMPLEMENTED in `0018_projects`** (
 
 ## integrations
 
-Owner: **integrations** (source label: career); Opted-in provider connection and encrypted-token secret reference. Plan 0020.
+Owner: **integrations** (source label: career); Opted-in provider connection and encrypted-token secret reference. Implemented in 0020 for synthetic fixtures. Source fields below preserve the original contract.
 
 - PK: `id`. NOT NULL/PK columns: id, user_id, provider, encrypted_token_ref, scopes.
 - FK/cardinality/delete: user_id → app_users(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -783,11 +783,11 @@ Owner: **integrations** (source label: career); Opted-in provider connection and
 - Retention/deletion: Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: app_users.
 - Requirements: FR-20, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `post_integrations_github_connect`, `get_integrations_github_repos`, `put_integrations_github_repos`, `delete_integrations_github`, `github_oauth_callback`.
-- Review finding: Provider/state/scopes contract and secret-store lifecycle pending; encrypted_token_ref must be a reference, never encrypted token contents exposed to client.
+- Review finding: Provider/state/scopes contract and secret-store lifecycle pending; encrypted_token_ref must be a reference, never encrypted token contents exposed to client. Task 005.8C implements 0020 with NULL reference and empty scopes. Stable subject and consent binding. Terminal revocation.
 
 ## repository_links
 
-Owner: **integrations** (source label: career); User-selected provider repository metadata, not authorship proof. Plan 0020.
+Owner: **integrations** (source label: career); User-selected provider repository metadata, not authorship proof. Implemented in 0020 for synthetic fixtures. Source fields below preserve the original contract.
 
 - PK: `id`. NOT NULL/PK columns: id, integration_id, provider_repo_id, metadata.
 - FK/cardinality/delete: integration_id → integrations(id); child -> exactly 1 parent; parent -> 0..N children; CASCADE
@@ -799,7 +799,11 @@ Owner: **integrations** (source label: career); User-selected provider repositor
 - Retention/deletion: Revoke vendor tokens and delete secret-store objects on disconnect/erasure, then redact metadata. Exact retry/SLA and minimal audit retention unapproved. Outbound delete actions are above; hard-delete ordering must account for inbound references, blobs, vendor state and backup expiry.
 - Migration parents: integrations.
 - Requirements: FR-20, NFR-01, NFR-03, NFR-06, NFR-08. API operation IDs: `get_integrations_github_repos`, `put_integrations_github_repos`.
-- Review finding: Provider repo ID belongs to authorized connection; never infer authorship; private ingestion opt-in and freshness metadata bounded.
+- Review finding: Provider repo ID belongs to authorized connection; never infer authorship; private ingestion opt-in and freshness metadata bounded. Task 005.8C implements typed selected observations and access checks. Attribution and receipts use the approved extensions.
+
+See the [approved extensions](approved-extensions.json) for Integrations-owned
+github_commands and github_activities. The [0020 contract](../../docs/engineering/task-005.8C-proposal.md)
+replaces CASCADE with NO ACTION and adds the Projects-owned private snapshot.
 
 ## interview_sessions
 

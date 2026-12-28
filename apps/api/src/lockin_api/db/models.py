@@ -23,6 +23,12 @@ from lockin_api.catalog.models import (
 )
 from lockin_api.consent.models import Consent
 from lockin_api.identity.models import AppUser, AuthIdentity, Profile, UserRole
+from lockin_api.integrations.models import (
+    GithubActivity,
+    GithubCommand,
+    Integration,
+    RepositoryLink,
+)
 from lockin_api.intelligence.models import EvidenceEvent, ModelVersion, SkillEstimate
 from lockin_api.intelligence.revision_models import (
     RevisionHistory,
@@ -62,9 +68,12 @@ __all__ = [
     "CurriculumSubject",
     "Enrollment",
     "EvidenceEvent",
+    "GithubActivity",
+    "GithubCommand",
     "GraphVersion",
     "IdempotencyKey",
     "Institution",
+    "Integration",
     "Job",
     "JudgeCase",
     "LessonProgress",
@@ -78,6 +87,7 @@ __all__ = [
     "ProjectArtifact",
     "ProjectEnrollment",
     "QuestionKey",
+    "RepositoryLink",
     "ResumeDraft",
     "RevisionHistory",
     "RevisionState",

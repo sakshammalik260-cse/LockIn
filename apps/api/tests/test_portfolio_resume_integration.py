@@ -133,11 +133,11 @@ def _give_evidence(db, skill_id: UUID, *, correct: bool = True, user=None) -> UU
 
 def test_portfolio_resume_schema_guards_fks_rls_and_runtime_fence(db) -> None:
     engine, infra = db[0], db[1]
-    assert len(Base.metadata.tables) == 48
+    assert len(Base.metadata.tables) == 52
     assert _rows(db, "SELECT count(*) FROM pg_tables WHERE schemaname='lockin'") == [
-        (49,)
+        (53,)
     ]
-    assert _rows(db, "SELECT version_num FROM lockin.alembic_version") == [("0019",)]
+    assert _rows(db, "SELECT version_num FROM lockin.alembic_version") == [("0020",)]
     # All FKs are ON DELETE NO ACTION ('a').
     fk_actions = _rows(
         db,
@@ -1501,4 +1501,4 @@ def test_portfolio_resume_migration_downgrade_and_reupgrade(db) -> None:
         "(SELECT count(*) FROM pg_tables WHERE schemaname='lockin'), "
         "(SELECT count(*) FROM lockin.enrollments WHERE id=:id)",
         id=career_enr.id,
-    ) == [("0019", 49, 1)]
+    ) == [("0020", 53, 1)]

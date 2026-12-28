@@ -104,6 +104,7 @@ def _artifact_record(
         created_at=row.created_at,
         updated_at=row.updated_at,
         archived_at=row.archived_at,
+        github_linked=row.github_snapshot is not None,
         replayed=replayed,
     )
 
@@ -211,9 +212,15 @@ def list_artifacts(
 
 
 def all_user_artifacts(
-    session: Session, user_id: UUID, *, include_archived: bool = False
+    session: Session,
+    user_id: UUID,
+    *,
+    include_archived: bool = False,
+    include_github: bool = True,
 ) -> tuple[PortfolioArtifactRecord, ...]:
     stmt = select(PortfolioArtifact).where(PortfolioArtifact.user_id == user_id)
+    if not include_github:
+        stmt = stmt.where(PortfolioArtifact.github_snapshot.is_(None))
     if not include_archived:
         stmt = stmt.where(PortfolioArtifact.state == "active")
     stmt = stmt.order_by(PortfolioArtifact.created_at, PortfolioArtifact.id)
@@ -237,6 +244,7 @@ def insert_artifact(
     publication_intent: PublicationIntent,
     command_id: UUID,
     command_fingerprint: str,
+    github_snapshot: dict[str, Any] | None = None,
 ) -> PortfolioArtifactRecord:
     clean_title = require_text(title, 200, "title_invalid")
     clean_desc = require_text(description, 2000, "description_invalid")
@@ -249,6 +257,7 @@ def insert_artifact(
             insert(PortfolioArtifact)
             .values(
                 user_id=user_id,
+                github_snapshot=github_snapshot,
                 title=clean_title,
                 description=clean_desc,
                 evidence_id=evidence_id,
@@ -285,6 +294,10 @@ def update_artifact(
     rev = require_revision(expected_revision)
     with command(session):
         current = load_artifact_row(session, user_id, artifact_id, lock=True)
+        if current.github_snapshot is not None and (
+            visibility == "shared" or publication_intent == "share_requested"
+        ):
+            raise PortfolioError("artifact_not_share_eligible")
         if current.state != "active":
             raise PortfolioError("artifact_inactive")
         if current.revision != rev:

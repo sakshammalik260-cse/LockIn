@@ -1,5 +1,11 @@
 # LockIn documentation index and precedence
 
+Task 005.8C implements [synthetic GitHub integration](architecture/github-integration.md)
+(FR-20, FR-23, FR-27) under [G1-G7](engineering/task-005.8C-proposal.md).
+Head is 0020 with 52 models and 53 tables including Alembic. The
+[report](engineering/task-005.8C-report.md) records verification. Production
+access, public sharing, resume persistence and skill mapping remain deferred.
+
 Task 005.8B implements the [portfolio and resume engine](architecture/portfolio-resume.md)
 (`FR-23`, `FR-27`) in `0019_portfolio_resume` under `P1`–`P9` approval and selective
 `P10` approval of the [proposal](engineering/task-005.8B-proposal.md). `projects` owns

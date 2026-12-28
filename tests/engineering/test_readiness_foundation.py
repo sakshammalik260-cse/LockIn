@@ -18,8 +18,12 @@ SOURCE = ROOT / "apps/api/src/lockin_api"
 
 def test_readiness_adds_no_persistence():
     paths = sorted((ROOT / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 19 and paths[-1].name == "0019_portfolio_resume.py"
-    assert len(models.__all__) == len(Base.metadata.tables) == 48
+    assert (
+        len(paths) == 20
+        and paths[18].name == "0019_portfolio_resume.py"
+        and paths[-1].name == "0020_github_integration.py"
+    )
+    assert len(models.__all__) == len(Base.metadata.tables) == 52
     assert not [t for t in Base.metadata.tables if "readiness" in t]
     plan = json.loads(
         (ROOT / "docs/engineering/domain-migration-plan.json").read_text("utf-8")
@@ -78,7 +82,12 @@ def test_readiness_preserves_prior_required_identities():
         n
         for n in integration.required_names()
         if not n.startswith(
-            ("test_readiness_", "test_projects_", "test_portfolio_resume_")
+            (
+                "test_readiness_",
+                "test_projects_",
+                "test_portfolio_resume_",
+                "test_github_",
+            )
         )
     )
     assert len(prior) == 355

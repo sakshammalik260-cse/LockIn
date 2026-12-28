@@ -3656,7 +3656,7 @@
   },
   {
     "table": "integrations",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0020_github_integration (Task 005.8C). Synthetic only. Source constraints retained as reference.",
     "source_domain": "career",
     "proposed_owning_domain": "integrations",
     "purpose": "Opted-in provider connection and encrypted-token secret reference",
@@ -3723,11 +3723,11 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Provider/state/scopes contract and secret-store lifecycle pending; encrypted_token_ref must be a reference, never encrypted token contents exposed to client."
+    "findings_and_proposed_corrections": "Provider/state/scopes contract and secret-store lifecycle pending; encrypted_token_ref must be a reference, never encrypted token contents exposed to client. Task 005.8C implements 0020 with NULL reference and empty scopes. Stable subject and consent binding. Terminal revocation."
   },
   {
     "table": "repository_links",
-    "status": "PROPOSED ownership; source constraints are reference-only, not implemented",
+    "status": "IMPLEMENTED in 0020_github_integration (Task 005.8C). Synthetic only. Source constraints retained as reference.",
     "source_domain": "career",
     "proposed_owning_domain": "integrations",
     "purpose": "User-selected provider repository metadata, not authorship proof",
@@ -3790,7 +3790,7 @@
     ],
     "contract_mapping_note": "Candidate storage dependency, not ownership permission, implemented endpoint or exhaustive query plan",
     "vector_requirement": "No vector column in source",
-    "findings_and_proposed_corrections": "Provider repo ID belongs to authorized connection; never infer authorship; private ingestion opt-in and freshness metadata bounded."
+    "findings_and_proposed_corrections": "Provider repo ID belongs to authorized connection; never infer authorship; private ingestion opt-in and freshness metadata bounded. Task 005.8C implements typed selected observations and access checks. Attribution and receipts use the approved extensions."
   },
   {
     "table": "interview_sessions",

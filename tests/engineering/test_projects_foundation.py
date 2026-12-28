@@ -18,16 +18,16 @@ MIGRATION = ROOT / "database/migrations/versions/0018_projects.py"
 
 def test_projects_approved_slice_and_migration_history() -> None:
     paths = sorted((ROOT / "database/migrations/versions").glob("*.py"))
-    assert len(paths) == 19 and paths[17].name == "0018_projects.py"
+    assert len(paths) == 20 and paths[17].name == "0018_projects.py"
     previous_16 = b"".join(p.read_bytes().replace(b"\r\n", b"\n") for p in paths[:16])
     assert (
         hashlib.sha256(previous_16).hexdigest()
         == "e5f5556198823a326fac7ac67c5dbe400b59aefcd6c1c8a322ee085c83be02a2"
     )
     chain = ScriptDirectory.from_config(Config("database/alembic.ini"))
-    assert chain.get_heads() == ["0019"]
+    assert chain.get_heads() == ["0020"]
     assert chain.get_revision("0018").down_revision == "0017"
-    assert len(models.__all__) == len(Base.metadata.tables) == 48
+    assert len(models.__all__) == len(Base.metadata.tables) == 52
     assert {"lockin.project_enrollments", "lockin.project_artifacts"} <= set(
         Base.metadata.tables
     )
@@ -79,6 +79,17 @@ def test_projects_domain_boundaries_and_operations_unchanged() -> None:
             if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(
                 "lockin_api."
             ):
+                if (
+                    path.name == "github.py"
+                    and node.module == "lockin_api.integrations.contracts"
+                ):
+                    # FR-20/27 allow only the approved immutable source projection.
+                    assert {item.name for item in node.names} == {
+                        "GithubSnapshot",
+                        "canonical",
+                        "validate_fact",
+                    }
+                    continue
                 assert (node.module or "").startswith(allowed), (
                     f"{path.name}: {node.module}"
                 )
@@ -96,7 +107,9 @@ def test_projects_preserves_prior_required_identities() -> None:
     prior = sorted(
         n
         for n in integration.required_names()
-        if not n.startswith(("test_projects_", "test_portfolio_resume_"))
+        if not n.startswith(
+            ("test_projects_", "test_portfolio_resume_", "test_github_")
+        )
     )
     assert len(prior) == 377
     assert (

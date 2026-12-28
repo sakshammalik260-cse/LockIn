@@ -7,7 +7,7 @@ builder) and `FR-27` (personal engineering portfolio) in `0019_portfolio_resume`
 frozen [ResumeBody schema v1](resume-body-schema-v1.md), and
 [verification report](../engineering/task-005.8B-report.md).
 
-No public endpoints, frontend screens, public portfolio hosting, PDF/DOCX export,
+The original 005.8B scope excludes public endpoints, frontend screens, public portfolio hosting, PDF/DOCX export,
 GitHub integration, external AI/LLM providers, mastery evidence admission, readiness
 formula changes, production authentication or runtime grants are activated.
 
@@ -106,3 +106,20 @@ tables including `alembic_version`; zero new `portfolio` persistence domain):
   - `resume.draft.created` (`succeeded`)
   - `resume.draft.updated` (`succeeded`)
   - `resume.draft.finalized` (`succeeded`)
+
+## Task 005.8C private extension
+
+[0020](github-integration.md) adds one immutable `github_snapshot` JSONB
+column under Projects. Only the selected owned source can supply
+`external_metadata` and `synthetic_github_observation`. The pin is exclusive
+of evidence, project and content pointers. Database and service guards keep it
+private, including when the underlying repository is public. Sharing and
+public eligibility fail closed. The artifact survives later source changes
+and disconnection. Generic portfolio records disclose the linked flag.
+A separate preview revalidates the exact current source and affirmative
+fixture access. Historical pins do not confer current access.
+
+GitHub-backed artifacts are excluded from ResumeBody v1 generation and edits,
+including linked achievements. The read-only preview is separate from
+`resume-generate-factual-v1` and `resume-export-json-v1`. Drafts, finalized
+versions and historical fingerprints remain under the original contract.

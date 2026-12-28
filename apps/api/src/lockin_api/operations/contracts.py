@@ -48,10 +48,24 @@ class AuditMetadata(SyntheticEvent):
     count: Annotated[int, Field(strict=True, ge=0, le=1000000)]
 
 
-JOB_TYPES = MappingProxyType({("synthetic.noop", 1): SyntheticJob})
+JOB_TYPES = MappingProxyType(
+    {("synthetic.noop", 1): SyntheticJob, ("github.sync", 1): SyntheticJob}
+)
+GITHUB_EVENTS = MappingProxyType(
+    {
+        "github.connection.created": "succeeded",
+        "github.connection.reauthorized": "succeeded",
+        "github.selection.changed": "succeeded",
+        "github.connection.disconnected": "cancelled",
+        "github.sync.completed": "succeeded",
+        "github.sync.failed": "failed",
+        "github.sync.cancelled": "cancelled",
+    }
+)
 EVENT_TYPES = MappingProxyType(
     {
         ("synthetic.recorded", 1): SyntheticEvent,
+        **{(name, 1): SyntheticEvent for name in GITHUB_EVENTS},
         ("learning.enrollment.created", 1): SyntheticEvent,
         ("career.switch.confirmed", 1): SyntheticEvent,
         ("learning.resource.completed", 1): SyntheticEvent,
@@ -125,6 +139,8 @@ def payload(
     ):
         raise OperationsError("unregistered_contract")
     result = validated_model(body).model_dump(mode="json")
+    if kind in GITHUB_EVENTS and result.get("outcome") != GITHUB_EVENTS[kind]:
+        raise OperationsError("event_outcome_invalid")
     if (
         len(json.dumps(result, sort_keys=True, separators=(",", ":")).encode())
         > MAX_PAYLOAD_BYTES
@@ -229,6 +245,7 @@ class WorkRecord:
     aggregate_id: UUID | None
     created_at: datetime
     completed_at: datetime | None
+    updated_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
