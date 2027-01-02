@@ -1,5 +1,24 @@
 # Task 005 implementation breakdown proposal
 
+## Task 005.9A.2 · Internal AI Tutor Engine
+
+The [T1–T10 decisions](../decisions/decision-register.md) authorize a
+[synthetic FR-11 workflow](../architecture/ai-tutor-engine.md). The
+[execution report](task-005.9A.2-report.md) records the contract tests,
+benchmarks and remaining gates. The first slice uses immutable synthetic owner
+projections, bounded process-local conversations, deterministic lesson matching,
+a scripted teaching port and in-memory usage. The existing 0020 head and 52
+registered models remain in place.
+
+Next, review the owner-specific projection interfaces and processing policy.
+Keep 0021 Career and 0022 Community ahead of 0023 Mentor. Before separate DDL
+approval, revalidate `conversations`, `messages` and `mentor_requests` against
+the original sources and current schema. Review lock order, recovery, erasure,
+runtime permissions and isolated integration coverage. The 0024 corpus,
+public contract, live provider, budget settlement and real-model evaluation
+each require additional approval. Voice, paper explanations, transcripts,
+visualizers and interviews retain their separate gates.
+
 Task 005.5A implements the [durable operations foundation](../architecture/durable-operations.md)
 in 0010 with five planned tables. [Report](task-005.5A-report.md) records actual
 verification, source decisions and boundaries. Production workers, product integration,

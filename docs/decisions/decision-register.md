@@ -1,5 +1,29 @@
 # Decision register
 
+## Task 005.9A.2 · Internal synthetic Mentor approval
+
+2 January 2027. The developer approved T1–T10 within the scope of the
+[proposal](../engineering/task-005.9A-proposal.md) and
+[architecture](../architecture/ai-tutor-engine.md). The
+[report](../engineering/task-005.9A.2-report.md) records the execution evidence.
+
+| Decision | Approved scope |
+| --- | --- |
+| T1 | Preserve 0021 Career, 0022 Community, 0023 Mentor and 0024 Retrieval. The head stays 0020. |
+| T2 | Future design for `conversations`, `messages` and `mentor_requests`. Revalidate the exact schema and obtain separate DDL authority. |
+| T3 | Explicit per-turn selection, bounded read-only synthetic owner projections and exact purpose, event, revision and policy bindings. Production processing, retention, export and erasure remain pending. |
+| T4 | Deterministic `lesson-match-v1` over eligible reviewed lesson fixtures. No external retrieval, embeddings or ingestion. |
+| T5 | Typed teaching, three levels, Socratic prompts, progressive practice hints and exclusion of assessment-linked help. |
+| T6 | In-memory lifecycle, revision fences, replay, cancellation and bounded retries. Database ordering, recovery and concurrency require future verification. |
+| T7 | Synthetic usage and resource ceilings. No prices, expenditure or production budget settlement. |
+| T8 | Future public contract direction only. No routes or SSE implementation. |
+| T9 | Separate approvals for voice, paper Q&A, transcripts, visualizers and interviews. |
+| T10 | Synthetic contract evaluation and future evaluation methodology. Real-model trials, review and promotion require separate approval. |
+
+FR-11 is partial. FR-12 and FR-17 retain their existing status. This approval
+narrows DEC-001/003/004/005/006 for the synthetic workflow only. It grants no
+production rights, runtime privileges, provider activation or schema change.
+
 ## Task 005.7D assessed attainment approved with conditions
 
 26 December 2026. FR-19. The developer approved S1-S6 of the
